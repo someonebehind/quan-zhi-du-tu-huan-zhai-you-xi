@@ -469,21 +469,85 @@ function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 
-/* ================= 音效（像素風） ================= */
-var AC=null,soundOn=true;
-function beep(f,d,type,vol,when){if(!soundOn)return;try{
-  if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
-  if(AC.state==="suspended")AC.resume();
-  var t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
-  o.type=type||"square";o.frequency.value=f;
-  g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.12));
-  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+(d||.12)+.02);
-}catch(e){}}
+/* ================= 音效（像素風） =================
+   離開界面再返嚟時，iOS／WebView 會將 AudioContext 變成 "interrupted"
+   （唔係 "suspended"）；舊版只 resume "suspended"，所以返嚟之後一直冇聲。
+   而家：任何非 running 狀態都 resume、等 resume 完成先排音、返到前景同
+   任何一次撳掣／撳鍵都會主動解鎖，context 被關閉就重建。 */
+var AC=null,soundOn=true,audioNeedsUnlock=true;
+function createAudio(){
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    var ctx=AC;
+    if(ctx.addEventListener)ctx.addEventListener("statechange",function(){
+      if(ctx===AC&&ctx.state!=="running")audioNeedsUnlock=true;
+    });
+  }catch(e){AC=null}
+  return AC;
+}
+function ensureAudio(){
+  if(!AC||AC.state==="closed")createAudio();
+  if(!AC)return Promise.resolve(false);
+  if(AC.state==="running")return Promise.resolve(true);
+  var ctx=AC,p=null;
+  try{p=ctx.resume()}catch(e){}
+  if(p&&p.then)return p.then(function(){return ctx.state==="running"},function(){return false});
+  return Promise.resolve(ctx.state==="running");
+}
+function playSilentUnlock(){
+  if(!AC||AC.state!=="running")return;
+  try{
+    var b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();
+    s.buffer=b;s.connect(AC.destination);s.start(0);
+    audioNeedsUnlock=false;
+  }catch(e){}
+}
+/* 用戶手勢（撳掣／撳鍵）係系統准許 resume 嘅時機；
+   若 interrupted 嘅 context resume 唔返，就成個重建。 */
+function unlockAudio(){
+  if(!soundOn)return;
+  ensureAudio().then(function(ok){
+    if(ok){if(audioNeedsUnlock)playSilentUnlock();return}
+    if(AC&&AC.state==="interrupted"){
+      var old=AC;AC=null;
+      try{var cp=old.close();if(cp&&cp.catch)cp.catch(function(){})}catch(e){}
+      createAudio();
+      ensureAudio().then(function(ok2){if(ok2)playSilentUnlock()});
+    }
+  });
+}
+function beep(f,d,type,vol,when){
+  if(!soundOn)return;
+  var dur=d||.12,delay=when||0;
+  ensureAudio().then(function(ok){
+    if(!ok||!soundOn||!AC||AC.state!=="running")return;
+    try{
+      var t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
+      o.type=type||"square";o.frequency.value=f;
+      g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02);
+    }catch(e){}
+  });
+}
 function sClick(){beep(880,.06,"square",.04)}
 function sCoin(){[1320,1760,2349].forEach(function(f,i){beep(f,.1,"square",.05,i*.07)})}
 function sWin(){[523,659,784,1047,1319].forEach(function(f,i){beep(f,.16,"square",.06,i*.09)})}
 function sLose(){[392,330,262,196].forEach(function(f,i){beep(f,.2,"triangle",.07,i*.13)})}
 function sSuspense(){[440,440,554,440].forEach(function(f,i){beep(f,.09,"square",.035,i*.14)})}
+/* 返到前景即刻嘗試恢復音效；若系統要用戶手勢先准，
+   下一次撳掣／撳鍵會經 unlockAudio 解鎖，唔使再開關音效掣。 */
+function onReturnToGame(){
+  audioNeedsUnlock=true;
+  if(soundOn&&AC)ensureAudio().then(function(ok){if(ok)playSilentUnlock()});
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)audioNeedsUnlock=true;else onReturnToGame();
+});
+window.addEventListener("pageshow",onReturnToGame);
+window.addEventListener("focus",onReturnToGame);
+["pointerdown","touchend","mousedown","keydown"].forEach(function(ev){
+  document.addEventListener(ev,unlockAudio,true);
+});
 /* ================= 知識題庫（程序生成＋資料庫組合，每科逾千題） ================= */
 var LEVELS=[
  {name:"小學初階",sub:"小一至小三程度",odds:1.8,time:45,diff:1,minBet:100,maxBet:300},
@@ -4457,7 +4521,7 @@ $("#restartBtn").addEventListener("click",function(){
     '<button class="btn" onclick="hideModal()">取消</button></div>');
 });
 $("#soundBtn").addEventListener("click",function(){
-  soundOn=!soundOn;this.textContent="音效"+(soundOn?"開":"關");if(soundOn)sClick();
+  soundOn=!soundOn;this.textContent="音效"+(soundOn?"開":"關");if(soundOn){unlockAudio();sClick()}
 });
 /* ================= 初始化 ================= */
 renderGames();renderLog();renderAch();updateHUD();updateBetInfo();
