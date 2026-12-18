@@ -320,6 +320,7 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
         <span>揀科 HK$300</span>
         <span>每科答滿 10 題，免費抽重置</span>
         <span>中途離開 HK$200</span>
+        <span>突發事件答啱免開支</span>
       </div>
       <div class="draw-row">
         <button class="btn primary" id="drawBtn" style="font-size:19px;padding:14px 30px">免費抽（剩3次）</button>
@@ -3238,7 +3239,8 @@ var S;
 function freshState(){return {cash:1000,mainDebt:1000000,loans:[],bets:0,wins:0,losses:0,draws:0,
   wagered:0,wonAmt:0,lostAmt:0,biggestWin:0,streak:0,bestStreak:0,credit:650,loanSeq:0,
   repaid:0,borrowed:0,livingPaid:0,feesPaid:0,sessionsDone:0,tertiaryWins:0,
-  collectorEvents:0,collectorWins:0,collectorDebt:0,nextCollector:ri(8,15),freeDraws:FREE_DRAWS,
+  collectorEvents:0,collectorWins:0,collectorDebt:0,nextSudden:ri(7,13),freeDraws:FREE_DRAWS,
+  eventEvents:0,eventWins:0,eventPaid:0,eventSaved:0,lastSuddenId:"",
   perGame:{},ach:{},log:[],won:false,nextEvent:ri(12,18)}}
 S=freshState();
 function totalDebt(){return S.mainDebt+S.loans.reduce(function(a,l){return a+l.remaining},0)}
@@ -3246,7 +3248,7 @@ function day(){return Math.floor(S.bets/10)+1}
 function addLog(html){S.log.unshift(html);S.log=S.log.slice(0,40);renderLog()}
 function toast(msg){var t=document.createElement("div");t.className="toast";t.innerHTML=msg;$("#toasts").appendChild(t);
   setTimeout(function(){t.remove()},5200)}
-var SPEECHES=["欠一百萬，靠知識還債！","免費抽科 3 次。","每科答滿 10 題。","先下注，後睇題。","小心收數公司！","贏錢記得還債。"];
+var SPEECHES=["欠一百萬，靠知識還債！","免費抽科 3 次。","每科答滿 10 題。","先下注，後睇題。","小心收數公司！","突發事件答啱免俾錢！","贏錢記得還債。"];
 var speechIdx=0;
 setInterval(function(){speechIdx=(speechIdx+1)%SPEECHES.length;$("#speech").textContent=SPEECHES[speechIdx]},6000);
 
@@ -3274,7 +3276,7 @@ function showView(name){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function guardNavigate(view){
-  if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答完突發題。");return}
+  if(typeof suddenActive!=="undefined"&&suddenActive){toast("先答完突發題。");return}
   sClick();
   requestLeaveSession(function(){renderGames();showView(view)});
 }
@@ -3440,10 +3442,10 @@ function acceptDrawnSubject(){
 function endSessionFree(){session=null;cleanupStage()}
 function requestLeaveSession(action){
   if(drawing){toast("抽緊…");return}
-  if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答完突發題。");return}
+  if(typeof suddenActive!=="undefined"&&suddenActive){toast("先答完突發題。");return}
   if(typeof pendingFinish!=="undefined"&&pendingFinish){
     var pf=pendingFinish;pendingFinish=null;pf();
-    if(typeof collectorActive!=="undefined"&&collectorActive)return;
+    if(typeof suddenActive!=="undefined"&&suddenActive)return;
   }
   if(!session||session.completed){endSessionFree();if(action)action();return}
   pendingLeaveAction=action||null;
@@ -3484,7 +3486,7 @@ function confirmLeaveSession(){
 }
 function askChooseSubject(id){
   if(drawing){toast("抽緊…");return}
-  if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答完突發題。");return}
+  if(typeof suddenActive!=="undefined"&&suddenActive){toast("先答完突發題。");return}
   if(sessionIncomplete()){
     toast("未答滿 10 題，轉科要先付 "+fmt(LEAVE_FEE)+" 離開。");
     return;
@@ -3513,7 +3515,7 @@ function confirmChooseSubject(){
 }
 function drawSubjectFlow(){
   if(drawing)return;
-  if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答完突發題。");return}
+  if(typeof suddenActive!=="undefined"&&suddenActive){toast("先答完突發題。");return}
   if(sessionIncomplete()){requestLeaveSession(function(){drawSubjectFlow()});return}
   var paid=S.freeDraws<=0;
   if(paid&&S.cash<DRAW_FEE){
@@ -3739,95 +3741,342 @@ function finish(mult,title,detail){
   r.scrollIntoView({behavior:"smooth",block:"nearest"});
   renderSessionPanel();
   updateHUD();checkAch();checkVictory();
-  maybeCollectorEvent();
+  maybeSuddenEvent();
 }
 
-/* ================= 突發事件：收數公司上門（額外一題，唔計入本科10題） ================= */
-var collectorActive=false,collectorTimer=null;
+/* ================= 突發事件（額外一題，唔計入本科10題） =================
+   除咗收數公司上門，仲有家人借錢、電話公司服務宣傳、加租、賬單、
+   維修、告票、自動續費等：答啱唔使俾（獎金事件就贏錢），
+   答錯／夠鐘就要俾，現金唔夠差額加落主債。 */
+var suddenActive=false,suddenTimer=null;
 var COLLECTORS=[
  {name:"收數公司「迅達財務」",line:"「條數拖咗好耐啦！答啱唔加息，答錯即加！」"},
  {name:"銀行追收部",line:"「欠款已逾期。答啱暫緩加息，答錯即加！」"},
  {name:"豪哥派嚟嘅收數佬",line:"「豪哥話：答啱冇事，答錯加息！」"},
  {name:"財務公司催收專員",line:"「答啱豁免利息，答錯照加！」"}];
-function maybeCollectorEvent(){
-  if(collectorActive||S.won||totalDebt()<=0)return;
-  if(S.bets<S.nextCollector)return;
-  S.nextCollector=S.bets+ri(14,24);
-  startCollectorEvent();
+function amtStep(min,max,step){return min+Math.floor(Math.random()*((max-min)/step+1))*step}
+function paySuddenExpense(amount){
+  var cashPay=Math.min(S.cash,amount),short=amount-cashPay;
+  S.cash-=cashPay;if(short>0)S.mainDebt+=short;
+  return {cashPay:cashPay,short:short};
 }
-function startCollectorEvent(){
-  collectorActive=true;S.collectorEvents++;
+function suddenPayNote(amount,res){
+  if(res.short<=0)return "現金 -"+fmt(amount)+"，剩 "+fmt(S.cash)+"。";
+  if(res.cashPay<=0)return "現金唔夠，"+fmt(amount)+" 全數加落主債，總負債 "+fmt(totalDebt())+"。";
+  return "現金俾 "+fmt(res.cashPay)+"，差額 "+fmt(res.short)+" 加落主債，總負債 "+fmt(totalDebt())+"。";
+}
+/* 一般開支事件：金額大啲題目難啲（高中），細額初中程度，唔顯示程度 */
+function expenseEvent(o){o.kind="expense";o.level=o.amount>=2500?3:2;return o}
+function buildCollectorEvent(){
   var c=pick(COLLECTORS);
   var penalty=Math.min(10000,1000+Math.floor(Math.pow(Math.random(),1.4)*18)*500);
+  return {id:"collector",kind:"collector",title:c.name+"上門收數",line:c.line,amount:penalty,
+    accent:"var(--red)",level:3,
+    intro:"一條額外題，隨機科目，難度極高。唔使落注，唔計本科。",
+    correctRule:"答啱安全，唔加息",
+    wrongRule:"答錯／夠鐘：負債 +"+fmt(penalty),
+    correctResult:"安全！唔使加息。",
+    wrongResult:function(){return "加收利息 "+fmt(penalty)+" 落負債，總負債 "+fmt(totalDebt())+"。"},
+    logCorrect:"收數突襲：答啱，免加息。",
+    logWrong:"加收利息 "+fmt(penalty)+" 落負債"};
+}
+function buildFamilyEvent(){
+  var amount=amtStep(800,5000,100);
+  var v=pick([
+    {who:"阿媽",line:"「表弟結婚要封人情，你借 {amt} 俾我周轉吓啦！」"},
+    {who:"阿哥",line:"「部車要入廠維修，借 {amt} 嚟應急啦！」"},
+    {who:"細妹",line:"「我想換部新電腦做功課，借 {amt} 俾我啦！」"},
+    {who:"表弟",line:"「我搞緊小生意差少少周轉，借 {amt} 嚟啦！」"},
+    {who:"阿爸",line:"「朋友急住要用錢，你借 {amt} 俾我轉交啦！」"}]);
+  return expenseEvent({id:"family",title:v.who+"向你借錢",
+    line:v.line.replace("{amt}",fmt(amount)),amount:amount,accent:"var(--orange)",
+    intro:v.who+"開出條件：答啱一條額外題，就可以唔使借。唔使落注，唔計本科。",
+    correctRule:"答啱唔使借，一蚊都唔使俾",
+    wrongRule:"答錯／夠鐘：要借出 "+fmt(amount),
+    correctResult:v.who+"話唔使借啦，一蚊都唔使俾。",
+    wrongResult:function(res){return "結果要借出 "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件："+v.who+"借錢，答啱唔使借，避開 "+fmt(amount)+"。",
+    logWrong:"借出 "+fmt(amount)});
+}
+function buildTelecomEvent(){
+  var v=pick([
+    {co:"快線電訊",svc:"5G 升級計劃",line:"「你個 plan 可以升級 5G，開通只收 {amt}，好抵㗎！」"},
+    {co:"星聯電訊",svc:"增值服務包",line:"「加個增值服務包啦，合約收費 {amt}，好多人揀㗎！」"},
+    {co:"飛訊電訊",svc:"寬頻升級",line:"「你屋企寬頻可以升級，安裝連合約收費 {amt}，唔好錯過！」"},
+    {co:"快線電訊",svc:"漫遊數據包",line:"「去旅行唔使煩，漫遊數據包只收 {amt}，即刻幫你開通？」"}]);
+  var amount=amtStep(300,1800,100);
+  return expenseEvent({id:"telecom",title:"電話公司「"+v.co+"」服務宣傳",
+    line:v.line.replace("{amt}",fmt(amount)),amount:amount,accent:"var(--cyan)",
+    intro:"推銷員開出條件：答啱一條額外題，就可以拒絕「"+v.svc+"」，唔使俾錢。唔使落注，唔計本科。",
+    correctRule:"答啱成功拒絕，唔使俾錢",
+    wrongRule:"答錯／夠鐘：開通服務，收費 "+fmt(amount),
+    correctResult:"成功拒絕宣傳，唔使俾錢。",
+    wrongResult:function(res){return "唔小心開通咗「"+v.svc+"」，收費 "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件：電話公司宣傳，答啱拒絕「"+v.svc+"」，避開 "+fmt(amount)+"。",
+    logWrong:"開通「"+v.svc+"」，收費 "+fmt(amount)});
+}
+function buildLandlordEvent(){
+  var amount=amtStep(500,2500,100);
+  var v=pick([
+    {title:"包租婆話要加租",line:"「下個月開始加租，今次先收你 {amt} 按金差額啦！」",what:"加租差額"},
+    {title:"管理處加管理費",line:"「大廈維修基金唔夠，每戶要夾 {amt}。」",what:"維修基金"},
+    {title:"業主追收雜費",line:"「上年嘅差餉地租，你嗰份係 {amt}，快啲俾啦！」",what:"差餉地租"}]);
+  return expenseEvent({id:"landlord",title:v.title,
+    line:v.line.replace("{amt}",fmt(amount)),amount:amount,accent:"var(--yellow)",
+    intro:"對方開出條件：答啱一條額外題，呢筆"+v.what+"就可以豁免。唔使落注，唔計本科。",
+    correctRule:"答啱豁免，唔使俾",
+    wrongRule:"答錯／夠鐘：要俾 "+fmt(amount),
+    correctResult:"成功豁免"+v.what+"，唔使俾。",
+    wrongResult:function(res){return "要俾"+v.what+" "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件："+v.title+"，答啱豁免，避開 "+fmt(amount)+"。",
+    logWrong:"俾"+v.what+" "+fmt(amount)});
+}
+function buildUtilityEvent(){
+  var amount=amtStep(300,1600,100);
+  var v=pick([
+    {title:"電力公司寄嚟電費賬單",line:"「今期電費異常高，連附加費要收 {amt}。」",what:"電費"},
+    {title:"水務署寄嚟水費賬單",line:"「今期用水量大增，水費連排污費要收 {amt}。」",what:"水費"},
+    {title:"煤氣公司寄嚟賬單",line:"「今期煤氣費要收 {amt}，逾期另加附加費。」",what:"煤氣費"}]);
+  return expenseEvent({id:"utility",title:v.title,
+    line:v.line.replace("{amt}",fmt(amount)),amount:amount,accent:"var(--cyan)",
+    intro:"客服開出條件：答啱一條額外題，就幫你更正賬單，唔使俾呢筆"+v.what+"。唔使落注，唔計本科。",
+    correctRule:"答啱更正賬單，唔使俾",
+    wrongRule:"答錯／夠鐘：要俾 "+fmt(amount),
+    correctResult:"賬單成功更正，唔使俾呢筆"+v.what+"。",
+    wrongResult:function(res){return "要照俾"+v.what+" "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件："+v.what+"賬單，答啱更正，避開 "+fmt(amount)+"。",
+    logWrong:"俾"+v.what+" "+fmt(amount)});
+}
+function buildRepairEvent(){
+  var amount=amtStep(600,3500,100);
+  var v=pick([
+    {title:"屋企冷氣壞咗",line:"「師傅話壓縮機壞咗，維修要 {amt}。」",what:"冷氣維修費"},
+    {title:"手機爆咗 mon",line:"「換 mon 要 {amt}，唔換就用唔到啦。」",what:"換 mon 費"},
+    {title:"廚房水喉漏水",line:"「通渠連換喉要 {amt}，唔整會水浸㗎。」",what:"水喉維修費"},
+    {title:"雪櫃唔凍",line:"「雪櫃維修要 {amt}，啲餸就快壞晒啦。」",what:"雪櫃維修費"}]);
+  return expenseEvent({id:"repair",title:v.title,
+    line:v.line.replace("{amt}",fmt(amount)),amount:amount,accent:"var(--orange)",
+    intro:"答啱一條額外題，就可以自己整好／用保養包，唔使俾"+v.what+"。唔使落注，唔計本科。",
+    correctRule:"答啱唔使俾維修費",
+    wrongRule:"答錯／夠鐘：維修費 "+fmt(amount),
+    correctResult:"自己整好咗，唔使俾"+v.what+"。",
+    wrongResult:function(res){return "要俾"+v.what+" "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件："+v.title+"，答啱自己整好，避開 "+fmt(amount)+"。",
+    logWrong:"俾"+v.what+" "+fmt(amount)});
+}
+function buildTicketEvent(){
+  var amount=pick([320,640,960]);
+  return expenseEvent({id:"ticket",title:"收到違例泊車告票",
+    line:"「你架車違泊，牛肉乾罰款 "+fmt(amount)+"，限期內要交。」",
+    amount:amount,accent:"var(--red)",
+    intro:"答啱一條額外題，上訴就會成功，唔使俾罰款。唔使落注，唔計本科。",
+    correctRule:"答啱上訴成功，免罰款",
+    wrongRule:"答錯／夠鐘：罰款 "+fmt(amount),
+    correctResult:"上訴成功，免罰款。",
+    wrongResult:function(res){return "上訴失敗，要交罰款 "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件：違泊告票，答啱上訴成功，避開 "+fmt(amount)+"。",
+    logWrong:"交罰款 "+fmt(amount)});
+}
+function buildSubscriptionEvent(){
+  var amount=amtStep(200,1200,100);
+  var v=pick([
+    {title:"串流平台自動續費",line:"「你嘅會籍即將自動續費，收 {amt}。」",what:"串流平台續費"},
+    {title:"健身會籍自動續費",line:"「健身會籍到期，自動續費收 {amt}。」",what:"健身會籍續費"},
+    {title:"雲端儲存自動續費",line:"「雲端儲存空間續費，收 {amt}。」",what:"雲端儲存續費"}]);
+  return expenseEvent({id:"subscription",title:v.title,
+    line:v.line.replace("{amt}",fmt(amount)),amount:amount,accent:"var(--cyan)",
+    intro:"答啱一條額外題，就可以及時取消，唔使俾"+v.what+"。唔使落注，唔計本科。",
+    correctRule:"答啱及時取消，唔使俾",
+    wrongRule:"答錯／夠鐘：已扣費 "+fmt(amount),
+    correctResult:"及時取消咗，唔使俾"+v.what+"。",
+    wrongResult:function(res){return "取消唔切，已扣"+v.what+" "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件："+v.title+"，答啱取消，避開 "+fmt(amount)+"。",
+    logWrong:"俾"+v.what+" "+fmt(amount)});
+}
+function buildWeddingEvent(){
+  var amount=amtStep(500,2000,100);
+  var who=pick(["舊同學阿強","朋友阿欣","同事阿傑","表姐阿玲"]);
+  return expenseEvent({id:"wedding",title:who+"派帖結婚",
+    line:"「我下個月結婚，記得嚟飲，人情 "+fmt(amount)+" 就得啦！」",
+    amount:amount,accent:"var(--pink)",
+    intro:who+"開出條件：答啱一條額外題，就可以免人情。唔使落注，唔計本科。",
+    correctRule:"答啱免人情，唔使俾",
+    wrongRule:"答錯／夠鐘：人情 "+fmt(amount),
+    correctResult:who+"話免人情，唔使俾。",
+    wrongResult:function(res){return "要封人情 "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件："+who+"結婚，答啱免人情，避開 "+fmt(amount)+"。",
+    logWrong:"封人情 "+fmt(amount)});
+}
+function buildColleagueEvent(){
+  var amount=amtStep(200,800,100);
+  var v=pick([
+    {title:"同事夾錢買禮物",line:"「老闆生日，大家夾份買禮物，你嗰份 {amt}。」",what:"夾份禮物錢"},
+    {title:"朋友夾錢食飯",line:"「今晚聚餐夾份，你嗰份 {amt}，唔好走數呀！」",what:"夾份食飯錢"},
+    {title:"街坊夾錢搞活動",line:"「大廈搞聯歡會，每戶夾 {amt}。」",what:"活動夾份錢"}]);
+  return expenseEvent({id:"colleague",title:v.title,
+    line:v.line.replace("{amt}",fmt(amount)),amount:amount,accent:"var(--yellow)",
+    intro:"對方開出條件：答啱一條額外題，你嗰份就可以免夾。唔使落注，唔計本科。",
+    correctRule:"答啱免夾，唔使俾",
+    wrongRule:"答錯／夠鐘：要夾 "+fmt(amount),
+    correctResult:"免夾，唔使俾"+v.what+"。",
+    wrongResult:function(res){return "要俾"+v.what+" "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件："+v.title+"，答啱免夾，避開 "+fmt(amount)+"。",
+    logWrong:"俾"+v.what+" "+fmt(amount)});
+}
+function buildInsuranceEvent(){
+  var amount=amtStep(400,2200,100);
+  var v=pick([
+    {title:"保險顧問推銷",line:"「呢份保障計劃好啱你，首期保費只收 {amt}！」",what:"保費",avoid:"成功拒絕推銷"},
+    {title:"信用卡年費通知",line:"「你張卡年費到期，要收 {amt}。」",what:"信用卡年費",avoid:"成功申請豁免年費"},
+    {title:"銀行推銷理財產品",line:"「呢個理財計劃入場費 {amt}，機會難逢！」",what:"理財產品入場費",avoid:"成功拒絕推銷"}]);
+  return expenseEvent({id:"insurance",title:v.title,
+    line:v.line.replace("{amt}",fmt(amount)),amount:amount,accent:"var(--cyan)",
+    intro:"對方開出條件：答啱一條額外題，就可以唔使俾呢筆"+v.what+"。唔使落注，唔計本科。",
+    correctRule:"答啱唔使俾",
+    wrongRule:"答錯／夠鐘：要俾 "+fmt(amount),
+    correctResult:v.avoid+"，唔使俾"+v.what+"。",
+    wrongResult:function(res){return "要俾"+v.what+" "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件："+v.title+"，答啱唔使俾，避開 "+fmt(amount)+"。",
+    logWrong:"俾"+v.what+" "+fmt(amount)});
+}
+function buildTaxEvent(){
+  var amount=amtStep(1000,6000,100);
+  return expenseEvent({id:"tax",title:"稅局寄嚟補稅通知",
+    line:"「經評稅後，你要補交稅款 "+fmt(amount)+"。」",
+    amount:amount,accent:"var(--red)",
+    intro:"答啱一條額外題，就可以成功申報扣減，唔使補稅。唔使落注，唔計本科。",
+    correctRule:"答啱唔使補稅",
+    wrongRule:"答錯／夠鐘：補稅 "+fmt(amount),
+    correctResult:"成功申報扣減，唔使補稅。",
+    wrongResult:function(res){return "要補交稅款 "+fmt(amount)+"。"+suddenPayNote(amount,res)},
+    logCorrect:"突發事件：補稅通知，答啱申報扣減，避開 "+fmt(amount)+"。",
+    logWrong:"補稅 "+fmt(amount)});
+}
+function buildBonusEvent(){
+  var amount=amtStep(500,3000,100);
+  var v=pick([
+    {title:"電台有獎問答打嚟",line:"「恭喜你被抽中！答啱一題，獎金 "+fmt(amount)+"！」"},
+    {title:"茶餐廳幸運抽獎",line:"「老闆話：答啱一題，獎金 "+fmt(amount)+" 即刻俾你！」"},
+    {title:"商場幸運抽獎",line:"「你抽中答題環節，答啱獎金 "+fmt(amount)+"！」"}]);
+  return {id:"bonus",kind:"bonus",title:v.title,line:v.line,amount:amount,
+    accent:"var(--green)",level:3,
+    intro:"一條額外題，隨機科目。唔使落注，唔計本科，答錯冇損失。",
+    correctRule:"答啱贏獎金 "+fmt(amount),
+    wrongRule:"答錯／夠鐘：獎金落空，唔使俾錢",
+    correctResult:function(){return "贏獎金 "+fmt(amount)+"，現金 "+fmt(S.cash)+"。"},
+    wrongResult:"獎金落空，冇損失。",
+    logCorrect:"突發事件："+v.title+"，答啱贏獎金 "+fmt(amount)+"。",
+    logWrong:"獎金落空"};
+}
+var SUDDEN_BUILDERS=[
+ {id:"collector",weight:3,build:buildCollectorEvent},
+ {id:"family",weight:3,build:buildFamilyEvent},
+ {id:"telecom",weight:3,build:buildTelecomEvent},
+ {id:"landlord",weight:2,build:buildLandlordEvent},
+ {id:"utility",weight:2,build:buildUtilityEvent},
+ {id:"repair",weight:2,build:buildRepairEvent},
+ {id:"ticket",weight:1,build:buildTicketEvent},
+ {id:"subscription",weight:2,build:buildSubscriptionEvent},
+ {id:"wedding",weight:1,build:buildWeddingEvent},
+ {id:"colleague",weight:1,build:buildColleagueEvent},
+ {id:"insurance",weight:2,build:buildInsuranceEvent},
+ {id:"tax",weight:1,build:buildTaxEvent},
+ {id:"bonus",weight:2,build:buildBonusEvent}];
+function pickSuddenEvent(){
+  var pool=SUDDEN_BUILDERS.filter(function(b){return b.id!==S.lastSuddenId});
+  if(!pool.length)pool=SUDDEN_BUILDERS;
+  var total=pool.reduce(function(a,b){return a+b.weight},0),roll=Math.random()*total,chosen=pool[0];
+  for(var i=0;i<pool.length;i++){roll-=pool[i].weight;if(roll<=0){chosen=pool[i];break}}
+  var ev=chosen.build();
+  S.lastSuddenId=ev.id;
+  return ev;
+}
+function maybeSuddenEvent(){
+  if(suddenActive||S.won||totalDebt()<=0)return;
+  if(S.bets<S.nextSudden)return;
+  S.nextSudden=S.bets+ri(11,19);
+  startSuddenEvent();
+}
+function startSuddenEvent(){
+  suddenActive=true;S.eventEvents++;
+  var ev=pickSuddenEvent();
+  if(ev.kind==="collector")S.collectorEvents++;
   var g=pick(GAMES);
-  var item=getQuestion(g,3); /* 極高難度題目，唔顯示程度 */
+  var item=getQuestion(g,ev.level); /* 唔顯示程度 */
   var secs=30,left=secs,done=false;
   var letters=["A","B","C","D"];
-  sSuspense();beep(196,.35,"square",.07,.1);beep(196,.35,"square",.07,.5);
+  sSuspense();
+  if(ev.kind==="collector"){beep(196,.35,"square",.07,.1);beep(196,.35,"square",.07,.5)}
+  else if(ev.kind==="bonus")sCoin();
   /* 第一步：只提供說明，題目（連科目）未公開，計時未開始；玩家確認後先公開題目 */
-  showModal('<div class="px" style="color:var(--red);font-size:20px">突發事件！</div>'+
-    "<h2>"+c.name+"上門收數</h2>"+
-    "<p>"+c.line+"</p>"+
-    '<div class="explain" style="margin:0 auto;text-align:left">'+
-    "一條額外題，隨機科目，難度極高。唔使落注，唔計本科。<br>"+
-    '答啱安全；答錯／夠鐘：負債 +<b style="color:var(--red)">'+fmt(penalty)+"</b>。<br>"+
+  showModal('<div class="px" style="color:'+ev.accent+';font-size:20px">突發事件！</div>'+
+    "<h2>"+ev.title+"</h2>"+
+    "<p>"+ev.line+"</p>"+
+    '<div class="explain" style="margin:0 auto;text-align:left">'+ev.intro+"<br>"+
+    '<b style="color:var(--green)">'+ev.correctRule+'</b>；<b style="color:var(--red)">'+ev.wrongRule+"</b>。<br>"+
     "確認後公開題目，開始 "+secs+" 秒倒數。</div>"+
-    '<div style="margin-top:16px"><button class="btn primary" id="collectorConfirmBtn" style="font-size:18px;padding:13px 28px">公開題目</button></div>');
-  var confirmBtn=$("#collectorConfirmBtn");
-  if(confirmBtn)confirmBtn.addEventListener("click",function(){sClick();showCollectorQuestion()});
-  function showCollectorQuestion(){
-  showModal('<div class="px" style="color:var(--red);font-size:20px">突發事件！</div>'+
-    "<h2>"+c.name+"上門收數</h2>"+
-    "<p>科目：<b>"+g.name+'</b> · 答錯負債 +<b style="color:var(--red)">'+fmt(penalty)+"</b></p>"+
+    '<div style="margin-top:16px"><button class="btn primary" id="suddenConfirmBtn" style="font-size:18px;padding:13px 28px">公開題目</button></div>');
+  var confirmBtn=$("#suddenConfirmBtn");
+  if(confirmBtn)confirmBtn.addEventListener("click",function(){sClick();showSuddenQuestion()});
+  function showSuddenQuestion(){
+  showModal('<div class="px" style="color:'+ev.accent+';font-size:20px">突發事件！</div>'+
+    "<h2>"+ev.title+"</h2>"+
+    "<p>科目：<b>"+g.name+"</b> · "+ev.correctRule+"；"+ev.wrongRule+"</p>"+
     '<div style="display:flex;justify-content:center">'+illusSVG(item)+"</div>"+
     '<div style="font-size:19px;font-weight:900;line-height:1.55;margin:14px 0">'+esc(item.q)+"</div>"+
-    '<div class="timerbar" style="margin:0 auto"><i id="collectorBar" style="width:100%"></i></div>'+
-    '<div style="color:var(--muted);font-weight:700;margin:8px 0" id="collectorTime">剩 '+secs+" 秒</div>"+
-    '<div class="opts quiz-opts" id="collectorOpts">'+
+    '<div class="timerbar" style="margin:0 auto"><i id="suddenBar" style="width:100%"></i></div>'+
+    '<div style="color:var(--muted);font-weight:700;margin:8px 0" id="suddenTime">剩 '+secs+" 秒</div>"+
+    '<div class="opts quiz-opts" id="suddenOpts">'+
     item.opts.map(function(o,i){
       return '<button class="opt" data-copt="'+i+'"><span class="opt-letter">'+letters[i]+"</span>"+esc(o)+"</button>";
     }).join("")+"</div>"+
-    '<div class="explain" id="collectorExplain" style="display:none;margin:14px auto 0"></div>');
-  collectorTimer=setInterval(function(){
+    '<div class="explain" id="suddenExplain" style="display:none;margin:14px auto 0"></div>');
+  suddenTimer=setInterval(function(){
     left-=.2;
-    var bar=$("#collectorBar");if(bar)bar.style.width=Math.max(0,left/secs*100)+"%";
-    var ct=$("#collectorTime");if(ct)ct.textContent="剩 "+Math.max(0,Math.ceil(left))+" 秒";
-    if(left<=0)revealCollector(-1);
+    var bar=$("#suddenBar");if(bar)bar.style.width=Math.max(0,left/secs*100)+"%";
+    var ct=$("#suddenTime");if(ct)ct.textContent="剩 "+Math.max(0,Math.ceil(left))+" 秒";
+    if(left<=0)revealSudden(-1);
   },200);
-  function revealCollector(chosenIdx){
+  function revealSudden(chosenIdx){
     if(done)return;done=true;
-    if(collectorTimer){clearInterval(collectorTimer);collectorTimer=null}
+    if(suddenTimer){clearInterval(suddenTimer);suddenTimer=null}
     var correctIdx=item.opts.indexOf(item.a);
     var ok=chosenIdx===correctIdx;
-    $$("#collectorOpts [data-copt]").forEach(function(b){
+    $$("#suddenOpts [data-copt]").forEach(function(b){
       var i=Number(b.dataset.copt);
       if(i===correctIdx)b.classList.add("right");
       else if(i===chosenIdx)b.classList.add("wrong");
       b.disabled=true;
     });
-    var ex=$("#collectorExplain");
+    var resultText;
     if(ok){
-      S.collectorWins++;sWin();
-      addLog("收數突襲：答啱，免加息。");
-      if(ex){ex.style.display="block";
-        ex.innerHTML=explainHTML(item,"答啱，安全！（"+letters[correctIdx]+"）")+
-        '<div style="margin-top:12px;text-align:center"><button class="btn green" id="collectorDoneBtn">繼續</button></div>';}
+      S.eventWins++;sWin();
+      if(ev.kind==="collector")S.collectorWins++;
+      else if(ev.kind==="bonus"){S.cash+=ev.amount;S.eventSaved+=ev.amount;coinBurst(26)}
+      else S.eventSaved+=ev.amount;
+      addLog(ev.logCorrect);
+      resultText=typeof ev.correctResult==="function"?ev.correctResult():ev.correctResult;
     }else{
-      S.mainDebt+=penalty;S.collectorDebt+=penalty;sLose();
-      addLog('突發事件：'+c.name+'上門收數，'+(chosenIdx<0?"夠鐘未答":"答錯")+'「'+g.name+'」額外題，加收利息 <span class="neg">'+fmt(penalty)+"</span> 落負債。");
-      if(ex){ex.style.display="block";
-        ex.innerHTML=explainHTML(item,(chosenIdx<0?"時間到！":"答錯。")+"（"+letters[correctIdx]+"）")+
-        '<br>負債 +<b style="color:var(--red)">'+fmt(penalty)+"</b>，總負債 "+fmt(totalDebt())+"。"+
-        '<div style="margin-top:12px;text-align:center"><button class="btn primary" id="collectorDoneBtn">繼續</button></div>';}
+      var res=null;
+      if(ev.kind==="collector"){S.mainDebt+=ev.amount;S.collectorDebt+=ev.amount;sLose()}
+      else if(ev.kind==="expense"){res=paySuddenExpense(ev.amount);S.eventPaid+=ev.amount;sLose()}
+      else beep(262,.25,"triangle",.07);
+      addLog("突發事件："+ev.title+"，"+(chosenIdx<0?"夠鐘未答":"答錯")+"「"+g.name+"」額外題，"+ev.logWrong+"。");
+      resultText=typeof ev.wrongResult==="function"?ev.wrongResult(res):ev.wrongResult;
     }
+    var ex=$("#suddenExplain");
+    if(ex){ex.style.display="block";
+      ex.innerHTML=explainHTML(item,(ok?"答啱！":chosenIdx<0?"時間到！":"答錯。")+"（"+letters[correctIdx]+"）")+
+      '<div style="margin-top:10px"><b>'+resultText+"</b></div>"+
+      '<div style="margin-top:12px;text-align:center"><button class="btn '+(ok?"green":"primary")+'" id="suddenDoneBtn">繼續</button></div>';}
     updateHUD();checkAch();
-    var db=$("#collectorDoneBtn");
+    var db=$("#suddenDoneBtn");
     if(db)db.addEventListener("click",function(){
-      collectorActive=false;hideModal();renderSessionPanel();updateBetInfo();sClick();
+      suddenActive=false;hideModal();renderSessionPanel();updateBetInfo();sClick();
     });
   }
-  $$("#collectorOpts [data-copt]").forEach(function(b){
-    b.addEventListener("click",function(){sClick();b.blur();revealCollector(Number(b.dataset.copt))});
+  $$("#suddenOpts [data-copt]").forEach(function(b){
+    b.addEventListener("click",function(){sClick();b.blur();revealSudden(Number(b.dataset.copt))});
   });
   }
 }
@@ -4365,6 +4614,9 @@ function renderFinance(){
     '<div class="kv"><span>免費抽剩</span><b>'+S.freeDraws+" / 3 次</b></div>"+
     '<div class="kv"><span>收數擊退</span><b>'+S.collectorWins+" / "+S.collectorEvents+"</b></div>"+
     '<div class="kv"><span>收數利息</span><b>'+fmt(S.collectorDebt)+"</b></div>"+
+    '<div class="kv"><span>突發事件答啱</span><b>'+S.eventWins+" / "+S.eventEvents+"</b></div>"+
+    '<div class="kv"><span>突發開支</span><b>'+fmt(S.eventPaid)+"</b></div>"+
+    '<div class="kv"><span>避開／贏得</span><b>'+fmt(S.eventSaved)+"</b></div>"+
     '<div class="kv"><span>信用分</span><b>'+S.credit+" 分</b></div>";
 }
 document.addEventListener("click",function(e){
@@ -4405,7 +4657,8 @@ var ACHS=[
  {id:"allgames",name:"博學多才",desc:"玩過 10 科",test:function(){return Object.keys(S.perGame).length>=10}},
  {id:"session10",name:"專心一科",desc:"一科答滿 10 題",test:function(){return S.sessionsDone>=1}},
  {id:"tertiary",name:"大專挑戰",desc:"答啱大專題",test:function(){return S.tertiaryWins>=1}},
- {id:"collector",name:"擊退收數佬",desc:"收數突襲答啱",test:function(){return S.collectorWins>=1}}];
+ {id:"collector",name:"擊退收數佬",desc:"收數突襲答啱",test:function(){return S.collectorWins>=1}},
+ {id:"sudden3",name:"臨危不亂",desc:"突發事件累計答啱 3 次",test:function(){return S.eventWins>=3}}];
 function checkAch(){
   ACHS.forEach(function(a){
     if(!S.ach[a.id]&&a.test()){S.ach[a.id]=true;toast("成就：<b>"+a.name+"</b>");beep(1568,.18,"square",.06)}
@@ -4425,7 +4678,7 @@ function showModal(html){$("#modalBox").innerHTML=html;$("#modalBg").classList.a
 function hideModal(){$("#modalBg").classList.remove("show")}
 $("#modalBg").addEventListener("click",function(e){
   if(e.target!==this)return;
-  if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答突發題。");return}
+  if(typeof suddenActive!=="undefined"&&suddenActive){toast("先答突發題。");return}
   hideModal();
 });
 var winAnimTimer=null,winCoinTimer=null;
@@ -4485,8 +4738,8 @@ function checkVictory(force){
   if(!force&&S.bets===0)return;
   S.won=true;
   hideModal();
-  if(typeof collectorTimer!=="undefined"&&collectorTimer){clearInterval(collectorTimer);collectorTimer=null}
-  collectorActive=false;
+  if(typeof suddenTimer!=="undefined"&&suddenTimer){clearInterval(suddenTimer);suddenTimer=null}
+  suddenActive=false;
   cleanupStage();
   var sp=$("#speech");if(sp)sp.textContent="還清啦！無債一身輕！";
   $("#winStats").innerHTML=
@@ -4507,8 +4760,8 @@ function restartGame(){
   if(drawTimer){clearInterval(drawTimer);drawTimer=null}
   drawing=false;$("#drawBtn").disabled=false;
   renderDrawPanel();
-  if(collectorTimer){clearInterval(collectorTimer);collectorTimer=null}
-  collectorActive=false;curGame=null;
+  if(suddenTimer){clearInterval(suddenTimer);suddenTimer=null}
+  suddenActive=false;curGame=null;
   $$("#catFilters .chip").forEach(function(c){c.classList.toggle("on",c.dataset.cat==="全部")});
   $("#betInput").value=100;$("#search").value="";
   renderGames();renderLog();renderAch();updateHUD();updateBetInfo();renderDrawPanel();showView("lobby");
