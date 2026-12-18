@@ -320,7 +320,8 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
         <span>揀科 HK$300</span>
         <span>每科答滿 10 題，免費抽重置</span>
         <span>中途離開 HK$200</span>
-        <span>突發事件答啱免開支</span>
+        <span>突發事件答啱免開支／扣利息，答錯可能扣現金</span>
+        <span>每五日負債利息 +HK$15,000</span>
       </div>
       <div class="draw-row">
         <button class="btn primary" id="drawBtn" style="font-size:19px;padding:14px 30px">免費抽（剩3次）</button>
@@ -575,7 +576,9 @@ var TYPE_TAG=null;
 function makeQ(q,a,ds,note,art,label,data){
   ds=uniq(ds).filter(function(x){return String(x)!==String(a)});
   var guard=0;
-  while(ds.length<3&&guard<20){guard++;var f=["以上皆非","無法確定","沒有正確答案","資料不足"][guard%4];if(ds.indexOf(f)<0&&f!==a)ds.push(f)}
+  var fillers=/[㐀-鿿]/.test(q)?["以上皆非","無法確定","沒有正確答案","資料不足"]
+    :["None of the above","Cannot be determined","No correct answer","Not enough information"];
+  while(ds.length<3&&guard<20){guard++;var f=fillers[guard%4];if(ds.indexOf(f)<0&&f!==a)ds.push(f)}
   var t=TYPE_TAG;TYPE_TAG=null;
   return {q:q,opts:shuffle([a].concat(ds.slice(0,3))),a:a,note:note||"",art:art||"scroll",artLabel:label||"",artData:data||null,type:t};
 }
@@ -2501,134 +2504,134 @@ var ENG_BASIC=rows(
 "grandmother|祖母／外祖母|family\ngrandfather|祖父／外祖父|family\ncousin|堂／表兄弟姊妹|family\naunt|姨母／姑母|family\nuncle|叔叔／舅父|family"
 ).map(function(r){return {w:r[0],zh:r[1],cat:r[2]}});
 var ENG_BANK0=[
-["What colour is a banana?","yellow",["red","blue","black"],"香蕉係黃色（yellow）。"],
-["「星期三」嘅英文係？","Wednesday",["Tuesday","Thursday","Friday"],"星期三 = Wednesday。"],
-["「十二月」嘅英文係？","December",["November","October","January"],"十二月 = December。"],
-["Which word means「眼睛」?","eye",["ear","nose","mouth"],"eye = 眼睛；ear 耳朵、nose 鼻子、mouth 嘴巴。"],
-["She is my mother's mother. She is my ___.","grandmother",["sister","aunt","cousin"],"媽媽嘅媽媽係 grandmother（祖母／外祖母）。"],
-["I have two ___.（腳，複數）","feet",["foots","feets","footes"],"foot 嘅不規則複數係 feet。"],
-["There are many ___ in the park.（小朋友，複數）","children",["childs","childes","childrens"],"child 嘅不規則複數係 children。"],
-["Tom has ___ umbrella.","an",["a","the a","some a"],"umbrella 以母音開頭，用 an。"],
-["___ sun rises in the east.","The",["A","An","Some"],"獨一無二嘅 sun 前面用 the。"],
-["This is ___ book.（我嘅）","my",["me","I","mine book"],"名詞前面用物主形容詞 my。"],
-["___ name is Amy.（佢，女仔）","Her",["She","Hers","Him"],"name 前面用 Her。"],
-["They ___ happy today.","are",["is","am","be"],"They 後面用 are。"],
-["He ___ a new bike.","has",["have","haves","is have"],"He 後面用 has。"],
-["We ___ two cats at home.","have",["has","haves","is"],"We 後面用 have。"],
-["Mary ___ to school by bus every day.","goes",["go","going","gone"],"Mary 係第三人稱單數，go 要變 goes。"],
-["___ your hands before lunch!（洗）","Wash",["Washes","Washing","To wash"],"祈使句用原形動詞 Wash 開頭。"],
-["___ is your name?","What",["Where","When","How many"],"問名字用 What。"],
-["___ do you live?","Where",["What","Who","How many"],"問地點用 Where。"],
-["___ apples are there?","How many",["How much apples","What many","Who many"],"可數名詞 apples 用 How many。"],
-["___ is that man? He is my father.","Who",["What","Where","When"],"問人物身份用 Who。"],
-["Menu: Rice $20, Noodles $25, Juice $10. How much is rice and juice?","$30",["$35","$25","$45"],"20 + 10 = $30。"],
-["Timetable: English 9:00, Maths 10:00, Music 11:00. What lesson is at 10:00?","Maths",["English","Music","Art"],"10:00 係 Maths。"],
-["Notice: Library opens at 8 a.m. and closes at 6 p.m. When does it close?","6 p.m.",["8 a.m.","6 a.m.","8 p.m."],"告示話下午六時關門。"],
-["揀出正確句子：","I am a student.",["Student I am a.","Am I student a.","A student am I is."],"正確語序：I am a student."],
-["揀出正確句子：","She likes apples.",["Likes she apples.","Apples she likes is.","She apples likes."],"正確語序：She likes apples."],
-["「間尺」嘅英文係？","ruler",["eraser","pencil","bag"],"ruler = 間尺；eraser 擦膠。"],
-["Which one can you wear on your feet?","shoes",["hat","shirt","gloves"],"shoes 著喺腳上。"],
-["「二十」嘅英文係？","twenty",["twelve","two","thirty"],"二十 = twenty；十二係 twelve。"],
-["The cat is ___ the box.（喺入面）","in",["on","under","behind"],"喺盒入面用 in。"],
-["I get up ___ seven o'clock.","at",["in","on","to"],"時間點前面用 at。"],
-["My birthday is ___ June.","in",["at","on day","to"],"月份前面用 in。"],
-["We have no school ___ Sunday.","on",["in","at","of"],"星期前面用 on。"]
+["What colour is a banana?","yellow",["red","blue","black"],"A banana is yellow."],
+["Which day comes after Tuesday?","Wednesday",["Monday","Thursday","Friday"],"The order is Tuesday, Wednesday, Thursday."],
+["Which month comes after November?","December",["October","January","September"],"December is the last month of the year."],
+["Which word means the part of your body that you see with?","eye",["ear","nose","mouth"],"You see with your eyes."],
+["She is my mother's mother. She is my ___.","grandmother",["sister","aunt","cousin"],"Your mother's mother is your grandmother."],
+["I have two ___. (more than one foot)","feet",["foots","feets","footes"],"The plural of foot is feet."],
+["There are many ___ in the park. (more than one child)","children",["childs","childes","childrens"],"The plural of child is children."],
+["Tom has ___ umbrella.","an",["a","the a","some a"],"Use an before a vowel sound: an umbrella."],
+["___ sun rises in the east.","The",["A","An","Some"],"There is only one sun, so we say the sun."],
+["This is ___ book. It belongs to me.","my",["me","I","mine book"],"Use my before a noun: my book."],
+["___ name is Amy. She is a girl.","Her",["She","Hers","Him"],"Use her before a noun: her name."],
+["They ___ happy today.","are",["is","am","be"],"With they, use are."],
+["He ___ a new bike.","has",["have","haves","is have"],"With he, use has."],
+["We ___ two cats at home.","have",["has","haves","is"],"With we, use have."],
+["Mary ___ to school by bus every day.","goes",["go","going","gone"],"Mary is one person, so go becomes goes."],
+["___ your hands before lunch!","Wash",["Washes","Washing","To wash"],"A command starts with the base verb: Wash."],
+["___ is your name?","What",["Where","When","How many"],"Use What to ask about a name."],
+["___ do you live?","Where",["What","Who","How many"],"Use Where to ask about a place."],
+["___ apples are there?","How many",["How much","What many","Who many"],"Apples can be counted, so use How many."],
+["___ is that man? He is my father.","Who",["What","Where","When"],"Use Who to ask about a person."],
+["Menu: Rice $20, Noodles $25, Juice $10. How much is rice and juice?","$30",["$35","$25","$45"],"20 + 10 = 30 dollars."],
+["Timetable: English 9:00, Maths 10:00, Music 11:00. What lesson is at 10:00?","Maths",["English","Music","Art"],"Maths is at 10:00."],
+["Notice: The library opens at 8 a.m. and closes at 6 p.m. When does it close?","6 p.m.",["8 a.m.","6 a.m.","8 p.m."],"The notice says it closes at 6 p.m."],
+["Choose the correct sentence.","I am a student.",["Student I am a.","Am I student a.","A student am I is."],"The correct word order is: I am a student."],
+["Choose the correct sentence about fruit.","She likes apples.",["Likes she apples.","Apples she likes is.","She apples likes."],"The correct word order is: She likes apples."],
+["Which word is a tool for drawing straight lines?","ruler",["eraser","pencil","bag"],"A ruler helps you draw straight lines."],
+["Which one can you wear on your feet?","shoes",["hat","shirt","gloves"],"You wear shoes on your feet."],
+["Which number word means 20?","twenty",["twelve","two","thirty"],"20 is twenty; 12 is twelve."],
+["The cat is ___ the box. You cannot see it.","in",["on","under","behind"],"The cat is inside, so use in."],
+["I get up ___ seven o'clock.","at",["in","on","to"],"Use at with a clock time."],
+["My birthday is ___ June.","in",["at","on","to"],"Use in with a month."],
+["We have no school ___ Sunday.","on",["in","at","of"],"Use on with a day of the week."]
 ];
 var ENG_BANK1=[
-["「天氣」嘅英文係？","weather",["whether","feather","together"],"weather = 天氣。"],
-["A person who teaches students is a ___.","teacher",["doctor","driver","farmer"],"教學生嘅人係 teacher。"],
-["We should protect the ___.（環境）","environment",["envelope","experiment","entertainment"],"environment = 環境。"],
-["Which word means the opposite of happy?","unhappy",["happyful","happily","happiness"],"un- 前綴表示相反：unhappy。"],
-["A person who sings is a ___.","singer",["singful","singly","unsing"],"動詞 sing 加 -er 變成 singer（歌唱者）。"],
-["Be ___!（小心）","careful",["carely","careless of","uncare"],"care + -ful = careful（小心的）。"],
-["She speaks English ___.（流利地）","fluently",["fluent","fluency","unfluent"],"修飾動詞要用副詞 fluently（-ly）。"],
-["Please turn ___ the light.（開燈）","on",["off","up","down"],"turn on = 開（電器）。"],
-["Look ___! A car is coming!（小心）","out",["after","for","up"],"Look out! = 小心！"],
-["I am ___ my homework now.","doing",["do","does","did"],"now 用現在進行式 am doing。"],
-["They ___ football at the moment.","are playing",["play","plays","played"],"at the moment 用現在進行式 are playing。"],
-["We ___ to the beach last Sunday.","went",["go","goes","are going"],"last Sunday 用過去式 went。"],
-["She ___ a letter yesterday.","wrote",["writes","write","is writing"],"yesterday 用過去式 wrote。"],
-["Look at the clouds! It ___ rain.","is going to",["rains","rained","rain"],"有跡象嘅將來用 is going to。"],
-["I ___ help you tomorrow.","will",["helped","helps","helping"],"tomorrow 可用 will + 原形。"],
-["I have lived here ___ 2020.","since",["for","from","at"],"since + 時間點。"],
-["She has studied English ___ three years.","for",["since three years","at three years","from three"],"for + 一段時間。"],
-["Have you ___ been to Japan?","ever",["never","already","yet"],"疑問句問經歷用 ever。"],
-["You ___ wear a uniform at school.（必須）","must",["must to","musts","musted"],"must 後面用原形動詞。"],
-["You ___ eat more vegetables.（應該）","should",["should to","shoulds","shoulded"],"should 後面用原形動詞。"],
-["This bag is ___ than that one.（重）","heavier",["heavy","heaviest","more heavy than"],"than 前面用比較級 heavier。"],
-["Mount Everest is the ___ mountain in the world.","highest",["higher","high","more high"],"the + 最高級 highest。"],
-["I stayed at home ___ I was sick.","because",["although","so","but"],"因為病，所以留喺屋企，用 because。"],
-["___ it was cold, we went swimming.","Although",["Because cold","So","Because of cold"],"雖然凍但仍然去游水，用 Although。"],
-["揀出標點正確嘅句子：","\"I am hungry,\" said Tom.",["\"I am hungry\" said Tom no comma","I am hungry, said Tom\"","\"I am hungry,\" said Tom no full stop"],"直接引語入面要有逗號同引號。"],
-["Passage: Amy lost her umbrella. She looked for it everywhere.「She」指邊個？","Amy",["the umbrella","everywhere","the rain"],"She 指返 Amy。"],
-["Diary: \"Today we planted trees. I felt proud because we helped the earth.\" 作者感覺點？","proud（自豪）",["angry","bored","scared"],"日記明講 felt proud。"],
-["Notice: \"Save water! Turn off the tap.\" 呢張宣傳單張主題係？","節約用水",["節約用電","保護動物","保持安靜"],"Save water 即節約用水。"],
-["Story: Ben helped an old lady cross the road. She smiled and thanked him. 故事教我哋咩？","要幫助別人",["唔好過馬路","要跑得快","唔好同人講嘢"],"Ben 幫婆婆過馬路，係幫助別人。"],
-["「交通」嘅英文係？","transport",["translate","transfer of homework","transparent"],"transport = 交通。"]
+["Which word means the state of the air outside, such as rain or sunshine?","weather",["whether","feather","together"],"Weather describes rain, sun, wind and temperature."],
+["A person who teaches students is a ___.","teacher",["doctor","driver","farmer"],"A teacher teaches students."],
+["We should protect the ___.","environment",["envelope","experiment","entertainment"],"The environment is the natural world around us."],
+["Which word means the opposite of happy?","unhappy",["happyful","happily","happiness"],"The prefix un- makes unhappy the opposite of happy."],
+["A person who sings is a ___.","singer",["singful","singly","unsing"],"Add -er to sing to make singer."],
+["Be ___! The floor is wet.","careful",["carely","careless of","uncare"],"Care plus -ful makes careful."],
+["She speaks English ___.","fluently",["fluent","fluency","unfluent"],"Use the adverb fluently to describe how she speaks."],
+["Please turn ___ the light. It is dark.","on",["off","up","down"],"Turn on means start a light or machine."],
+["Look ___! A car is coming!","out",["after","for","up"],"Look out means be careful."],
+["I am ___ my homework now.","doing",["do","does","did"],"Use am doing for something happening now."],
+["They ___ football at the moment.","are playing",["play","plays","played"],"At the moment needs the present continuous: are playing."],
+["We ___ to the beach last Sunday.","went",["go","goes","are going"],"Last Sunday is in the past, so use went."],
+["She ___ a letter yesterday.","wrote",["writes","write","is writing"],"Yesterday is in the past, so use wrote."],
+["Look at the clouds! It ___ rain.","is going to",["rains","rained","rain"],"Dark clouds are a sign, so use is going to rain."],
+["I ___ help you tomorrow.","will",["helped","helps","helping"],"Use will for a future promise."],
+["I have lived here ___ 2020.","since",["for","from","at"],"Use since with a starting point in time."],
+["She has studied English ___ three years.","for",["since","at","from"],"Use for with a length of time."],
+["Have you ___ been to Japan?","ever",["never","already","yet"],"Use ever to ask about experience."],
+["You ___ wear a uniform at school. It is a rule.","must",["must to","musts","musted"],"Must is followed by the base verb."],
+["You ___ eat more vegetables. It is good advice.","should",["should to","shoulds","shoulded"],"Should is followed by the base verb."],
+["This bag is ___ than that one.","heavier",["heavy","heaviest","more heavy"],"Use the comparative heavier before than."],
+["Mount Everest is the ___ mountain in the world.","highest",["higher","high","more high"],"Use the superlative highest with the."],
+["I stayed at home ___ I was sick.","because",["although","so","but"],"Because gives the reason."],
+["___ it was cold, we went swimming.","Although",["Because","So","Unless"],"Although introduces a surprising contrast."],
+["Choose the sentence with correct punctuation.","\"I am hungry,\" said Tom.",["\"I am hungry\" said Tom.","I am hungry, said Tom\"","\"I am hungry,\" said Tom"],"Direct speech needs quotation marks and a full stop."],
+["Passage: Amy lost her umbrella. She looked for it everywhere. Who does 'She' refer to?","Amy",["the umbrella","everywhere","the rain"],"She refers back to Amy."],
+["Diary: 'Today we planted trees. I felt proud because we helped the earth.' How did the writer feel?","proud",["angry","bored","scared"],"The diary says: I felt proud."],
+["Notice: 'Save water! Turn off the tap.' What is the main topic?","saving water",["saving electricity","protecting animals","keeping quiet"],"The notice is about saving water."],
+["Story: Ben helped an old lady cross the road. She smiled and thanked him. What lesson does the story teach?","Help other people.",["Do not cross roads.","Run as fast as you can.","Never talk to anyone."],"Ben helped someone, so the lesson is to help others."],
+["Which word means buses, trains and cars moving people from place to place?","transport",["translate","transparent","transfer"],"Transport is the system for moving people and goods."]
 ];
 var ENG_BANK2=[
-["Which collocation is correct?","make a decision",["do a decision","take a decision","have a decision"],"make a decision 係正確搭配。"],
-["Which collocation is correct?","heavy rain",["strong rain","big rain","hard rain"],"heavy rain 係正確搭配。"],
-["\"It's raining cats and dogs\" means ___.","下大雨",["貓狗從天跌落嚟","動物喺度玩","天氣晴朗"],"呢句成語解作下大雨。"],
-["\"Break the ice\" means ___.","打破僵局／令氣氛輕鬆",["打爛啲冰","整凍飲","冬天游水"],"break the ice 解作打破僵局。"],
-["In \"The bank of the river\", \"bank\" means ___.","河岸",["銀行","錢箱","座位"],"river 嘅 bank 係河岸，一詞多義。"],
-["While I ___ dinner, the phone rang.","was cooking",["cooked","cooks","am cooking"],"過去進行式 was cooking，俾電話聲打斷。"],
-["By the time we arrived, the film ___.","had started",["started","has started","starts"],"過去某時間之前已開始，用過去完成式 had started。"],
-["English ___ in many countries.","is spoken",["speaks","is speaking","spoke"],"被動語態：is + 過去分詞 spoken。"],
-["The letter ___ yesterday.","was written",["writes","is write","write"],"過去被動：was written。"],
-["If you heat ice, it ___.","melts",["would melt","melted","will melt"],"零類條件句講事實：If + 現在式，主句現在式。"],
-["If it rains tomorrow, we ___ at home.","will stay",["would stay","stayed","stays"],"第一類條件句：If + 現在式，will + 原形。"],
-["If I ___ rich, I would travel around the world.","were",["am","will be","was"],"第二類條件句假設：If I were… would…"],
-["The girl ___ won the race is my sister.","who",["which person thing","where","whose book"],"指人嘅關係子句用 who。"],
-["This is the park ___ we play football.","where",["who","which person","whose"],"指地點用 where。"],
-["I enjoy ___.","reading",["to read","reads","read"],"enjoy 後面用動名詞 reading。"],
-["She decided ___ hard.","to study",["studying","studies","studied"],"decide 後面用不定詞 to study。"],
-["He said, \"I am tired.\" → He said that he ___.","was tired",["is tired","am tired","has been tired"],"轉述句 am → was。"],
-["She asked, \"Where do you live?\" → She asked where I ___.","lived",["live","lives","am living"],"轉述疑問句要用陳述語序，live → lived。"],
-["Blog段落開頭講背景、之後俾意見，最後一段通常係咩功能？","總結／呼籲行動",["介紹作者年齡","列出生字表","重複標題"],"結尾段通常總結或呼籲。"],
-["\"The new library is bright and quiet, so students love studying there.\" 作者立場係？","正面／贊成",["反對","中立到冇意見","憤怒"],"bright、quiet、love 都顯示正面立場。"],
-["「科技」嘅英文係？","technology",["technique","technician","technical"],"technology = 科技。"],
-["Which word is closest in meaning to \"abstract\"?","概念性的／抽象的",["具體的","木造的","大聲的"],"abstract = 抽象的。"],
-["The committee will ___ the problem tomorrow.（討論）","discuss",["discuss about","discussing","discussed"],"discuss 後面直接加受詞，唔加 about。"],
-["Neither Tom nor Mary ___ late today.","is",["are","were","be"],"neither…nor 跟最近主語 Mary，用 is。"],
-["A number of students ___ absent today.","are",["is","was","be"],"a number of + 複數名詞用 are。"],
-["The news ___ surprising.","is",["are","were","be"],"news 係不可數名詞，用 is。"],
-["She is interested ___ music.","in",["on","at","of"],"interested in 係固定配搭。"],
-["He is good ___ maths.","at",["in","on","for"],"good at 係固定配搭。"],
-["We look forward ___ you again.","to seeing",["to see","see","saw"],"look forward to + 動名詞。"],
-["Despite ___ tired, he finished the work.","being",["he was","be","been"],"Despite 後面接名詞／動名詞 being。"]
+["Which collocation is correct?","make a decision",["do a decision","take a decision","have a decision"],"The correct collocation is make a decision."],
+["Which collocation describes very strong rain?","heavy rain",["strong rain","big rain","hard rain"],"The correct collocation is heavy rain."],
+["'It's raining cats and dogs' means ___.","it is raining heavily",["animals are falling from the sky","pets are playing outside","the weather is sunny"],"This idiom means heavy rain."],
+["'Break the ice' means ___.","make people feel relaxed at the start",["break frozen water for a drink","go swimming in winter","stop a machine from working"],"To break the ice is to ease early awkwardness."],
+["In 'the bank of the river', 'bank' means ___.","the land beside the river",["a place that keeps money","a box for coins","a row of seats"],"A river bank is the land beside the water."],
+["While I ___ dinner, the phone rang.","was cooking",["cooked","cooks","am cooking"],"The longer past action uses was cooking."],
+["By the time we arrived, the film ___.","had started",["started","has started","starts"],"The film started before we arrived: had started."],
+["English ___ in many countries.","is spoken",["speaks","is speaking","spoke"],"The passive form is is spoken."],
+["The letter ___ yesterday.","was written",["writes","is write","write"],"The past passive is was written."],
+["If you heat ice, it ___.","melts",["would melt","melted","will melt"],"A general fact uses the present simple in both parts."],
+["If it rains tomorrow, we ___ at home.","will stay",["would stay","stayed","stays"],"A real future condition uses will stay."],
+["If I ___ rich, I would travel around the world.","were",["am","will be","was"],"An imaginary condition uses If I were."],
+["The girl ___ won the race is my sister.","who",["which","where","whose"],"Use who for a person."],
+["This is the park ___ we play football.","where",["who","which","whose"],"Use where for a place."],
+["I enjoy ___.","reading",["to read","reads","read"],"Enjoy is followed by the -ing form."],
+["She decided ___ hard.","to study",["studying","studies","studied"],"Decide is followed by to plus the base verb."],
+["He said, 'I am tired.' He said that he ___.","was tired",["is tired","am tired","has been tired"],"In reported speech, am changes to was."],
+["She asked, 'Where do you live?' She asked where I ___.","lived",["live","lives","am living"],"Reported questions use statement word order and lived."],
+["A blog opens with background and then gives opinions. What does the last paragraph usually do?","summarise or call for action",["introduce the writer's age","list new vocabulary","repeat the title"],"The ending usually summarises or calls for action."],
+["'The new library is bright and quiet, so students love studying there.' What is the writer's attitude?","positive",["negative","angry","completely neutral"],"Bright, quiet and love show a positive attitude."],
+["Which word means machines, computers and new inventions used in daily life?","technology",["technique","technician","technical"],"Technology covers machines and digital tools."],
+["Which word is closest in meaning to 'abstract'?","based on ideas rather than things you can touch",["made of wood","very loud","easy to hold"],"Abstract ideas cannot be touched."],
+["The committee will ___ the problem tomorrow.","discuss",["discuss about","discussing","discussed"],"Discuss is followed directly by an object, without about."],
+["Neither Tom nor Mary ___ late today.","is",["are","were","be"],"The verb agrees with the nearer subject, Mary."],
+["A number of students ___ absent today.","are",["is","was","be"],"A number of students is plural, so use are."],
+["The news ___ surprising.","is",["are","were","be"],"News is uncountable and takes is."],
+["She is interested ___ music.","in",["on","at","of"],"The fixed phrase is interested in."],
+["He is good ___ maths.","at",["in","on","for"],"The fixed phrase is good at."],
+["We look forward ___ you again.","to seeing",["to see","see","saw"],"Look forward to is followed by the -ing form."],
+["Despite ___ tired, he finished the work.","being",["he was","be","been"],"Despite is followed by a noun or -ing form."]
 ];
 var ENG_BANK3=[
-["Which sentence uses hedging（留有餘地）?","The policy may reduce costs.",["The policy will certainly reduce costs.","The policy reduces costs in all cases.","The policy has been proven to reduce costs."],"may 係 hedging，唔講到絕。"],
-["\"Oh great, another traffic jam!\" 呢句語氣係？","諷刺／反語",["真心讚賞","中立報告","命令"],"明讚暗諷，係 irony。"],
-["\"I've told you a million times!\" 呢種修辭係？","誇飾（hyperbole）",["比喻","擬人","排比"],"a million times 係誇大。"],
-["If you had studied harder, you ___ now.","would be more confident",["will be","would have been","are"],"混合條件句：過去假設影響現在。"],
-["Had I known earlier, I ___ you.","would have told",["will tell","told","would tell"],"倒裝條件句 Had I known… would have told。"],
-["Not only ___ the prize, but she also broke the record.","did she win",["she won","won she","she did won"],"Not only 句首要倒裝：did she win。"],
-["Never ___ such a breathtaking view.","have I seen",["I have seen","seen I have","I seen"],"Never 句首要倒裝：have I seen。"],
-["___ the report, the manager made a decision.","Having read",["Reading it","Read","To read"],"分詞構句 Having read 表示先完成。"],
-["It was Tom ___ broke the window.","who",["which thing","where","when"],"強調句 It was… who… 強調人物。"],
-["My brother, ___ lives in London, is a doctor.","who",["that","which","where"],"非限定關係子句指人用 who，唔用 that。"],
-["The data, together with the charts, ___ convincing.","is",["are","were","be"],"主語係 data（此處作整體），together with 唔影響動詞。"],
-["Each of the students ___ a locker.","has",["have","are","were"],"Each of… 用單數 has。"],
-["By next year, she ___ here for ten years.","will have worked",["has worked","worked","works"],"將來完成式 will have worked。"],
-["Editorial: \"While the scheme is costly, its long-term benefits are undeniable.\" 作者立場係？","承認成本但支持計劃",["完全反對","只講成本","冇立場"],"While 讓步，重點喺後半句支持。"],
-["邊句最適合做長篇文章摘要嘅主旨句？","The article argues that cities must balance growth with green space.",["The article discusses the history of urban parks.","The article compares green space in three cities.","The article explains how cities can attract tourists."],"主旨句要概括全文論點。"],
-["邊句最正式？","I would be grateful if you could reply at your earliest convenience.",["Please reply as soon as possible. Thank you.","I would appreciate a reply soon.","Could you please reply at your convenience?"],"would be grateful… 係正式書面語。"],
-["\"The results suggest a possible link\" 比 \"prove\" 顯示作者點？","更謹慎，留有餘地",["更肯定","更憤怒","更口語"],"suggest／possible 係學術 hedging。"],
-["Which reporting verb is most neutral?","state",["argue","suggest","warn"],"state 最中性。"],
-["The proposal was rejected ___ its high cost.","due to",["although","despite of","so that"],"due to + 名詞短語表原因。"],
-["___ the evidence, the conclusion remains uncertain.","Despite",["Although","Because","Unless"],"Despite + 名詞短語。"],
-["___ by the results, the team revised its strategy.","Encouraged",["Encouraging","Encourage","To encourage"],"分詞構句 Encouraged by… 表被動原因。"],
-["The harder you work, ___.","the more you achieve",["you achieve the most","the most you achieve","more you achieve"],"the + 比較級，the + 比較級。"],
-["No sooner had we left ___ it started to rain.","than",["when","then","that"],"No sooner… than 固定配搭。"],
-["It is essential that he ___ on time.","be",["is","was","being"],"essential that 後用虛擬語氣 be。"],
-["「顯著的／重要的」學術詞彙係？","significant",["significance","signify","signal"],"significant = 顯著的／重要的。"],
-["「後果」嘅英文係？","consequence",["consequent","sequence","conscience"],"consequence = 後果。"],
-["Which sentence is grammatically correct?","The committee has reached its decision.",["The committee have reach its decision.","The committee reaching decision.","The committee has reach decision."],"has reached 係正確現在完成式。"],
-["\"The plan is ambitious but achievable.\" 作者語氣係？","審慎樂觀",["完全悲觀","諷刺","憤怒"],"ambitious but achievable 顯示審慎樂觀。"],
-["跨段落核對：第一段話銷量上升，第三段話利潤下跌，最合理解釋係？","成本上升抵銷銷量增長",["銷量同利潤必然同方向變化","兩段數據來自唔同年份，唔可以比較","利潤只受銷量影響，唔受成本影響"],"銷量升但成本升得更快，利潤可以下跌。"],
-["邊個係學術轉折詞，表示「相反」？","nevertheless",["moreover","for example","in addition"],"nevertheless = 然而／儘管如此。"]
+["Which sentence uses hedging?","The policy may reduce costs.",["The policy will certainly reduce costs.","The policy reduces costs in all cases.","The policy has been proven to reduce costs."],"May softens the claim; that is hedging."],
+["'Oh great, another traffic jam!' What tone is this?","ironic",["genuinely pleased","neutral and factual","giving an order"],"The speaker means the opposite; this is irony."],
+["'I've told you a million times!' Which device is this?","hyperbole",["metaphor","personification","parallelism"],"A million times is a deliberate exaggeration."],
+["If you had studied harder, you ___ now.","would be more confident",["will be","would have been","are"],"A past condition with a present result is a mixed conditional."],
+["Had I known earlier, I ___ you.","would have told",["will tell","told","would tell"],"Had I known is an inverted conditional."],
+["Not only ___ the prize, but she also broke the record.","did she win",["she won","won she","she did won"],"Not only at the start needs inversion: did she win."],
+["Never ___ such a breathtaking view.","have I seen",["I have seen","seen I have","I seen"],"Never at the start needs inversion: have I seen."],
+["___ the report, the manager made a decision.","Having read",["Reading it","Read","To read"],"Having read shows the reading happened first."],
+["It was Tom ___ broke the window.","who",["which","where","when"],"Use who to emphasise a person in a cleft sentence."],
+["My brother, ___ lives in London, is a doctor.","who",["that","which","where"],"A non-defining clause about a person uses who, not that."],
+["The report, together with the charts, ___ convincing.","is",["are","were","be"],"Together with does not change the main subject."],
+["Each of the students ___ a locker.","has",["have","are","were"],"Each of takes a singular verb."],
+["By next year, she ___ here for ten years.","will have worked",["has worked","worked","works"],"By next year points to the future perfect."],
+["Editorial: 'While the scheme is costly, its long-term benefits are undeniable.' What is the writer's position?","The writer admits the cost but supports the scheme.",["The writer rejects the scheme completely.","The writer only discusses the cost.","The writer has no position."],"While concedes a point; the main clause supports the scheme."],
+["Which sentence best sums up a long article about city growth?","The article argues that cities must balance growth with green space.",["The article discusses the history of urban parks.","The article compares green space in three cities.","The article explains how cities can attract tourists."],"A summary sentence states the whole argument."],
+["Which sentence is the most formal?","I would be grateful if you could reply at your earliest convenience.",["Please reply as soon as possible. Thank you.","I would appreciate a reply soon.","Could you please reply at your convenience?"],"Would be grateful is formal written English."],
+["'The results suggest a possible link' sounds more ___ than 'prove'.","cautious",["certain","angry","informal"],"Suggest and possible show academic caution."],
+["Which reporting verb is the most neutral?","state",["argue","suggest","warn"],"State reports without taking a side."],
+["The proposal was rejected ___ its high cost.","due to",["although","despite of","so that"],"Due to is followed by a noun phrase."],
+["___ the evidence, the conclusion remains uncertain.","Despite",["Although","Because","Unless"],"Despite is followed by a noun phrase."],
+["___ by the results, the team revised its strategy.","Encouraged",["Encouraging","Encourage","To encourage"],"Encouraged by shows a passive reason."],
+["The harder you work, ___.","the more you achieve",["you achieve the most","the most you achieve","more you achieve"],"The pattern is the plus comparative, the plus comparative."],
+["No sooner had we left ___ it started to rain.","than",["when","then","that"],"The fixed pair is no sooner ... than."],
+["It is essential that he ___ on time.","be",["is","was","being"],"Essential that is followed by the subjunctive be."],
+["Which academic word means large or important enough to notice?","significant",["significance","signify","signal"],"Significant is the adjective."],
+["Which word means a result or effect of an action?","consequence",["consequent","sequence","conscience"],"A consequence is a result."],
+["Which sentence is grammatically correct?","The committee has reached its decision.",["The committee have reach its decision.","The committee reaching decision.","The committee has reach decision."],"Has reached is the correct present perfect."],
+["'The plan is ambitious but achievable.' What is the writer's tone?","cautiously optimistic",["completely pessimistic","ironic","angry"],"Ambitious but achievable shows cautious optimism."],
+["Paragraph 1 says sales rose; paragraph 3 says profits fell. What best explains both?","Costs rose faster than sales.",["Sales and profits always move together.","The figures come from different years, so they cannot be compared.","Profit depends only on sales, never on costs."],"Rising costs can wipe out rising sales."],
+["Which linking word shows contrast?","nevertheless",["moreover","for example","in addition"],"Nevertheless means despite that."]
 ];
 function vocabPool(level){
   if(level===0)return ENG_BASIC.concat(VOCAB.filter(function(x){return x.w.length<=6&&["food","animal","school","family","nature"].indexOf(x.cat)>=0}));
@@ -2639,32 +2642,142 @@ function vocabPool(level){
   if(level===3)return ADV_VOCAB;
   return ADV_VOCAB.concat(ENG_ACADEMIC_EXTRA);
 }
+/* 英文定義題：提問、選項、答案、解釋全部英文，唔再用中文意思做答案 */
+var ENG_DEFS=[
+rows(
+"elephant|a very big grey animal with a long nose|animal\nrabbit|a small animal with long ears that hops|animal\npenguin|a black and white bird that swims but cannot fly|animal\nbutterfly|an insect with large colourful wings|animal\ndolphin|a clever sea animal that jumps out of the water|animal\ntiger|a large wild cat with orange and black stripes|animal\nmonkey|an animal with a long tail that climbs trees|animal\npanda|a black and white bear that eats bamboo|animal\n"+
+"apple|a round red or green fruit|food\nbanana|a long yellow fruit|food\nbread|food made from flour, often cut into slices|food\ncheese|a yellow food made from milk|food\nrice|small white grains that people cook and eat|food\nmilk|a white drink that comes from cows|food\nbreakfast|the first meal of the day|food\ndinner|the main meal in the evening|food\n"+
+"teacher|a person who helps students learn|school\nlibrary|a place where you can read and borrow books|school\nclassroom|a room where students have lessons|school\nhomework|school work that you do at home|school\npencil|a thin tool for writing and drawing|school\nstudent|a person who studies at a school|school\n"+
+"mother|a female parent|family\nbrother|a boy or man with the same parents as you|family\nsister|a girl or woman with the same parents as you|family\nbaby|a very young child|family\nfriend|a person you like and spend time with|family\ngrandfather|the father of your mother or father|family\n"+
+"rain|water that falls from clouds|nature\nriver|a long flow of water across the land|nature\nmountain|a very high hill|nature\nflower|the coloured part of a plant|nature\ntree|a tall plant with a trunk and branches|nature\nsea|a large area of salt water|nature\nrainbow|coloured lines in the sky after rain|nature\nisland|land with water all around it|nature\n"+
+"happy|feeling pleased and glad|feeling\ntired|feeling that you need rest or sleep|feeling\nhungry|wanting to eat food|feeling\nbrave|not afraid of danger|feeling\nkind|friendly and helpful to others|feeling\nclever|good at learning and thinking|feeling"
+).map(function(r){return {w:r[0],def:r[1],cat:r[2]}}),
+rows(
+"excited|feeling very happy and eager about something|feeling\nnervous|worried and a little afraid about what will happen|feeling\nproud|pleased about something you or others have done well|feeling\nlonely|unhappy because you are alone|feeling\nsurprised|feeling something unexpected has happened|feeling\ngrateful|thankful for help or kindness|feeling\n"+
+"storm|very bad weather with strong wind and rain|weather\nthunder|the loud noise that follows lightning|weather\nfog|thick cloud near the ground that makes it hard to see|weather\nsnow|soft white pieces of frozen water that fall from the sky|weather\nsunshine|light and heat from the sun|weather\ncloud|a white or grey mass of water drops in the sky|weather\n"+
+"journey|travelling from one place to another|travel\nticket|a piece of paper that lets you travel or enter|travel\npassport|an official book that lets you travel to other countries|travel\nsuitcase|a case for carrying clothes when you travel|travel\nmap|a drawing that shows where places are|travel\nhotel|a building where travellers pay to sleep|travel\n"+
+"recycle|to use old materials again to make new things|environment\npollution|dirty air, water or land caused by people|environment\nforest|a large area full of trees|environment\nocean|a very large area of salt water|environment\ndesert|a dry area of land with little rain|environment\nvolcano|a mountain that can throw out hot rock|environment\n"+
+"doctor|a person who treats sick people|job\nfarmer|a person who grows food or keeps animals|job\ndriver|a person who drives a bus, taxi or train|job\nsinger|a person who sings songs|job\ncook|a person who prepares food|job\npilot|a person who flies an aeroplane|job\n"+
+"careful|taking care to avoid mistakes or danger|desc\nquiet|making little or no noise|desc\nnoisy|making a lot of noise|desc\nhealthy|strong and well, not ill|desc\ndangerous|likely to cause harm|desc\ncomfortable|making you feel relaxed and at ease|desc"
+).map(function(r){return {w:r[0],def:r[1],cat:r[2]}}),
+rows(
+"culture|the customs, art and way of life of a group of people|society\ntradition|a custom passed down over many years|society\ncommunity|people who live in the same area or share interests|society\ngeneration|all the people born at about the same time|society\nidentity|who a person is and how they see themselves|society\nattitude|the way a person thinks or feels about something|society\n"+
+"technology|machines and digital tools people invent and use|tech\ndevice|a machine or tool made for a particular purpose|tech\nscreen|the flat surface on a phone or computer that shows pictures|tech\npassword|a secret word or code used to enter a system|tech\nwebsite|a set of pages on the internet|tech\nbattery|a device that stores electricity|tech\n"+
+"influence|the power to change how people think or act|abstract\nopportunity|a chance to do something good|abstract\nchallenge|something difficult that tests your ability|abstract\nexperience|knowledge or skill gained by doing something|abstract\nknowledge|facts and skills that a person has learned|abstract\nfreedom|the right to act and speak without control|abstract\ncourage|the ability to face fear or danger|abstract\nmystery|something that is difficult to explain or understand|abstract\n"+
+"discover|to find something for the first time|verb\nachieve|to succeed in doing something difficult|verb\nimprove|to become better or make something better|verb\nprotect|to keep someone or something safe|verb\ncompare|to look at how things are similar or different|verb\nprepare|to get ready for something|verb\n"+
+"ancient|very old, from a long time ago|desc\nmodern|belonging to the present time|desc\npopular|liked by many people|desc\nnecessary|needed or required|desc\ngenerous|happy to give money, time or help|desc\nhonest|truthful and not cheating|desc\ncurious|wanting to know or learn things|desc\nordinary|normal and not special|desc"
+).map(function(r){return {w:r[0],def:r[1],cat:r[2]}}),
+rows(
+"significant|large or important enough to notice|academic\naccurate|correct in every detail|academic\nefficient|working well without wasting time or energy|academic\nreluctant|unwilling and hesitant to do something|academic\nenthusiastic|very interested and eager|academic\nappropriate|suitable for a particular situation|academic\nambiguous|open to more than one meaning|academic\ninevitable|certain to happen and impossible to avoid|academic\n"+
+"controversy|public disagreement about an issue|academic\nexpenditure|money spent by a person or organisation|academic\nlegislation|laws made by a government|academic\nconsequence|a result or effect of an action|academic\nphenomenon|an observable fact or event|academic\ncircumstance|a condition or fact connected with an event|academic\nperspective|a particular way of viewing something|academic\nvalidity|the quality of being well-founded or correct|academic\n"+
+"negotiate|to discuss in order to reach an agreement|verb\ncontribute|to give something or help cause a result|verb\ndemonstrate|to show clearly by evidence or example|verb\nillustrate|to explain with examples or pictures|verb\nparticipate|to take part in an activity|verb\nconcentrate|to focus all your attention on something|verb\n"+
+"hypothesis|an idea that can be tested by research|research\nmethodology|the system of methods used in a study|research\nframework|a basic structure of ideas used to organise thinking|research\nparadigm|a typical model or pattern of thinking|research\ndiscourse|written or spoken communication on a subject|research\nempirical|based on observation or experiment rather than theory|research\ntheoretical|based on ideas and principles rather than practice|research\ncorrelation|a relationship in which two things change together|research"
+).map(function(r){return {w:r[0],def:r[1],cat:r[2]}})
+];
+/* 英文文言文：古英文／中古英文／莎士比亞時代英語，全部以英文提問同作答 */
+var ENG_CLASSICAL=[
+[["In old English, 'Good morrow!' means ___.","good morning",["good night","good luck","goodbye"],"Morrow meant morning in early modern English."],
+["In old English, 'thou' means ___.","you",["I","he","we"],"Thou was the singular form of you."],
+["'I thank thee' means ___.","I thank you",["I thank him","I thank them","I thank myself"],"Thee was the object form of thou."],
+["In old English, 'hath' means ___.","has",["had","will have","is having"],"Hath is the old form of has."],
+["'Come hither' means ___.","come here",["go away","come tomorrow","come quietly"],"Hither means to this place."],
+["'Fare thee well' means ___.","goodbye",["eat well","travel fast","sleep well"],"Fare thee well is an old way of saying goodbye."],
+["In old stories, 'Lo!' means ___.","Look!",["Stop!","Run!","Listen to the music!"],"Lo was used to draw attention: Look!"],
+["In old English, 'anon' means ___.","soon",["never","yesterday","far away"],"Anon means in a short time."]],
+[["In old English, 'thy book' means ___.","your book",["my book","his book","the book"],"Thy means your before a noun."],
+["In old English, 'thine' means ___.","yours",["mine","theirs","ours"],"Thine means yours, or your before a vowel."],
+["'Thou art kind' means ___.","You are kind",["You were kind","You will be kind","You seem kind"],"Art is the old form of are with thou."],
+["'Wilt thou come?' means ___.","Will you come?",["Did you come?","Can you swim?","Why did you come?"],"Wilt is the old form of will with thou."],
+["In old English, 'ere' means ___.","before",["after","because","unless"],"Ere means before, as in ere long."],
+["'Whence came you?' asks ___.","Where did you come from?",["When did you arrive?","Why did you leave?","Who came with you?"],"Whence means from where."],
+["In old English, 'thither' means ___.","to that place",["from that place","at this place","in no place"],"Thither means to there."],
+["'Perchance he will come' means ___.","Perhaps he will come",["Certainly he will come","He came by chance yesterday","He will come by train"],"Perchance means perhaps."],
+["'Prithee, tell me' means ___.","Please tell me",["Quickly tell me","Never tell me","Tell only me"],"Prithee is a shortened form of I pray thee: please."],
+["In old English, 'betwixt' means ___.","between",["behind","beside the river","beyond"],"Betwixt is an old form of between."],
+["'The night is nigh' means ___.","The night is near",["The night is dark","The night is long","The night is cold"],"Nigh means near."],
+["'Wherefore art thou Romeo?' asks ___.","Why are you Romeo?",["Where are you, Romeo?","When will you come, Romeo?","Who are you, Romeo?"],"Wherefore means why, not where."]],
+[["In Shakespeare's English, 'doth' means ___.","does",["did","will do","is doing"],"Doth is the old third-person form of does."],
+["'Thou hast a kind heart' means ___.","You have a kind heart",["You had a kind heart","You will have a kind heart","You hide a kind heart"],"Hast is the old form of have with thou."],
+["In old English, 'whither' means ___.","to where",["from where","at what time","for what reason"],"Whither asks about destination."],
+["'Hence, and trouble me no more' means ___.","Go away, and do not trouble me again",["Stay here, and help me again","Come closer, and speak softly","Wait here, and trouble me later"],"Hence here means away from this place."],
+["In old English, 'forsooth' means ___.","in truth",["for a short time","with great sorrow","by accident"],"Forsooth means truly or indeed."],
+["'Verily I say unto you' means ___.","Truly I tell you",["Quietly I ask you","Tomorrow I will tell you","I say this only to you"],"Verily means truly."],
+["Who says 'To be, or not to be, that is the question'?","Hamlet",["Macbeth","Romeo","Othello"],"Hamlet speaks this line in his famous soliloquy."],
+["'All the world's a stage' suggests that ___.","people play roles in life as actors do on a stage",["the world is literally built of wood","everyone should become an actor","life has no meaning at all"],"The line compares life to a play."],
+["'Brevity is the soul of wit' means ___.","being brief is the essence of clever speech",["long speeches are always wise","silence is the same as wisdom","jokes must never be short"],"Brevity means shortness of expression."],
+["'The lady doth protest too much' suggests that ___.","she denies something so strongly that she sounds guilty",["she speaks too quietly to be heard","she complains about every small thing","she refuses to answer any question"],"Excessive denial can sound like guilt."],
+["'A rose by any other name would smell as sweet' means ___.","a name does not change what something truly is",["roses should be renamed","sweet smells come only from roses","names are more important than things"],"Juliet argues that names do not change reality."],
+["'Friends, Romans, countrymen, lend me your ears' means ___.","please listen to me",["give me your money","follow me into battle","remember my name"],"Lend me your ears is a call for attention."],
+["In the old commandment 'Thou shalt not steal', 'shalt' means ___.","shall",["should perhaps","used to","want to"],"Shalt is the old form of shall with thou."],
+["In 'Give us this day our daily bread', 'daily bread' refers to ___.","the food and necessities needed each day",["bread baked every morning only","money saved for the future","a special festival meal"],"Daily bread stands for everyday necessities."],
+["'Cowards die many times before their deaths' means ___.","fearful people suffer the thought of death again and again",["cowards are reborn many times","brave people never die","death comes slowly to everyone"],"Julius Caesar contrasts cowards with the valiant."],
+["In old English, 'behold' means ___.","look at",["hold tightly","wait for","believe in"],"Behold means see or look upon."]],
+[["In 'the quality of mercy is not strained', 'strained' means ___.","forced",["filtered","weakened by use","measured carefully"],"Portia says mercy cannot be forced."],
+["'If music be the food of love, play on' is spoken in which play?","Twelfth Night",["Hamlet","Macbeth","King Lear"],"Duke Orsino opens Twelfth Night with this line."],
+["'Fair is foul, and foul is fair' in Macbeth suggests that ___.","appearances and moral values are reversed",["the weather changes very quickly","beauty and ugliness look the same in fog","fair weather always follows storms"],"The witches announce a world turned upside down."],
+["'The green-eyed monster' in Othello refers to ___.","jealousy",["envy of wealth","a sea creature","anger at betrayal"],"Iago calls jealousy the green-eyed monster."],
+["'Parting is such sweet sorrow' expresses ___.","sadness at leaving mixed with the sweetness of love",["joy at finally being free","anger at a broken promise","fear of travelling at night"],"Juliet feels sorrow and sweetness together."],
+["John Donne's 'No man is an island' argues that ___.","human beings are connected to one another",["everyone should live alone","islands make people independent","no one can understand another person"],"Donne insists on human interconnection."],
+["Milton's 'They also serve who only stand and wait' suggests that ___.","patient endurance can also be a form of service",["waiting is always a waste of time","only soldiers truly serve","standing still is better than acting"],"Milton finds dignity in patient waiting."],
+["'To err is human; to forgive, divine' means ___.","making mistakes is natural, forgiving is godlike",["humans never truly forgive","gods make the most mistakes","errors should never be forgiven"],"Pope contrasts human error with divine forgiveness."],
+["'A little learning is a dangerous thing' warns that ___.","superficial knowledge can mislead",["all learning is harmful","children should not study","experts know too much"],"Pope warns against shallow knowledge."],
+["'Once more unto the breach' is a call to ___.","attack the gap in the enemy wall again",["retreat from the battlefield","repair the city wall","surrender with honour"],"Henry V urges his soldiers back into the breach."],
+["In 'thou speakest', the ending -est shows ___.","the subject is thou, the second person singular",["the action happened in the past","the action will happen tomorrow","the subject is plural"],"Early modern verbs marked thou with -est."],
+["In 'he speaketh', the ending -eth shows ___.","the third person singular present",["the past tense","a command","the plural form"],"Speaketh is the old form of speaks."],
+["Macbeth's 'Tomorrow, and tomorrow, and tomorrow' speech presents life as ___.","empty and meaningless, creeping on day by day",["full of hope and new chances","a race that the fastest always wins","a story told by a wise king"],"Macbeth sees life as a tale signifying nothing."],
+["'Knowledge itself is power' is associated with which writer?","Francis Bacon",["William Shakespeare","John Milton","Alexander Pope"],"The saying is linked to Bacon's philosophy."],
+["In Shakespeare's English, 'ye' usually refers to ___.","you, in the plural or formal sense",["I myself","they, in the past","we, in the future"],"Ye was the plural or formal you."],
+["'We few, we happy few, we band of brothers' celebrates ___.","the brotherhood of soldiers who fought together",["a family of musicians","monks living in a monastery","sailors returning home"],"Henry V honours his small army."],
+["In old English, 'unto' means ___.","to",["under","until midnight","against"],"Unto is an old form of to."],
+["'The better part of valour is discretion' suggests that ___.","wise caution can be the best part of bravery",["running away is always cowardly","bravery needs no thought at all","discretion means keeping secrets"],"Falstaff defends caution as part of valour."]],
+[["Chaucer's 'Whan that Aprill with his shoures soote' means ___.","When April with its sweet showers",["When April brings its cold winds","When April ends with heavy storms","When April wakes the sleeping flowers"],"Soote means sweet in Middle English."],
+["In Chaucer's line, 'shoures' means ___.","showers",["flowers","hours","towers"],"Shoures is the Middle English spelling of showers."],
+["Chaucer's pilgrims in The Canterbury Tales are travelling to ___.","Canterbury",["London","Oxford","York"],"They journey to the shrine at Canterbury."],
+["The Old English poem Beowulf opens with 'Hwaet', which roughly means ___.","Listen! / So!",["Goodbye!","Once upon a time in a far land","In the name of the king"],"Hwaet calls the audience to attention."],
+["Which work is written in Old English?","Beowulf",["The Canterbury Tales","Hamlet","Paradise Lost"],"Beowulf predates the Norman Conquest."],
+["The King James Bible was first published in which year?","1611",["1066","1348","1755"],"The Authorised Version appeared in 1611."],
+["In early modern English, 'thou' was typically used to address ___.","one person informally or intimately",["a large crowd formally","a king on formal occasions only","strangers in official letters"],"Thou was singular and familiar; you was formal or plural."],
+["The Great Vowel Shift mainly changed ___.","the pronunciation of long vowels in English",["the spelling of every English word","the order of words in sentences","the alphabet used for printing"],"Long vowels shifted systematically in the fifteenth to eighteenth centuries."],
+["The word 'silly' originally meant ___.","blessed or innocent",["foolish","small","noisy"],"Silly shifted from blessed to foolish over centuries."],
+["The word 'meat' originally meant ___.","food in general",["only animal flesh","a formal meal","sweet food"],"Meat once covered all food, not only flesh."],
+["The word 'deer' originally meant ___.","an animal in general",["only a stag","a hunted bird","a pet"],"Deer narrowed from any animal to one species group."],
+["The word 'knight' originally meant ___.","a servant or young attendant",["a mounted warrior in armour","a king's adviser","a castle guard"],"Knight rose in status from servant to warrior."],
+["Samuel Johnson is famous in English language history for ___.","compiling a major dictionary of English",["writing Beowulf","translating the Bible into English","inventing the printing press"],"Johnson's dictionary appeared in 1755."],
+["John Wycliffe is associated with ___.","an early translation of the Bible into English",["the first English newspaper","the invention of shorthand","the founding of the Royal Society"],"Wycliffe inspired the first complete English Bible."],
+["In Middle English, final -e in words like 'soote' was ___.","often pronounced as a light vowel",["always silent as in modern English","a mark of the plural","used only in questions"],"Chaucer's final -e was frequently sounded."],
+["Which phrase shows the old second-person verb ending?","thou goest",["you goes","we goeth","they goest"],"Goest pairs with thou."]]
+];
 function genEnglish(level){
-  /* 按課程分級：比較級／最高級同過去式句型只屬小學進階（level 1）；
-     初中（level 2）集中完整時態、被動、條件句、關係子句、間接引語、搭配成語；
-     高中（level 3）只出混合條件句、倒裝、分詞構句、強調句、非限定關係子句、語氣推論，唔出生字題；
-     大專（level 4）只出學術詞彙、名詞化、引用轉述、論證評估 */
-  var types=level===0?["bank","bank","bank","meaning","wordFor","spelling","plural","categoryPick"]:
-    level===1?["bank","bank","bank","meaning","wordFor","synonym","antonym","past","comparative","grammar1","spelling","sentence","phrasal"]:
-    level===2?["bank","bank","bank","bank","grammar2","grammar2","meaning","wordFor","collocationVerb"]:
-    level===3?["bank","bank","bank","bank","grammar3","grammar3","grammar3","grammar3","linkerFunction"]:
-    ["bank","bank","bank","bank","meaning","wordFor","linkerFunction"];
+  /* 英文科全部以英文提問、作答同解釋；另加英文文言文（古英文／莎士比亞）題型。
+     分級不變：比較級只屬小學進階，初中集中完整時態、被動、條件句、關係子句、
+     間接引語、搭配成語；高中只出混合條件句、倒裝、分詞構句、強調句、
+     非限定關係子句、語氣推論同文言文鑑賞，唔出生字意思題；
+     大專只出學術詞彙、名詞化、引用轉述、論證評估同古英文語文史 */
+  var types=level===0?["bank","bank","bank","meaning","wordFor","spelling","plural","categoryPick","classical"]:
+    level===1?["bank","bank","bank","meaning","wordFor","synonym","antonym","past","comparative","grammar1","spelling","sentence","phrasal","classical","classical"]:
+    level===2?["bank","bank","bank","bank","grammar2","grammar2","meaning","wordFor","collocationVerb","classical","classical"]:
+    level===3?["bank","bank","bank","bank","grammar3","grammar3","grammar3","grammar3","linkerFunction","classical","classical"]:
+    ["bank","bank","bank","bank","meaning","wordFor","linkerFunction","classical","classical"];
   var type=pick(types),vpool=vocabPool(level),v=pick(vpool);TYPE_TAG="english:"+type;
-  if(type==="bank")return bankQ([ENG_BANK0,ENG_BANK1,ENG_BANK2,ENG_BANK3,ENG_BANK4][level]||ENG_BANK4,"book","英文 · "+["小學初階","小學進階","初中","高中","大專"][level]);
-  var artByCat={food:"food",animal:"animal",school:"school",family:"family",nature:"nature",feeling:"speech",action:"speech",desc:"letters",abstract:"book",place:"building",time:"clock"};
-  if(type==="meaning"){
-    /* 干擾用同類詞彙（同 cat、同詞性、長度相近），唔再拎顏色襯動物俾人排除 */
-    var sameCat=vpool.filter(function(x){return x.zh!==v.zh&&x.cat===v.cat&&
-      /的$/.test(x.zh)===/的$/.test(v.zh)});
-    var ds=sampleN(sameCat.length>=3?sameCat:vpool,3,function(x){return x.zh!==v.zh}).map(function(x){return x.zh});
-    return makeQ("英文生字「"+v.w+"」嘅中文意思係？",v.zh,ds,v.w+" = "+v.zh+"。",
-      level===0?artByCat[v.cat]:"book",level>=4?"大專 · 學術詞彙":level===2?"英文詞彙 · 初中":"英文生字");
+  var levelNames=["Primary P1-P3","Primary P4-P6","Junior Secondary","Senior Secondary (HKDSE)","Tertiary"];
+  if(type==="bank")return bankQ([ENG_BANK0,ENG_BANK1,ENG_BANK2,ENG_BANK3,ENG_BANK4][level]||ENG_BANK4,"book","English · "+levelNames[level]);
+  if(type==="classical"){
+    var cb=ENG_CLASSICAL[level]||ENG_CLASSICAL[4];
+    return bankQ(cb,"scroll","Classical English · "+levelNames[level]);
   }
-  if(type==="wordFor"){
-    var sameCat2=vpool.filter(function(x){return x.w!==v.w&&x.cat===v.cat&&
-      /的$/.test(x.zh)===/的$/.test(v.zh)&&Math.abs(x.w.length-v.w.length)<=4});
-    var ds2=sampleN(sameCat2.length>=3?sameCat2:vpool,3,function(x){return x.w!==v.w}).map(function(x){return x.w});
-    return makeQ("「"+v.zh+"」嘅英文係？",v.w,ds2,v.zh+" = "+v.w+"。","letters",level>=4?"大專 · 學術詞彙":level===2?"英文詞彙 · 初中":"英文生字");
+  var artByCat={food:"food",animal:"animal",school:"school",family:"family",nature:"nature",feeling:"speech",action:"speech",desc:"letters",abstract:"book",place:"building",time:"clock"};
+  if(type==="meaning"||type==="wordFor"){
+    var dpool=ENG_DEFS[level]||ENG_DEFS[3],dv=pick(dpool);
+    var sameCat=dpool.filter(function(x){return x.w!==dv.w&&x.cat===dv.cat});
+    var others=sampleN(sameCat.length>=3?sameCat:dpool,3,function(x){return x.w!==dv.w});
+    if(type==="meaning"){
+      return makeQ("What does \""+dv.w+"\" mean?",dv.def,others.map(function(x){return x.def}),
+        "\""+dv.w+"\" means "+dv.def+".","book",
+        level>=4?"Academic vocabulary":level===2?"English vocabulary · Junior Secondary":"English vocabulary");
+    }
+    return makeQ("Which word means \""+dv.def+"\"?",dv.w,others.map(function(x){return x.w}),
+      "\""+dv.w+"\" means "+dv.def+".","letters",
+      level>=4?"Academic vocabulary":level===2?"English vocabulary · Junior Secondary":"English vocabulary");
   }
   if(type==="spelling"){
     var w=v.w;if(w.length<4)return genEnglish(level);
@@ -2673,37 +2786,37 @@ function genEnglish(level){
       c:"ks",k:"cq",s:"cz",z:"sx",f:"vt",v:"fb",g:"jq",j:"gy",l:"it",t:"dl",r:"ln",h:"nb",w:"mv",x:"sz",y:"ij"};
     var ds3=uniq((similar[letter]||"").split("").concat(shuffle("abcdefghijklmnopqrstuvwxyz".split(""))))
       .filter(function(x){return x!==letter}).slice(0,3);
-    return makeQ("邊個字母填入空格可以串啱生字？ "+masked,letter,ds3,"正確串法係 "+w+"。","letters","英文串字");
+    return makeQ("Which letter completes the word? "+masked,letter,ds3,"The correct spelling is "+w+".","letters","English spelling");
   }
   if(type==="plural"){
     var p=pick(IRREG_PLURAL);
-    var ds4=uniq([p[0]+"s",p[0]+"es",p[1]+"s",p[0]]).filter(function(x){return x!==p[1]});
-    return makeQ("「"+p[0]+"」嘅複數形式係？",p[1],ds4.slice(0,3),p[0]+" → "+p[1]+"。","letters","英文文法");
+    var ds4=uniq([p[0]+"s",p[0]+"es",p[1]+"s",p[1]+"es",p[0]+"en",p[0]]).filter(function(x){return x!==p[1]});
+    return makeQ("What is the plural form of \""+p[0]+"\"?",p[1],ds4.slice(0,3),p[0]+" becomes "+p[1]+" in the plural.","letters","English grammar");
   }
   if(type==="past"){
     var p2=pick(IRREG_PAST);
     var ds5=uniq([p2[0]+"ed",p2[0]+"d",p2[1]+"ed",p2[0]+"ing"]).filter(function(x){return x!==p2[1]});
-    return makeQ("動詞「"+p2[0]+"」嘅過去式係？",p2[1],ds5.slice(0,3),p2[0]+" → "+p2[1]+"（過去式）。","book","英文文法");
+    return makeQ("What is the past tense of the verb \""+p2[0]+"\"?",p2[1],ds5.slice(0,3),"The past tense of "+p2[0]+" is "+p2[1]+".","book","English grammar");
   }
   if(type==="synonym"||type==="antonym"){
     var pairBank=type==="synonym"?ENG_SYN1:ENG_ANT1;
     var pair=pick(pairBank);
     var all=uniq(pairBank.map(function(r){return r[1]}));
-    return makeQ("邊個字同「"+pair[0]+"」意思最"+(type==="synonym"?"相近（同義詞）":"相反（反義詞）")+"？",
+    return makeQ("Which word is "+(type==="synonym"?"closest in meaning to":"opposite in meaning to")+" \""+pair[0]+"\"?",
       pair[1],othersOf(all,pair[1],3).filter(function(x){return x!==pair[0]}),
-      pair[0]+" 同 "+pair[1]+" 係"+(type==="synonym"?"同義詞":"反義詞")+"。","letters","英文詞彙");
+      pair[0]+" and "+pair[1]+" are "+(type==="synonym"?"synonyms":"antonyms")+".","letters","English vocabulary");
   }
   if(type==="categoryPick"){
-    var catLabels={color:"a colour（顏色）",day:"a day of the week（星期）",month:"a month（月份）",
-      body:"a body part（身體部位）",clothes:"clothes（衣物）",stationery:"stationery（文具）",
-      number:"a number（數字）",family:"a family member（家庭成員）"};
+    var catLabels={color:"a colour",day:"a day of the week",month:"a month",
+      body:"a body part",clothes:"an item of clothing",stationery:"an item of stationery",
+      number:"a number word",family:"a family member"};
     var catKeys=Object.keys(catLabels),catKey=pick(catKeys);
     var inCat=ENG_BASIC.filter(function(x){return x.cat===catKey});
     var outCat=ENG_BASIC.filter(function(x){return x.cat!==catKey});
     var ansW=pick(inCat);
     return makeQ("Which word is "+catLabels[catKey]+"?",ansW.w,
       sampleN(outCat,3).map(function(x){return x.w}),
-      ansW.w+" = "+ansW.zh+"，係"+catLabels[catKey]+"。","letters","英文詞彙分類");
+      "\""+ansW.w+"\" is "+catLabels[catKey]+".","letters","English vocabulary");
   }
   if(type==="phrasal"){
     var ph=pick([
@@ -2715,30 +2828,33 @@ function genEnglish(level){
       ["Stand ___ when the teacher comes in.","up"],["Pick ___ the rubbish on the floor.","up"]]);
     var particles=["on","off","out","up","down","after","for"];
     return makeQ(ph[0],ph[1],othersOf(particles,ph[1],3),
-      "正確片語動詞配搭係用「"+ph[1]+"」。","speech","英文片語動詞");
+      "The correct phrasal verb uses \""+ph[1]+"\".","speech","English phrasal verbs");
   }
   if(type==="collocationVerb"){
     var cv=pick([["a decision","make"],["a mistake","make"],["homework","do"],["research","do"],
       ["a photo","take"],["a break","take"],["a rest","have"],["a look","have"],
       ["attention","pay"],["a promise","keep"],["progress","make"],["an effort","make"]]);
     var verbs=["make","do","take","have","pay","keep"];
-    return makeQ("Which verb collocates with「"+cv[0]+"」?",cv[1],othersOf(verbs,cv[1],3),
-      "正確搭配係 "+cv[1]+" "+cv[0]+"。","book","英文搭配詞");
+    return makeQ("Which verb collocates with \""+cv[0]+"\"?",cv[1],othersOf(verbs,cv[1],3),
+      "The correct collocation is "+cv[1]+" "+cv[0]+".","book","English collocations");
   }
   if(type==="linkerFunction"){
-    var lk=pick([["however","對比轉折"],["nevertheless","讓步轉折（儘管如此）"],["moreover","遞進補充"],
-      ["for example","舉例說明"],["consequently","表示結果"],["otherwise","否則"],
-      ["meanwhile","與此同時"],["instead","代替／反而"],["in contrast","對比"],["therefore","因此"]]);
-    var fns=uniq(["對比轉折","讓步轉折（儘管如此）","遞進補充","舉例說明","表示結果","否則","與此同時","代替／反而","對比","因此"]);
-    return makeQ("學術篇章入面「"+lk[0]+"」嘅功能係？",lk[1],othersOf(fns,lk[1],3),
-      lk[0]+" 用嚟"+lk[1]+"。","book",level>=4?"大專 · 篇章銜接":"英文篇章銜接");
+    var lk=pick([["however","introducing a contrasting point"],["nevertheless","conceding a point, then contrasting"],
+      ["moreover","adding a further point"],["for example","giving an example"],["consequently","showing a result"],
+      ["otherwise","warning what happens if not"],["meanwhile","showing something happening at the same time"],
+      ["instead","offering an alternative"],["similarly","showing a similarity"],["in conclusion","summing up"]]);
+    var fns=uniq(["introducing a contrasting point","conceding a point, then contrasting","adding a further point",
+      "giving an example","showing a result","warning what happens if not",
+      "showing something happening at the same time","offering an alternative","showing a similarity","summing up"]);
+    return makeQ("In academic writing, what is the function of \""+lk[0]+"\"?",lk[1],othersOf(fns,lk[1],3),
+      "\""+lk[0]+"\" is used for "+lk[1]+".","book",level>=4?"Academic linking words":"English linking words");
   }
   if(type==="comparative"){
     var cp=pick(COMPARATIVES),superlative=Math.random()<.5;
     var ans=superlative?cp[2]:cp[1];
-    var ds6=uniq([cp[0],cp[1],cp[2],cp[0]+"er",cp[0]+"est"]).filter(function(x){return x!==ans});
-    return makeQ("形容詞「"+cp[0]+"」嘅"+(superlative?"最高級（superlative）":"比較級（comparative）")+"係？",
-      ans,ds6.slice(0,3),cp[0]+" → "+cp[1]+" → "+cp[2]+"。","book","英文文法");
+    var ds6=uniq([cp[0],cp[1],cp[2],cp[0]+"er",cp[0]+"est","more "+cp[0],"most "+cp[0]]).filter(function(x){return x!==ans});
+    return makeQ("What is the "+(superlative?"superlative":"comparative")+" form of the adjective \""+cp[0]+"\"?",
+      ans,ds6.slice(0,3),cp[0]+" becomes "+cp[1]+" and then "+cp[2]+".","book","English grammar");
   }
   if(type==="sentence"){
     var sNames=["Tom","Mary","Peter","Anna","Ken","Lucy","David","Emma","Jack","Sophie","Ben","Amy","Chris","Grace","Leo","Mia"];
@@ -2748,14 +2864,14 @@ function genEnglish(level){
       ["see","saw","a rainbow"],["write","wrote","a letter"],["take","took","a photo"],["meet","met","an old friend"]];
     var sv=pick(sVerbs),sTime=pick(["yesterday","last night","last Sunday","two days ago","last week"]);
     if(Math.random()<.5){
-      return makeQ(sName+" ___ "+sv[2]+" "+sTime+".（動詞："+sv[0]+"）",sv[1],
+      return makeQ(sName+" ___ "+sv[2]+" "+sTime+". (verb: "+sv[0]+")",sv[1],
         uniq([sv[0],sv[0]+"s","is "+sv[0]+"ing","will "+sv[0]]).filter(function(x){return x!==sv[1]}).slice(0,3),
-        sTime+" 表示過去式："+sv[0]+" → "+sv[1]+"。","speech","英文文法");
+        sTime+" calls for the past tense: "+sv[0]+" becomes "+sv[1]+".","speech","English grammar");
     }
     var sFuture=pick(["tomorrow","next week","next Sunday","this evening"]);
-    return makeQ(sName+" ___ "+sv[2]+" "+sFuture+".（動詞："+sv[0]+"）","will "+sv[0],
+    return makeQ(sName+" ___ "+sv[2]+" "+sFuture+". (verb: "+sv[0]+")","will "+sv[0],
       uniq([sv[1],sv[0]+"s","is "+sv[0]+"ing"]).filter(function(x){return x!=="will "+sv[0]}),
-      sFuture+" 用將來式 will + "+sv[0]+"。","speech","英文文法");
+      sFuture+" calls for the future form will "+sv[0]+".","speech","English grammar");
   }
   var names=["Tom","Mary","Peter","Anna","Ken","Lucy","David","Emma","Jack","Sophie"];
   var name=pick(names);
@@ -2766,124 +2882,121 @@ function genEnglish(level){
       var vb=pick(verbs);
       return makeQ(name+" ___ "+vb[2]+" every day.",vb[1],
         uniq([vb[0],vb[0]+"ing",vb[1]+"s"]).filter(function(x){return x!==vb[1]}),
-        "主語係第三人稱單數，動詞要加 -s/-es："+vb[1]+"。","speech","英文文法");
+        "A third-person singular subject takes -s or -es: "+vb[1]+".","speech","English grammar");
     }
     if(kind==="prepTime"){
       var cases=[["___ Monday","on"],["___ 7 o'clock","at"],["___ the morning","in"],["___ night","at"],["___ 2024","in"],["___ Christmas Day","on"]];
       var cs=pick(cases);
-      return makeQ("揀啱介詞：The lesson starts "+cs[0]+".",cs[1],othersOf(["in","on","at","by"],cs[1],3),
-        "正確介詞係 "+cs[1]+"。","clock","英文文法");
+      return makeQ("Choose the correct preposition: The lesson starts "+cs[0]+".",cs[1],othersOf(["in","on","at","by"],cs[1],3),
+        "The correct preposition here is "+cs[1]+".","clock","English grammar");
     }
     if(kind==="article"){
       var nouns=[["apple","an"],["umbrella","an"],["hour","an"],["book","a"],["university","a"],["dog","a"],["egg","an"],["orange","an"]];
       var nn=pick(nouns);
       return makeQ(name+" has ___ "+nn[0]+".",nn[1],othersOf(["a","an","the","some"],nn[1],3),
-        nn[0]+" 前面用 "+nn[1]+"。","letters","英文文法");
+        "Use "+nn[1]+" before "+nn[0]+".","letters","English grammar");
     }
     if(kind==="can"){
-      var acts=["swim","sing","dance","draw","cook","ride a bike"];
+      var acts=["swim","sing","dance","draw","cook","ride"];
       var act=pick(acts);
-      return makeQ(name+" can ___ very well.",act.split(" ")[0],
-        uniq([act.split(" ")[0]+"s",act.split(" ")[0]+"ing","to "+act.split(" ")[0]]),
-        "情態動詞 can 後面用原形動詞。","speech","英文文法");
+      return makeQ(name+" can ___ very well.",act,
+        uniq([act+"s",act+"ing","to "+act]),
+        "Can is followed by the base verb.","speech","English grammar");
     }
     var qwords=[["___ is your name?","What"],["___ do you live?","Where"],["___ old are you?","How"],["___ is your birthday?","When"],["___ is that girl? She is my sister.","Who"]];
     var qw=pick(qwords);
     return makeQ(qw[0],qw[1],othersOf(["What","Where","How","When","Who","Why"],qw[1],3),
-      "正確疑問詞係 "+qw[1]+"。","speech","英文文法");
+      "The correct question word is "+qw[1]+".","speech","English grammar");
   }
   if(type==="grammar2"){
-    /* 初中：完整時態體系、被動語態、條件句（Zero–Second）、關係子句、動名詞／不定詞、間接引語。
-       比較級／最高級同簡單過去／將來句屬小學進階，唔喺度出現 */
     var kind2=pick(["pastContinuous","pastPerfect","passive","relative","conditional","gerundInf","reported"]);TYPE_TAG="english:grammar2:"+kind2;
     if(kind2==="pastContinuous"){
-      var pc=pick([["While I ___ dinner, the phone rang.","was cooking",["cook","cooks","will cook"],"過去進行式 was cooking 俾電話聲打斷。"],
-        ["They ___ football when it started to rain.","were playing",["play","plays","played"],"過去某刻進行中：were playing。"]]);
-      return makeQ(pc[0],pc[1],pc[2],pc[3],"clock","英文文法 · 初中");
+      var pc=pick([["While I ___ dinner, the phone rang.","was cooking",["cook","cooks","will cook"],"The longer past action uses was cooking."],
+        ["They ___ football when it started to rain.","were playing",["play","plays","played"],"An action in progress in the past uses were playing."]]);
+      return makeQ(pc[0],pc[1],pc[2],pc[3],"clock","English grammar · Junior Secondary");
     }
     if(kind2==="pastPerfect"){
-      var pp=pick([["By the time we arrived, the film ___.","had started",["starts","will start","start"],"過去某時間之前已開始：had started。"],
-        ["She ___ her homework before dinner yesterday.","had finished",["finished","has finished","finishes"],"晚飯前已完成：had finished。"]]);
-      return makeQ(pp[0],pp[1],pp[2],pp[3],"clock","英文文法 · 初中");
+      var pp=pick([["By the time we arrived, the film ___.","had started",["starts","will start","start"],"The film started before we arrived: had started."],
+        ["She ___ her homework before dinner yesterday.","had finished",["finished","has finished","finishes"],"She finished before dinner: had finished."]]);
+      return makeQ(pp[0],pp[1],pp[2],pp[3],"clock","English grammar · Junior Secondary");
     }
     if(kind2==="passive"){
-      var pv2=pick([["English ___ in many countries.","is spoken",["speaks","is speaking","spoke"],"被動語態：is + 過去分詞 spoken。"],
-        ["The letter ___ yesterday.","was written",["writes","is write","write"],"過去被動：was written。"],
-        ["The bridge ___ in 1997.","was built",["builds","is building","built"],"被動語態：was built。"]]);
-      return makeQ(pv2[0],pv2[1],pv2[2],pv2[3],"book","英文文法 · 初中");
+      var pv2=pick([["English ___ in many countries.","is spoken",["speaks","is speaking","spoke"],"The passive form is is spoken."],
+        ["The letter ___ yesterday.","was written",["writes","is write","write"],"The past passive is was written."],
+        ["The bridge ___ in 1997.","was built",["builds","is building","built"],"The passive form is was built."]]);
+      return makeQ(pv2[0],pv2[1],pv2[2],pv2[3],"book","English grammar · Junior Secondary");
     }
     if(kind2==="relative"){
       var relCases=[["The girl ___ won the race is my sister.","who"],["This is the park ___ we play football.","where"],
         ["The book ___ I borrowed is about space.","which"],["The man ___ car was stolen called the police.","whose"]];
       var rc=pick(relCases);
       return makeQ(rc[0],rc[1],othersOf(["who","which","where","whose","when"],rc[1],3),
-        "正確關係詞係 "+rc[1]+"。","book","英文文法 · 初中");
+        "The correct relative word is "+rc[1]+".","book","English grammar · Junior Secondary");
     }
     if(kind2==="conditional"){
-      var cd=pick([["If you heat ice, it ___.","melts",["would melt","melted","will melt"],"零類條件句講事實：If + 現在式，主句現在式。"],
-        ["If it rains tomorrow, we ___ at home.","will stay",["would stay","stayed","stays"],"第一類條件句：If + 現在式，will + 原形。"],
-        ["If I ___ rich, I would travel around the world.","were",["am","will be","was"],"第二類條件句假設：If I were… would…"]]);
-      return makeQ(cd[0],cd[1],cd[2],cd[3],"nature","英文文法 · 初中");
+      var cd=pick([["If you heat ice, it ___.","melts",["would melt","melted","will melt"],"A general fact uses the present simple in both parts."],
+        ["If it rains tomorrow, we ___ at home.","will stay",["would stay","stayed","stays"],"A real future condition uses will stay."],
+        ["If I ___ rich, I would travel around the world.","were",["am","will be","was"],"An imaginary condition uses If I were."]]);
+      return makeQ(cd[0],cd[1],cd[2],cd[3],"nature","English grammar · Junior Secondary");
     }
     if(kind2==="gerundInf"){
-      var gi=pick([["I enjoy ___ in my free time.","reading",["to read","reads","read"],"enjoy 後面用動名詞 reading。"],
-        ["She decided ___ harder this term.","to study",["studying","studies","studied"],"decide 後面用不定詞 to study。"],
-        ["We look forward ___ you again.","to seeing",["to see","see","saw"],"look forward to + 動名詞。"]]);
-      return makeQ(gi[0],gi[1],gi[2],gi[3],"speech","英文文法 · 初中");
+      var gi=pick([["I enjoy ___ in my free time.","reading",["to read","reads","read"],"Enjoy is followed by the -ing form."],
+        ["She decided ___ harder this term.","to study",["studying","studies","studied"],"Decide is followed by to plus the base verb."],
+        ["We look forward ___ you again.","to seeing",["to see","see","saw"],"Look forward to is followed by the -ing form."]]);
+      return makeQ(gi[0],gi[1],gi[2],gi[3],"speech","English grammar · Junior Secondary");
     }
-    var rp=pick([["He said, \"I am tired.\" → He said that he ___.","was tired",["is tired","am tired","has been tired"],"轉述句 am → was。"],
-      ["She asked, \"Where do you live?\" → She asked where I ___.","lived",["live","lives","am living"],"轉述疑問句用陳述語序，live → lived。"]]);
-    return makeQ(rp[0],rp[1],rp[2],rp[3],"speech","英文文法 · 初中");
+    var rp=pick([["He said, \"I am tired.\" He said that he ___.","was tired",["is tired","am tired","has been tired"],"In reported speech, am changes to was."],
+      ["She asked, \"Where do you live?\" She asked where I ___.","lived",["live","lives","am living"],"Reported questions use statement word order and lived."]]);
+    return makeQ(rp[0],rp[1],rp[2],rp[3],"speech","English grammar · Junior Secondary");
   }
-  /* grammar3 高中（HKDSE）：混合條件句、倒裝句、分詞構句、強調句、非限定關係子句、語氣與推論 */
   var kind3=pick(["mixedCond","inversion","participle","cleft","nonDefining","hedging","tone","inference"]);TYPE_TAG="english:grammar3:"+kind3;
   if(kind3==="mixedCond"){
-    var mc=pick([["If you had studied harder, you ___ now.","would be more confident",["will be","would have been","are"],"混合條件句：過去假設影響現在。"],
-      ["If she had saved money last year, she ___ a car now.","could afford",["can afford","could have afforded","affords"],"過去條件（had saved）配現在結果（could afford now）。"],
-      ["Had I known earlier, I ___ you at once.","would have told",["will tell","told","would tell"],"倒裝條件句 Had I known… would have told。"]]);
-    return makeQ(mc[0],mc[1],mc[2],mc[3],"book","英文文法 · 高中");
+    var mc=pick([["If you had studied harder, you ___ now.","would be more confident",["will be","would have been","are"],"A past condition with a present result is a mixed conditional."],
+      ["If she had saved money last year, she ___ a car now.","could afford",["can afford","could have afforded","affords"],"A past condition pairs with a present result: could afford now."],
+      ["Had I known earlier, I ___ you at once.","would have told",["will tell","told","would tell"],"Had I known is an inverted conditional."]]);
+    return makeQ(mc[0],mc[1],mc[2],mc[3],"book","English grammar · Senior Secondary");
   }
   if(kind3==="inversion"){
-    var iv=pick([["Not only ___ the prize, but she also broke the record.","did she win",["she won","won she","she did won"],"Not only 句首要倒裝：did she win。"],
-      ["Never ___ such a breathtaking view.","have I seen",["I have seen","seen I have","I seen"],"Never 句首要倒裝：have I seen。"],
-      ["No sooner had we left ___ it started to rain.","than",["when","then","that"],"No sooner… than 固定配搭。"],
-      ["Hardly had he sat down ___ the phone rang.","when",["than","then","that"],"Hardly… when 固定配搭。"]]);
-    return makeQ(iv[0],iv[1],iv[2],iv[3],"book","英文文法 · 高中");
+    var iv=pick([["Not only ___ the prize, but she also broke the record.","did she win",["she won","won she","she did won"],"Not only at the start needs inversion: did she win."],
+      ["Never ___ such a breathtaking view.","have I seen",["I have seen","seen I have","I seen"],"Never at the start needs inversion: have I seen."],
+      ["No sooner had we left ___ it started to rain.","than",["when","then","that"],"The fixed pair is no sooner ... than."],
+      ["Hardly had he sat down ___ the phone rang.","when",["than","then","that"],"The fixed pair is hardly ... when."]]);
+    return makeQ(iv[0],iv[1],iv[2],iv[3],"book","English grammar · Senior Secondary");
   }
   if(kind3==="participle"){
-    var pt=pick([["___ the report, the manager made a decision.","Having read",["Reading it","Read","To read"],"分詞構句 Having read 表示先完成。"],
-      ["___ by the results, the team revised its strategy.","Encouraged",["Encouraging","Encourage","To encourage"],"分詞構句 Encouraged by… 表被動原因。"],
-      ["___ in 1990, the building is now a museum.","Built",["Building it","Build","To build"],"分詞構句 Built in 1990 表被動。"]]);
-    return makeQ(pt[0],pt[1],pt[2],pt[3],"book","英文文法 · 高中");
+    var pt=pick([["___ the report, the manager made a decision.","Having read",["Reading it","Read","To read"],"Having read shows the reading happened first."],
+      ["___ by the results, the team revised its strategy.","Encouraged",["Encouraging","Encourage","To encourage"],"Encouraged by shows a passive reason."],
+      ["___ in 1990, the building is now a museum.","Built",["Building it","Build","To build"],"Built in 1990 is a passive participle clause."]]);
+    return makeQ(pt[0],pt[1],pt[2],pt[3],"book","English grammar · Senior Secondary");
   }
   if(kind3==="cleft"){
-    var cf=pick([["It was Tom ___ broke the window.","who",["which thing","where","when"],"強調句 It was… who… 強調人物。"],
-      ["It was in 1997 ___ Hong Kong returned to China.","that",["which year","where","when year"],"強調句 It was… that… 強調時間。"],
-      ["What the city needs ___ more green space.","is",["are","were","be"],"What 子句作主語，動詞用 is。"]]);
-    return makeQ(cf[0],cf[1],cf[2],cf[3],"book","英文文法 · 高中");
+    var cf=pick([["It was Tom ___ broke the window.","who",["which","where","when"],"Use who to emphasise a person in a cleft sentence."],
+      ["It was in 1997 ___ Hong Kong returned to China.","that",["which","where","when"],"Use that to emphasise a time in a cleft sentence."],
+      ["What the city needs ___ more green space.","is",["are","were","be"],"A what-clause as subject takes is."]]);
+    return makeQ(cf[0],cf[1],cf[2],cf[3],"book","English grammar · Senior Secondary");
   }
   if(kind3==="nonDefining"){
-    var nd=pick([["My brother, ___ lives in London, is a doctor.","who",["that","which","where"],"非限定關係子句指人用 who，唔用 that。"],
-      ["The report, ___ was published last week, attracted wide attention.","which",["what","whose","whom"],"非限定關係子句指物用 which。"],
-      ["Hong Kong, ___ population is over seven million, is a dense city.","whose",["who","which person","where"],"whose 表所屬關係。"]]);
-    return makeQ(nd[0],nd[1],nd[2],nd[3],"book","英文文法 · 高中");
+    var nd=pick([["My brother, ___ lives in London, is a doctor.","who",["that","which","where"],"A non-defining clause about a person uses who, not that."],
+      ["The report, ___ was published last week, attracted wide attention.","which",["what","whose","whom"],"A non-defining clause about a thing uses which."],
+      ["Hong Kong, ___ population is over seven million, is a dense city.","whose",["who","which","where"],"Whose shows possession."]]);
+    return makeQ(nd[0],nd[1],nd[2],nd[3],"book","English grammar · Senior Secondary");
   }
   if(kind3==="hedging"){
-    var hg=pick([["邊句用咗 hedging（留有餘地）？","The policy may reduce costs.",["The policy will certainly reduce costs.","The policy reduces costs in all cases.","The policy has been proven to reduce costs."],"may 係 hedging，唔講到絕。"],
-      ["The results suggest a possible link 比 prove 顯示作者點？","更謹慎，留有餘地",["更肯定","更憤怒","更口語"],"suggest／possible 係學術 hedging。"],
-      ["邊句語氣最審慎？","The evidence tends to support this view.",["This proves the view beyond doubt.","Nobody can deny this view.","The view is obviously the only truth."],"tends to 係審慎講法。"]]);
-    return makeQ(hg[0],hg[1],hg[2],hg[3],"book","英文語氣 · 高中");
+    var hg=pick([["Which sentence uses hedging?","The policy may reduce costs.",["The policy will certainly reduce costs.","The policy reduces costs in all cases.","The policy has been proven to reduce costs."],"May softens the claim; that is hedging."],
+      ["'The results suggest a possible link' sounds more ___ than 'prove'.","cautious",["certain","angry","informal"],"Suggest and possible show academic caution."],
+      ["Which sentence is the most cautious?","The evidence tends to support this view.",["This proves the view beyond doubt.","Nobody can deny this view.","The view is obviously the only truth."],"Tends to is a cautious claim."]]);
+    return makeQ(hg[0],hg[1],hg[2],hg[3],"book","English tone · Senior Secondary");
   }
   if(kind3==="tone"){
-    var tn=pick([["Oh great, another traffic jam! 呢句語氣係？","諷刺／反語",["真心讚賞","中立報告","命令"],"明讚暗諷，係 irony。"],
-      ["I've told you a million times! 呢種修辭係？","誇飾（hyperbole）",["比喻","擬人","排比"],"a million times 係誇大。"],
-      ["The plan is ambitious but achievable. 作者語氣係？","審慎樂觀",["完全悲觀","諷刺","憤怒"],"ambitious but achievable 顯示審慎樂觀。"]]);
-    return makeQ(tn[0],tn[1],tn[2],tn[3],"speech","英文語氣 · 高中");
+    var tn=pick([["'Oh great, another traffic jam!' What tone is this?","ironic",["genuinely pleased","neutral and factual","giving an order"],"The speaker means the opposite; this is irony."],
+      ["'I've told you a million times!' Which device is this?","hyperbole",["metaphor","personification","parallelism"],"A million times is a deliberate exaggeration."],
+      ["'The plan is ambitious but achievable.' What is the writer's tone?","cautiously optimistic",["completely pessimistic","ironic","angry"],"Ambitious but achievable shows cautious optimism."]]);
+    return makeQ(tn[0],tn[1],tn[2],tn[3],"speech","English tone · Senior Secondary");
   }
-  var inf=pick([["Editorial: While the scheme is costly, its long-term benefits are undeniable. 作者立場係？","承認成本但支持計劃",["完全反對","只講成本","冇立場"],"While 讓步，重點喺後半句支持。"],
-    ["第一段話銷量上升，第三段話利潤下跌，最合理解釋係？","成本上升抵銷銷量增長",["銷量同利潤必然同方向變化","兩段數據來自唔同年份，唔可以比較","利潤只受銷量影響，唔受成本影響"],"銷量升但成本升得更快，利潤可以下跌。"],
-    ["邊句最適合做長篇文章摘要嘅主旨句？","The article argues that cities must balance growth with green space.",["The article discusses the history of urban parks.","The article compares green space in three cities.","The article explains how cities can attract tourists."],"主旨句要概括全文論點。"]]);
-  return makeQ(inf[0],inf[1],inf[2],inf[3],"book","英文推論 · 高中");
+  var inf=pick([["Editorial: 'While the scheme is costly, its long-term benefits are undeniable.' What is the writer's position?","The writer admits the cost but supports the scheme.",["The writer rejects the scheme completely.","The writer only discusses the cost.","The writer has no position."],"While concedes a point; the main clause supports the scheme."],
+    ["Paragraph 1 says sales rose; paragraph 3 says profits fell. What best explains both?","Costs rose faster than sales.",["Sales and profits always move together.","The figures come from different years, so they cannot be compared.","Profit depends only on sales, never on costs."],"Rising costs can wipe out rising sales."],
+    ["Which sentence best sums up a long article about city growth?","The article argues that cities must balance growth with green space.",["The article discusses the history of urban parks.","The article compares green space in three cities.","The article explains how cities can attract tourists."],"A summary sentence states the whole argument."]]);
+  return makeQ(inf[0],inf[1],inf[2],inf[3],"book","English inference · Senior Secondary");
 }
 
 /* ---- 物理 ---- */
@@ -4302,30 +4415,30 @@ function genFilm(level){
 
 /* ---- 大專英文：學術與專業英語 ---- */
 var ENG_BANK4=[
-["邊句用咗名詞化（nominalisation），最學術？","The implementation of the policy reduced costs.",["The policy was implemented and costs fell.","Implementing the policy made costs fall.","Costs fell after they implemented the policy."],"implementation 係名詞化，學術寫作常見。"],
-["邊個轉述動詞表示「主張」？","contend",["refute","substantiate","ignore"],"contend = 主張。"],
-["邊個轉述動詞表示「反駁」？","refute",["contend","support","describe"],"refute = 反駁。"],
-["邊個轉述動詞表示「以證據證實」？","substantiate",["claim without evidence","guess","deny"],"substantiate = 證實。"],
-["學術寫作避免邊種講法？","A lot of people think it's really good.",["Previous studies suggest a positive effect.","Evidence indicates a significant association.","The findings are consistent with earlier research."],"a lot of / really 太口語。"],
-["Given-new 資訊結構係指？","先講已知資訊，再引入新資訊",["先講新資訊，再交代已知背景","每句重複完整主語，唔用代詞","將最重要嘅新資訊放喺句首"],"given-new 令篇章連貫。"],
-["文獻綜述嘅目的係？","梳理已有研究，指出共識、爭議同研究空白",["按年份逐篇摘要，唔作比較","只引用支持自己論點嘅研究","介紹研究方法嘅歷史發展"],"綜述要整合評述。"],
-["執行摘要應該包括？","背景、方法、主要發現同建議",["詳細方法步驟同統計公式","全部受訪者嘅逐字記錄","完整文獻綜述同參考書目"],"摘要精簡完整。"],
-["研究樣本只訪問大學生，結論推論到全港市民，問題係？","樣本偏誤／代表性不足",["隨機誤差過大","測量工具效度不足","回應率過高"],"大學生唔代表全港市民。"],
-["「Correlation does not imply causation」意思係？","相關唔等於因果",["相關強度可以決定因果方向","冇相關就證明冇因果關係","因果關係必然產生強相關"],"相關不等於因果。"],
-["邊句引用最規範？","Smith (2020) argues that sleep affects memory.",["Smith said that sleep affects memory.","Sleep affects memory (Smith).","According to research, sleep affects memory."],"作者加年份係規範引用。"],
-["學術 hedging 例子係？","The results may indicate a trend.",["The results clearly demonstrate a trend.","The results confirm the trend beyond doubt.","The results show a definite trend."],"may indicate 係 hedging。"],
-["邊句語域最適合商業提案？","We propose a phased rollout to minimise risk.",["Let's roll it out in phases to keep risks low.","We'll launch it step by step so nothing goes wrong.","Phase it in gradually and risks should stay manageable."],"提案要專業可行。"],
-["「ambiguous」嘅意思係？","含糊不清的",["一絲不苟的","不可避免的","大量的"],"ambiguous = 含糊不清。"],
-["「meticulous」嘅意思係？","一絲不苟的",["含糊的","初步的","同時的"],"meticulous = 一絲不苟。"],
-["「inevitable」嘅意思係？","不可避免的",["著名的","精密的","當代的"],"inevitable = 不可避免。"],
-["批判性書評應該包括？","概述、分析、評價理據同推薦對象",["內容概述同作者生平介紹","文筆分析同銷量表現","同類作品比較同改編電影介紹"],"書評要評論有據。"],
-["邊句避免模糊指代？","This policy reduced waiting times by 20%.",["The policy reduced them significantly.","This measure improved the situation considerably.","It reduced waiting times by a large margin."],"清楚指明 policy 同幅度。"],
-["跨文化商務溝通最重要留意咩？","語氣、禮貌規範同文化差異",["用詞準確同文法正確","會議議程同時間管理","產品價格同交貨安排"],"跨文化要顧禮貌差異。"],
-["研究計劃通常包括？","研究問題、文獻、方法、時間表",["研究背景、作者資歷同預算","預期結果、發表計劃同宣傳安排","文獻回顧、團隊分工同會議記錄"],"計劃完整可行。"],
-["邊個係學術核心詞彙？","significant",["big","thing","get"],"significant 係學術詞。"],
-["「preliminary findings」意思係？","初步研究結果",["最終結論","錯誤數據","廣告宣傳"],"preliminary = 初步的。"],
-["評估論證有效性時，要檢查咩？","前提、證據同推論是否成立",["引用數量、期刊排名同發表年份","論點新穎程度同寫作風格","樣本大小、測量方法同統計顯著性"],"論證重前提證據推論。"],
-["邊句係嚴謹限定講法？","Within this sample, the effect was significant.",["The effect was significant for all participants in every setting.","Within this sample, the effect will always be significant.","The effect was significant, so it applies to everyone."],"限定樣本範圍更嚴謹。"]
+["Which sentence uses nominalisation and sounds most academic?","The implementation of the policy reduced costs.",["The policy was implemented and costs fell.","Implementing the policy made costs fall.","Costs fell after they implemented the policy."],"Implementation turns a verb into a noun; that is nominalisation."],
+["Which reporting verb means to argue that something is true?","contend",["refute","substantiate","ignore"],"Contend means to argue a position."],
+["Which reporting verb means to prove an argument wrong?","refute",["contend","support","describe"],"Refute means to disprove."],
+["Which reporting verb means to support a claim with evidence?","substantiate",["claim without evidence","guess","deny"],"Substantiate means to prove with evidence."],
+["Which sentence should academic writing avoid?","A lot of people think it's really good.",["Previous studies suggest a positive effect.","Evidence indicates a significant association.","The findings are consistent with earlier research."],"A lot of and really are too informal."],
+["What does given-new information structure mean?","Start with known information, then introduce new information.",["Start with new information, then add known background.","Repeat the full subject in every sentence.","Put the newest information at the very start."],"Given-new order keeps a text coherent."],
+["What is the purpose of a literature review?","To organise existing research and identify agreement, debate and gaps.",["To summarise studies year by year without comparing them.","To cite only studies that support your argument.","To introduce the history of research methods."],"A review synthesises and evaluates sources."],
+["What should an executive summary include?","Background, method, main findings and recommendations.",["Detailed method steps and statistical formulae.","A word-for-word record of every interview.","A full literature review and reference list."],"A summary is brief but complete."],
+["A study surveys only university students, then generalises to all citizens. What is the problem?","sampling bias",["random error","weak measurement validity","an excessively high response rate"],"Students do not represent all citizens."],
+["'Correlation does not imply causation' means ___.","two things moving together does not prove one caused the other",["a strong correlation proves the direction of cause","no correlation proves there is no cause","a cause always produces a strong correlation"],"Association is not proof of cause."],
+["Which citation is correctly formed?","Smith (2020) argues that sleep affects memory.",["Smith said that sleep affects memory.","Sleep affects memory (Smith).","According to research, sleep affects memory."],"Author plus year is the standard citation."],
+["Which sentence is an example of academic hedging?","The results may indicate a trend.",["The results clearly demonstrate a trend.","The results confirm the trend beyond doubt.","The results show a definite trend."],"May indicate is cautious hedging."],
+["Which sentence best suits a business proposal?","We propose a phased rollout to minimise risk.",["Let's roll it out in phases to keep risks low.","We'll launch it step by step so nothing goes wrong.","Phase it in gradually and risks should stay manageable."],"A proposal needs a professional, feasible tone."],
+["What does 'ambiguous' mean?","open to more than one meaning",["extremely careful","certain to happen","large in amount"],"Ambiguous means unclear in meaning."],
+["What does 'meticulous' mean?","very careful about details",["unclear in meaning","early and not final","happening at the same time"],"Meticulous means painstakingly careful."],
+["What does 'inevitable' mean?","certain to happen and impossible to avoid",["famous and important","complex and refined","belonging to the present time"],"Inevitable means unavoidable."],
+["What should a critical book review include?","An overview, analysis, reasoned evaluation and a suggested readership.",["An overview and a biography of the author.","An analysis of style and sales figures.","A comparison with similar books and film adaptations."],"A review evaluates with reasons."],
+["Which sentence avoids vague reference?","This policy reduced waiting times by 20%.",["The policy reduced them significantly.","This measure improved the situation considerably.","It reduced waiting times by a large margin."],"The policy and the exact figure are both clear."],
+["What matters most in cross-cultural business communication?","Tone, politeness norms and cultural differences.",["Accurate wording and correct grammar.","Meeting agendas and time management.","Product prices and delivery arrangements."],"Politeness norms differ across cultures."],
+["What does a research proposal usually include?","Research question, literature, method and timetable.",["Background, the researcher's qualifications and budget.","Expected results, publication plans and publicity.","Literature review, team roles and meeting records."],"A proposal must be complete and feasible."],
+["Which word belongs to academic core vocabulary?","significant",["big","thing","get"],"Significant is an academic word."],
+["What are 'preliminary findings'?","early results that are not yet final",["final conclusions","incorrect data","advertising material"],"Preliminary means early and provisional."],
+["When evaluating an argument, what should you check?","Whether the premises, evidence and reasoning hold up.",["Citation counts, journal rankings and publication years.","Novelty of the claim and writing style.","Sample size, measurement method and statistical significance."],"An argument stands on premises, evidence and inference."],
+["Which sentence is carefully qualified?","Within this sample, the effect was significant.",["The effect was significant for all participants in every setting.","Within this sample, the effect will always be significant.","The effect was significant, so it applies to everyone."],"Limiting the claim to the sample is rigorous."]
 ];
 /* ---- 中文科（新增）：小學初階至大專五級 ---- */
 var CHI_BANK0=[
@@ -4599,16 +4712,16 @@ CHI_BANK4.push(
 ["理論比較要交代咩？","假設、證據、解釋力同局限",["提出年份、作者背景同引用次數","適用範圍、研究方法同數據來源","作者資歷、期刊排名同發表年份"],"比較重假設證據。"]
 );
 ENG_BANK4.push(
-["「substantial」嘅意思係？","大量的／實質的",["含糊的","初步的","著名的"],"substantial = 大量／實質。"],
-["「controversial」嘅意思係？","具爭議性的",["不可避免的","一絲不苟的","當代的"],"controversial = 具爭議。"],
-["「simultaneous」嘅意思係？","同時發生的",["初步的","含糊的","精密的"],"simultaneous = 同時發生。"],
-["「sophisticated」嘅意思係？","精密的／老練的",["大量的","著名的","根本的"],"sophisticated = 精密老練。"],
-["「fundamental」嘅意思係？","根本的",["當代的","含糊的","初步的"],"fundamental = 根本的。"],
-["「contemporary」嘅意思係？","當代的",["古代的","不可避免的","大量的"],"contemporary = 當代的。"],
-["邊句最適合學術寫作？","The data were analysed using regression models.",["The data was analysed using regression models.","We analysed the data with regression models.","Regression models were used to look at the data."],"學術寫作交代方法。"],
-["「in contrast」喺學術篇章嘅功能係？","表示對比",["舉例","總結","因果"],"in contrast 表對比。"],
-["「consequently」嘅功能係？","表示結果",["對比","舉例","讓步"],"consequently 表結果。"],
-["「nevertheless」嘅功能係？","讓步轉折（儘管如此）",["因果","舉例","並列"],"nevertheless 讓步轉折。"]
+["What does 'substantial' mean?","large in amount or importance",["unclear in meaning","early and not final","famous and prominent"],"Substantial means considerable."],
+["What does 'controversial' mean?","causing public disagreement",["impossible to avoid","very careful about details","belonging to the present time"],"Controversial topics provoke debate."],
+["What does 'simultaneous' mean?","happening at the same time",["early and not final","unclear in meaning","complex and refined"],"Simultaneous events occur together."],
+["What does 'sophisticated' mean?","complex, refined or experienced",["large in amount","famous and prominent","basic and fundamental"],"Sophisticated can describe systems or people."],
+["What does 'fundamental' mean?","basic and essential",["belonging to the present time","unclear in meaning","early and not final"],"Fundamental ideas underpin everything else."],
+["What does 'contemporary' mean?","belonging to the present time",["belonging to ancient times","impossible to avoid","large in amount"],"Contemporary means current."],
+["Which sentence best suits academic writing?","The data were analysed using regression models.",["The data was analysed using regression models.","We analysed the data with regression models.","Regression models were used to look at the data."],"Academic writing states the method precisely."],
+["What is the function of 'in contrast' in academic writing?","to show a difference",["to give an example","to sum up","to show a result"],"In contrast signals difference."],
+["What is the function of 'consequently'?","to show a result",["to show contrast","to give an example","to concede a point"],"Consequently signals a result."],
+["What is the function of 'nevertheless'?","to concede a point and then contrast",["to show a result","to give an example","to add a similar point"],"Nevertheless means despite that."]
 );
 /* ---- 中文科程序題型：反問、配對、情境判斷，唔再淨係題庫直問 ---- */
 var CHI_MEASURE=rows(
@@ -4858,7 +4971,7 @@ var GAMES=[
 {id:"chinahist",name:"中國歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"中",color:"#e84118",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"夏商周到改革開放：朝代、制度、改革、戰爭同科技文化。",gen:function(l){return eventQuestion(CHINA_EVENTS,l,"palace","中國歷史",CHINA_FACTS)}},
 {id:"figures",name:"歷史人物功績",cat:"歷史人物",odds:6.0,diff:5,icon:"人",color:"#8854d0",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"孔子、牛頓、居里夫人、袁隆平……邊位做過咩功績，邊位出生得早。",gen:genFigures},
 {id:"math",name:"數學",cat:"語文數學",odds:6.0,diff:5,icon:"數",color:"#f7b731",type:"quiz",count:"10,000+",hot:1,chance:"小學至大專程度",desc:"按課程分級：小學運算度量、初中代數幾何概率、高中函數圓排列組合同 M1/M2、大專微積分線代統計。",gen:genMath},
-{id:"english",name:"英文",cat:"語文數學",odds:6.0,diff:5,icon:"英",color:"#2d98da",type:"quiz",count:"3,000+",chance:"小學至大專程度",desc:"按課程分級：小學詞彙文法、初中時態被動條件句、高中倒裝分詞同語氣推斷、大專學術英語。",gen:genEnglish},
+{id:"english",name:"英文",cat:"語文數學",odds:6.0,diff:5,icon:"英",color:"#2d98da",type:"quiz",count:"4,000+",chance:"小學至大專程度",desc:"全英文提問同作答：小學詞彙文法、初中時態被動條件句、高中倒裝分詞同語氣推斷、大專學術英語，另加英文文言文（古英文／莎士比亞）。",gen:genEnglish},
 {id:"chinese",name:"中文",cat:"語文數學",odds:6.0,diff:5,icon:"文",color:"#c0392b",type:"quiz",count:"1,000+",hot:1,chance:"小學至大專程度",desc:"量詞配對、成語填空、修辭反問、文言文、名句出處，去到大專學術中文、語域同邏輯謬誤情境。",gen:genChinese},
 {id:"physics",name:"物理",cat:"科學科技",odds:6.0,diff:5,icon:"物",color:"#6c5ce7",type:"quiz",count:"3,000+",chance:"小學至大專程度",desc:"速度、電路、波動、力學、能量同半衰期，大專程度加圓周運動同電容器。",gen:genPhysics},
 {id:"biology",name:"生物",cat:"科學科技",odds:6.0,diff:5,icon:"生",color:"#20bf6b",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"動物分類、人體器官、細胞、食物鏈、遺傳概率同 DNA 轉錄。",gen:genBiology},
@@ -4934,24 +5047,35 @@ function getQuestion(game,level){
   function drawOne(){
     return level>=4?(genTertiary(game.id)||game.gen(level)):game.gen(level);
   }
-  function acceptable(item){
-    var key=item.q+"|"+item.opts.slice().sort().join("/")+"|"+item.a;
+  /* 去重鍵：題幹＋正確答案。就算干擾選項唔同，同一條問題喺同一局遊戲入面
+     再抽中同一科都唔會重複出現（突發事件出過嘅題亦計入紀錄） */
+  function questionKey(item){return normQ(item.q)+"|"+normQ(String(item.a))}
+  function acceptable(item,relaxEntities){
+    if(game.id==="english"){
+      /* 英文科保險：題目、選項、答案、解釋、標籤任何一處有中文字就唔出 */
+      var hay=item.q+" "+item.opts.join(" ")+" "+item.a+" "+(item.note||"")+" "+(item.artLabel||"");
+      if(/[㐀-鿿豈-﫿]/.test(hay))return null;
+    }
+    var key=questionKey(item);
     if(used[key])return null;
     if(inSession&&session.seen){
       if(session.seenQ[normQ(item.q)])return null;
-      var ents=questionEntities(item);
-      for(var j=0;j<ents.length;j++){if(session.seen[ents[j]])return null}
-      item._ents=ents;
+      if(!relaxEntities){
+        var ents=questionEntities(item);
+        for(var j=0;j<ents.length;j++){if(session.seen[ents[j]])return null}
+        item._ents=ents;
+      }
     }
     item._key=key;
     return item;
   }
-  for(var round=0;round<2;round++){
+  for(var round=0;round<3;round++){
     /* 本科10題：生成一批候選，揀今輪出得最少嘅題型（同分就隨機），
-       同一題型要等其他題型都出過先會再出現 */
+       同一題型要等其他題型都出過先會再出現。
+       第2輪只放寬「主角不重複」，題目本身仍然唔可以重複 */
     var batch=isSessionGame?64:1,best=null,bestScore=1e9,tried=0;
-    for(var i=0;i<500&&tried<batch;i++){
-      var item=acceptable(drawOne());
+    for(var i=0;i<900&&tried<batch;i++){
+      var item=acceptable(drawOne(),round>=1);
       if(!item)continue;
       tried++;
       var score=0;
@@ -4965,6 +5089,7 @@ function getQuestion(game,level){
     }
     if(best){
       used[best._key]=1;best.usedCount=Object.keys(used).length;
+      if(game.id==="english")best.lang="en";
       if(isSessionGame){
         session.seenQ[normQ(best.q)]=1;
         (best._ents||[]).forEach(function(e){session.seen[e]=1});
@@ -4973,10 +5098,25 @@ function getQuestion(game,level){
       delete best._key;delete best._ents;delete best._tk;
       return best;
     }
-    /* 全局題庫抽到接近用盡：重置全局紀錄，但本科10題嘅不重複紀錄保留 */
-    usedQuestions[game.id]={};used=usedQuestions[game.id];
+    if(round===1){
+      /* 題庫真係接近用盡先至釋放最舊嗰批紀錄，近期出過嘅題仍然唔會重複；
+         本科10題嘅不重複紀錄永遠保留 */
+      var keys=Object.keys(used),drop=Math.max(1,Math.floor(keys.length/4));
+      for(var d=0;d<drop;d++)delete used[keys[d]];
+    }
   }
-  var last=drawOne();last.usedCount=Object.keys(used).length;return last;
+  for(var t=0;t<2000;t++){
+    var last=acceptable(drawOne(),true);
+    if(last){
+      used[last._key]=1;last.usedCount=Object.keys(used).length;
+      if(game.id==="english")last.lang="en";
+      delete last._key;delete last._ents;
+      return last;
+    }
+  }
+  var fallback=drawOne();fallback.usedCount=Object.keys(used).length;
+  if(game.id==="english")fallback.lang="en";
+  return fallback;
 }
 
 /* ================= 狀態 ================= */
@@ -4984,8 +5124,8 @@ var S;
 function freshState(){return {cash:1000,mainDebt:1000000,loans:[],bets:0,wins:0,losses:0,draws:0,
   wagered:0,wonAmt:0,lostAmt:0,biggestWin:0,streak:0,bestStreak:0,credit:650,loanSeq:0,
   repaid:0,borrowed:0,livingPaid:0,feesPaid:0,sessionsDone:0,tertiaryWins:0,
-  collectorEvents:0,collectorWins:0,collectorDebt:0,nextSudden:ri(7,13),freeDraws:FREE_DRAWS,
-  eventEvents:0,eventWins:0,eventPaid:0,eventSaved:0,lastSuddenId:"",
+  collectorEvents:0,collectorWins:0,collectorDebt:0,collectorRelief:0,debtInterest:0,interestCount:0,nextSudden:ri(7,13),freeDraws:FREE_DRAWS,
+  eventEvents:0,eventWins:0,eventPaid:0,eventSaved:0,eventCashDeducted:0,lastSuddenId:"",
   perGame:{},ach:{},log:[],won:false,nextEvent:ri(12,18)}}
 S=freshState();
 function totalDebt(){return S.mainDebt+S.loans.reduce(function(a,l){return a+l.remaining},0)}
@@ -4993,7 +5133,7 @@ function day(){return Math.floor(S.bets/10)+1}
 function addLog(html){S.log.unshift(html);S.log=S.log.slice(0,40);renderLog()}
 function toast(msg){var t=document.createElement("div");t.className="toast";t.innerHTML=msg;$("#toasts").appendChild(t);
   setTimeout(function(){t.remove()},5200)}
-var SPEECHES=["欠一百萬，靠知識還債！","免費抽科 3 次。","每科答滿 10 題。","先下注，後睇題。","小心收數公司！","突發事件答啱免俾錢！","贏錢記得還債。"];
+var SPEECHES=["欠一百萬，靠知識還債！","免費抽科 3 次。","每科答滿 10 題。","先下注，後睇題。","每五日負債利息 +HK$15,000！","小心收數公司！","突發事件答啱免俾錢兼扣利息！","贏錢記得還債。"];
 var speechIdx=0;
 setInterval(function(){speechIdx=(speechIdx+1)%SPEECHES.length;$("#speech").textContent=SPEECHES[speechIdx]},6000);
 
@@ -5495,10 +5635,10 @@ function finish(mult,title,detail){
    答錯／夠鐘就要俾，現金唔夠差額加落主債。 */
 var suddenActive=false,suddenTimer=null;
 var COLLECTORS=[
- {name:"收數公司「迅達財務」",line:"「條數拖咗好耐啦！答啱唔加息，答錯即加！」"},
- {name:"銀行追收部",line:"「欠款已逾期。答啱暫緩加息，答錯即加！」"},
- {name:"豪哥派嚟嘅收數佬",line:"「豪哥話：答啱冇事，答錯加息！」"},
- {name:"財務公司催收專員",line:"「答啱豁免利息，答錯照加！」"}];
+ {name:"收數公司「迅達財務」",line:"「條數拖咗好耐啦！答啱扣減利息，答錯加息兼可能扣現金！」"},
+ {name:"銀行追收部",line:"「欠款已逾期。答啱扣減利息，答錯加息兼可能扣現金！」"},
+ {name:"豪哥派嚟嘅收數佬",line:"「豪哥話：答啱扣息，答錯加息，仲可能即刻扣你現金！」"},
+ {name:"財務公司催收專員",line:"「答啱扣減利息，答錯照加，另有機會扣現金！」"}];
 function amtStep(min,max,step){return min+Math.floor(Math.random()*((max-min)/step+1))*step}
 function paySuddenExpense(amount){
   var cashPay=Math.min(S.cash,amount),short=amount-cashPay;
@@ -5514,16 +5654,25 @@ function suddenPayNote(amount,res){
 function expenseEvent(o){o.kind="expense";o.level=o.amount>=2500?3:2;return o}
 function buildCollectorEvent(){
   var c=pick(COLLECTORS);
-  var penalty=Math.min(10000,1000+Math.floor(Math.pow(Math.random(),1.4)*18)*500);
-  return {id:"collector",kind:"collector",title:c.name+"上門收數",line:c.line,amount:penalty,
+  /* 突發事件利息總額加大：答錯加息 HK$5,000–30,000；
+     答啱扣減利息 HK$2,000–15,000；答錯另有五成機會即時扣減現有現金 */
+  var penalty=5000+Math.floor(Math.pow(Math.random(),1.3)*26)*1000;
+  var relief=2000+ri(0,13)*1000;
+  var cashRisk=Math.round(penalty*.25/100)*100;
+  var ev={id:"collector",kind:"collector",title:c.name+"上門收數",line:c.line,amount:penalty,
+    relief:relief,cashRisk:cashRisk,cashDeducted:0,reliefApplied:0,
     accent:"var(--red)",level:3,
     intro:"一條額外題，隨機科目，難度極高。唔使落注，唔計本科。",
-    correctRule:"答啱安全，唔加息",
-    wrongRule:"答錯／夠鐘：負債 +"+fmt(penalty),
-    correctResult:"安全！唔使加息。",
-    wrongResult:function(){return "加收利息 "+fmt(penalty)+" 落負債，總負債 "+fmt(totalDebt())+"。"},
-    logCorrect:"收數突襲：答啱，免加息。",
-    logWrong:"加收利息 "+fmt(penalty)+" 落負債"};
+    correctRule:"答啱扣減利息 "+fmt(relief)+"（負債減少）",
+    wrongRule:"答錯／夠鐘：負債 +"+fmt(penalty)+"，另有五成機會即時扣現金 "+fmt(cashRisk),
+    correctResult:function(){return "答啱！扣減利息 "+fmt(ev.reliefApplied)+"，總負債 "+fmt(totalDebt())+"。"},
+    wrongResult:function(){return "加收利息 "+fmt(penalty)+" 落負債"+
+      (ev.cashDeducted>0?"，仲即時扣咗現金 "+fmt(ev.cashDeducted)+"（剩 "+fmt(S.cash)+"）":"，今次冇扣現金")+
+      "，總負債 "+fmt(totalDebt())+"。"},
+    logCorrect:function(){return "收數突襲：答啱，扣減利息 "+fmt(ev.reliefApplied)+"。"},
+    logWrong:function(){return "加收利息 "+fmt(penalty)+" 落負債"+
+      (ev.cashDeducted>0?"，即時扣現金 "+fmt(ev.cashDeducted):"")}};
+  return ev;
 }
 function buildFamilyEvent(){
   var amount=amtStep(800,5000,100);
@@ -5796,17 +5945,39 @@ function startSuddenEvent(){
     var resultText;
     if(ok){
       S.eventWins++;sWin();
-      if(ev.kind==="collector")S.collectorWins++;
+      if(ev.kind==="collector"){
+        S.collectorWins++;
+        /* 答啱扣減利息：先扣主債，唔夠再扣借貸餘額，唔會扣到負數 */
+        var reliefLeft=Math.min(ev.relief||0,totalDebt());
+        ev.reliefApplied=reliefLeft;
+        var fromMain=Math.min(S.mainDebt,reliefLeft);
+        S.mainDebt-=fromMain;reliefLeft-=fromMain;
+        for(var li=0;li<S.loans.length&&reliefLeft>0;li++){
+          var cut=Math.min(S.loans[li].remaining,reliefLeft);
+          S.loans[li].remaining-=cut;reliefLeft-=cut;
+        }
+        S.loans=S.loans.filter(function(l){return l.remaining>0});
+        S.collectorRelief+=ev.reliefApplied;S.eventSaved+=ev.reliefApplied;
+        if(ev.reliefApplied>0)coinBurst(20);
+      }
       else if(ev.kind==="bonus"){S.cash+=ev.amount;S.eventSaved+=ev.amount;coinBurst(26)}
       else S.eventSaved+=ev.amount;
-      addLog(ev.logCorrect);
+      addLog(typeof ev.logCorrect==="function"?ev.logCorrect():ev.logCorrect);
       resultText=typeof ev.correctResult==="function"?ev.correctResult():ev.correctResult;
     }else{
       var res=null;
-      if(ev.kind==="collector"){S.mainDebt+=ev.amount;S.collectorDebt+=ev.amount;sLose()}
+      if(ev.kind==="collector"){
+        S.mainDebt+=ev.amount;S.collectorDebt+=ev.amount;sLose();
+        /* 除咗加負債，答錯有五成機會即時扣減現有現金（只扣現有，唔夠唔另加債） */
+        if(Math.random()<.5&&S.cash>0){
+          ev.cashDeducted=Math.min(S.cash,ev.cashRisk||0);
+          S.cash-=ev.cashDeducted;S.eventPaid+=ev.cashDeducted;S.eventCashDeducted+=ev.cashDeducted;
+        }
+      }
       else if(ev.kind==="expense"){res=paySuddenExpense(ev.amount);S.eventPaid+=ev.amount;sLose()}
       else beep(262,.25,"triangle",.07);
-      addLog("突發事件："+ev.title+"，"+(chosenIdx<0?"夠鐘未答":"答錯")+"「"+g.name+"」額外題，"+ev.logWrong+"。");
+      addLog("突發事件："+ev.title+"，"+(chosenIdx<0?"夠鐘未答":"答錯")+"「"+g.name+"」額外題，"+
+        (typeof ev.logWrong==="function"?ev.logWrong():ev.logWrong)+"。");
       resultText=typeof ev.wrongResult==="function"?ev.wrongResult(res):ev.wrongResult;
     }
     var ex=$("#suddenExplain");
@@ -5817,7 +5988,7 @@ function startSuddenEvent(){
     updateHUD();checkAch();
     var db=$("#suddenDoneBtn");
     if(db)db.addEventListener("click",function(){
-      suddenActive=false;hideModal();renderSessionPanel();updateBetInfo();sClick();
+      suddenActive=false;hideModal();renderSessionPanel();updateBetInfo();sClick();checkVictory();
     });
   }
   $$("#suddenOpts [data-copt]").forEach(function(b){
@@ -5844,6 +6015,13 @@ function afterBet(){
     else{var short=cost-S.cash;S.livingPaid+=S.cash;S.cash=0;S.mainDebt+=short;
       toast("生活費不足，欠多 "+fmt(short)+"。")}
     addLog("第 "+day()+" 日開始，生活費 "+fmt(cost)+"。");
+  }
+  /* 利息系統：每五日（每 50 局）負債加利息 HK$15,000 */
+  if(S.bets>0&&S.bets%50===0&&totalDebt()>0){
+    S.mainDebt+=15000;S.debtInterest+=15000;S.interestCount++;
+    toast("五日利息：負債 +"+fmt(15000)+"，總負債 "+fmt(totalDebt())+"。");
+    addLog('<span class="neg">五日利息：負債 +'+fmt(15000)+"（累計 "+fmt(S.debtInterest)+"）</span>");
+    beep(196,.3,"square",.07);
   }
   S.loans.slice().forEach(function(l){
     if(S.bets>=l.nextDue&&l.remaining>0){
@@ -6183,7 +6361,7 @@ function illusSVG(item){
   var fn=scenes[item.art]||scenes.scroll;
   var inner;
   try{inner=fn()}catch(e){inner=scenes.scroll()}
-  return '<div class="illus" role="img" aria-label="插圖：'+esc(item.artLabel||"知識題目")+'">'+
+  return '<div class="illus" role="img" aria-label="'+esc(item.artLabel||"知識題目")+'">'+
     '<svg viewBox="0 0 360 200" shape-rendering="crispEdges" aria-hidden="true">'+
     R(0,0,360,200,"#141a4d")+
     '<circle cx="30" cy="28" r="3" fill="#f4f1de"/><circle cx="92" cy="18" r="2" fill="#f4f1de"/>'+
@@ -6195,6 +6373,14 @@ var CONCEPT_WHY={"聲音可以在真空傳播嗎？": "聲音係介質振動，�
 /* ---- 答後顯示：只出答案及解釋 ---- */
 function explainHTML(item,headline){
   var note=(item.note||"").trim();
+  if(item.lang==="en"){
+    /* 英文科：答案同解釋只以英文顯示 */
+    var letter=(headline.match(/[（(]([A-D])[）)]/)||[])[1]||"";
+    var head=headline.indexOf("答啱")>=0?"Correct!":headline.indexOf("時間到")>=0?"Time's up!":"Wrong.";
+    if(!note)note="The correct answer is \""+item.a+"\".";
+    return "<b>"+head+(letter?" ("+letter+")":"")+" Answer: "+esc(item.a)+"</b>"+
+      '<div style="margin-top:8px"><b>Explanation:</b> '+esc(note)+"</div>";
+  }
   if(!note||note==="正確答案："+item.a+"。")
     note="答案係「"+item.a+"」，其他選項同題目嘅定義／事實唔吻合。";
   return "<b>"+headline+" 答案："+esc(item.a)+"</b>"+
@@ -6208,12 +6394,15 @@ ENGINES.quiz=function(g,item){
   var level=LEVELS[curLevel],secs=level.time,left=secs,done=false;
   roundAnswered=false;pendingFinish=null;
   var letters=["A","B","C","D"];
+  var en=item.lang==="en";
+  var enLevels=["Primary P1-P3","Primary P4-P6","Junior Secondary","Senior Secondary (HKDSE)","Tertiary"];
   stage().innerHTML=
-    '<div class="qmeta">'+esc(g.name)+" · 第 "+(session?session.answered+1:1)+" / 10 題 · "+esc(level.name)+" · x"+level.odds+"</div>"+
+    '<div class="qmeta">'+(en?"English · Question "+(session?session.answered+1:1)+" / 10 · "+enLevels[curLevel]+" · x"+level.odds
+      :esc(g.name)+" · 第 "+(session?session.answered+1:1)+" / 10 題 · "+esc(level.name)+" · x"+level.odds)+"</div>"+
     illusSVG(item)+
     '<div class="q">'+esc(item.q)+"</div>"+
     '<div class="timerbar"><i id="qt" style="width:100%"></i></div>'+
-    '<div class="sub" id="qtime">剩 '+secs+' 秒</div>'+
+    '<div class="sub" id="qtime">'+(en?secs+" seconds left":"剩 "+secs+" 秒")+"</div>"+
     '<div class="opts quiz-opts">'+
     item.opts.map(function(o,i){
       return '<button class="opt" data-opt="'+i+'"><span class="opt-letter">'+letters[i]+"</span>"+esc(o)+"</button>";
@@ -6224,7 +6413,7 @@ ENGINES.quiz=function(g,item){
   var iv=every(function(){
     left-=.2;
     var bar=$("#qt");if(bar)bar.style.width=Math.max(0,left/secs*100)+"%";
-    var qt=$("#qtime");if(qt)qt.textContent="剩 "+Math.max(0,Math.ceil(left))+" 秒";
+    var qt=$("#qtime");if(qt)qt.textContent=en?Math.max(0,Math.ceil(left))+" seconds left":"剩 "+Math.max(0,Math.ceil(left))+" 秒";
     if(left<=0&&!done){done=true;clearInterval(iv);reveal(-1)}
   },200);
   function reveal(chosenIdx){
@@ -6240,7 +6429,7 @@ ENGINES.quiz=function(g,item){
     if(ex){
       ex.style.display="block";
       ex.innerHTML=explainHTML(item,(chosenIdx===correctIdx?"答啱！":chosenIdx<0?"時間到！":"答錯。")+"（"+letters[correctIdx]+"）")+
-        '<div style="margin-top:12px;text-align:center"><button class="btn green" id="explainNextBtn">睇完，結算</button></div>';
+        '<div style="margin-top:12px;text-align:center"><button class="btn green" id="explainNextBtn">'+(en?"Done, settle":"睇完，結算")+'</button></div>';
       var nb=$("#explainNextBtn");
       if(nb)nb.addEventListener("click",function(){sClick();if(pendingFinish)pendingFinish()});
     }
@@ -6248,9 +6437,10 @@ ENGINES.quiz=function(g,item){
     pendingFinish=function(){
       pendingFinish=null;
       if(chosenIdx===correctIdx)
-        finish(level.odds,"答啱！",item.note);
+        finish(level.odds,en?"Correct!":"答啱！",item.note);
       else
-        finish(0,(chosenIdx<0?"時間到。":"答錯。")+"答案：「"+item.a+"」",item.note);
+        finish(0,en?(chosenIdx<0?"Time's up. Answer: ":"Wrong. Answer: ")+item.a
+          :(chosenIdx<0?"時間到。":"答錯。")+"答案：「"+item.a+"」",item.note);
     };
     later(function(){if(pendingFinish)pendingFinish()},20000);
   }
@@ -6358,7 +6548,11 @@ function renderFinance(){
     '<div class="kv"><span>答滿科目</span><b>'+S.sessionsDone+" 科</b></div>"+
     '<div class="kv"><span>免費抽剩</span><b>'+S.freeDraws+" / 3 次</b></div>"+
     '<div class="kv"><span>收數擊退</span><b>'+S.collectorWins+" / "+S.collectorEvents+"</b></div>"+
-    '<div class="kv"><span>收數利息</span><b>'+fmt(S.collectorDebt)+"</b></div>"+
+    '<div class="kv"><span>五日利息（累計 '+S.interestCount+' 次）</span><b>'+fmt(S.debtInterest)+"</b></div>"+
+    '<div class="kv"><span>下次五日利息</span><b>'+(50-(S.bets%50))+" 局後（第 "+(Math.floor((S.bets+(50-(S.bets%50)))/10)+1)+" 日）</b></div>"+
+    '<div class="kv"><span>收數加息</span><b>'+fmt(S.collectorDebt)+"</b></div>"+
+    '<div class="kv"><span>收數扣息</span><b>'+fmt(S.collectorRelief)+"</b></div>"+
+    '<div class="kv"><span>突發扣現金</span><b>'+fmt(S.eventCashDeducted)+"</b></div>"+
     '<div class="kv"><span>突發事件答啱</span><b>'+S.eventWins+" / "+S.eventEvents+"</b></div>"+
     '<div class="kv"><span>突發開支</span><b>'+fmt(S.eventPaid)+"</b></div>"+
     '<div class="kv"><span>避開／贏得</span><b>'+fmt(S.eventSaved)+"</b></div>"+
