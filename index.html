@@ -282,7 +282,7 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
   </div>
 
   <div class="intro">
-    <p>你係一名<b>全職賭徒</b>，身家得 <b>HK$1,000</b>，但欠落 <b>HK$1,000,000</b>。而家全部改玩<b>知識問答</b>共 <b>12 科</b>，程度由小學到<b>大專</b>。<b>科目唔可以免費任揀：每次有 3 次免費抽科機會，抽完 3 次再抽要付 HK$100，或者付 HK$300 指定科目；每科必須答滿 10 題先可以免費離開，中途離開要付 HK$200，答滿 10 題後免費抽科次數重置返 3 次。</b>每題先下注、後公開題目，唔同程度有唔同注額限額，程度愈高賠率愈高。</p>
+    <p>你係一名<b>全職賭徒</b>，身家得 <b>HK$1,000</b>，但欠落 <b>HK$1,000,000</b>。而家全部改玩<b>知識問答</b>共 <b>13 科</b>，程度由小學到<b>大專</b>。<b>科目唔可以免費任揀：每次有 3 次免費抽科機會，抽完 3 次再抽要付 HK$100，或者付 HK$300 指定科目；每科必須答滿 10 題先可以免費離開，中途離開要付 HK$200，答滿 10 題後免費抽科次數重置返 3 次。</b>每題先下注、後公開題目，唔同程度有唔同注額限額，程度愈高賠率愈高。</p>
     <button class="btn primary" id="randomBtn">免費抽科目（剩3次）</button>
     <button class="btn gold" data-goto="loan">唔夠錢？去借貸</button>
   </div>
@@ -290,7 +290,7 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
   <div class="banner" id="brokeBanner"><span>你現金少過最低注 HK$100，冇錢再答題啦！去借貸中心借返啲本金，或者重新開始。</span><button class="btn gold small" data-goto="loan">去借錢</button></div>
 
   <nav class="tabs" id="tabs">
-    <button class="tab on" data-view="lobby">知識大廳（12科）</button>
+    <button class="tab on" data-view="lobby">知識大廳（13科）</button>
     <button class="tab" data-view="loan">借貸中心</button>
     <button class="tab" data-view="finance">還債財務</button>
     <button class="tab" data-view="stats">成就與紀錄</button>
@@ -647,27 +647,152 @@ var SONGS=rows(
 "留一天與你喘息|陳卓賢|2022|0\n鯨落|陳卓賢|2020|0\n正式開始|陳卓賢|2021|0\n搞不懂|陳卓賢|2021|0\n"+
 "一人之境|林家謙|2020|1\n拼命無恙|林家謙|2020|0\n時光倒流一句話|林家謙|2019|0\n下一位前度|林家謙|2018|0\n特倫斯夢遊仙境|林家謙|2021|0\n神奇的糊塗魔藥|林家謙|2021|0\n在空中的這一秒|林家謙|2021|0\n記得|林家謙|2022|0\n某種老朋友|林家謙|2022|0"
 ).map(function(r){return {title:r[0],singer:r[1],y:Number(r[2]),fame:r[3]==="1"}});
+/* ---- 香港樂壇：填詞人／歌詞／獎項／組合 ---- */
+var LYRICISTS=rows(
+"海闊天空|黃家駒|Beyond\n光輝歲月|黃家駒|Beyond\n喜歡你|黃家駒|Beyond\n真的愛你|小美|Beyond\n"+
+"倩女幽魂|黃霑|張國榮\n當年情|黃霑|張國榮\n風繼續吹|鄭國江|張國榮\n追|林夕|張國榮\n紅|林夕|張國榮\n"+
+"千千闕歌|林振強|陳慧嫻\n跳舞街|林敏驄|陳慧嫻\n夕陽之歌|陳少琪|梅艷芳\n似水流年|鄭國江|梅艷芳\n女人花|李安修|梅艷芳\n"+
+"一生何求|潘偉源|陳百強\n偏偏喜歡你|鄭國江|陳百強\n半斤八兩|許冠傑|許冠傑\n浪子心聲|許冠傑|許冠傑\n"+
+"紅日|李克勤|李克勤\n護花使者|潘偉源|李克勤\n月半小夜曲|向雪懷|李克勤\n"+
+"富士山下|林夕|陳奕迅\n明年今日|林夕|陳奕迅\nK歌之王|林夕|陳奕迅\n浮誇|黃偉文|陳奕迅\n單車|黃偉文|陳奕迅\n歲月如歌|劉德華|陳奕迅\n"+
+"囍帖街|黃偉文|謝安琪\n櫻花樹下|林若寧|張敬軒\n酷愛|林夕|張敬軒\n笑忘書|林若寧|張敬軒\n青春常駐|黃偉文|張敬軒\n"+
+"少女的祈禱|林夕|楊千嬅\n野孩子|林夕|楊千嬅\n可惜我是水瓶座|黃偉文|楊千嬅\n勇|黃偉文|楊千嬅\n"+
+"必殺技|林夕|古巨基\n愛與誠|林夕|古巨基\n天梯|鍾晴|C AllStar\n忘情水|劉德華|劉德華\n"+
+"吻別|何啟弘|張學友\n李香蘭|周禮茂|張學友\n餓狼傳說|潘偉源|張學友\n每天愛你多一些|林振強|張學友\n只想一生跟你走|劉卓輝|張學友\n愛是永恆|林振強|張學友\n遙遠的她|潘源良|張學友\n"+
+"容易受傷的女人|潘源良|王菲\n夢中人|周禮茂|王菲\n暗湧|林夕|王菲\n約定|林夕|王菲\n償還|林夕|王菲\n"+
+"愛在深秋|林敏驄|譚詠麟\n幻影|林敏驄|譚詠麟\n一生中最愛|向雪懷|譚詠麟\n夏日傾情|向雪懷|黎明\n那有一天不想你|向雪懷|黎明\n"+
+"活著Viva|林夕|謝霆鋒\n玉蝴蝶|林夕|謝霆鋒\n因為愛所以愛|林夕|謝霆鋒\n"+
+"我的驕傲|黃偉文|容祖兒\n心淡|黃偉文|容祖兒\n痛愛|黃偉文|容祖兒\n花千樹|黃偉文|容祖兒\n搜神記|黃偉文|容祖兒\n心之科學|黃偉文|容祖兒\n習慣失戀|林夕|容祖兒\n16號愛人|林夕|容祖兒\n"+
+"垃圾|黃偉文|盧巧音\n好心分手|黃偉文|盧巧音\n傾城|黃偉文|許美靜\n祝君好|周禮茂|張智霖\n"+
+"一人之境|林家謙|林家謙\n某種老朋友|林家謙|林家謙\n記得|林家謙|林家謙\n時光倒流一句話|林家謙|林家謙\n下一位前度|林家謙|林家謙\n拼命無恙|林家謙|林家謙\n"+
+"蒙著嘴說愛你|陳詠謙|姜濤\nDear My Friend,|林若寧|姜濤\nMegahit|黃偉文|盧瀚霆\n不可愛教主|林若寧|盧瀚霆\n小諧星|黃偉文|呂爵安\nE先生連環不幸事件|黃偉文|呂爵安\n留一天與你喘息|Oscar|陳卓賢\n"+
+"勁浪漫超溫馨|黃偉文|湯令山\n國際孤獨等級|黃偉文|湯令山"
+).map(function(r){return {title:r[0],lyricist:r[1],singer:r[2]}});
+var LYRICS=rows(
+"原諒我這一生不羈放縱愛自由|海闊天空|Beyond\n年月把擁有變做失去，疲倦的雙眼帶著期望|光輝歲月|Beyond\n無法可修飾的一對手|真的愛你|Beyond\n細雨帶風濕透黃昏的街道|喜歡你|Beyond\n"+
+"人生路，美夢似路長|倩女幽魂|張國榮\n輕輕笑聲，在為我送溫暖|當年情|張國榮\n徐徐回望，曾屬於彼此的晚上|千千闕歌|陳慧嫻\n差一分鐘，天就黑晒|跳舞街|陳慧嫻\n"+
+"斜陽無限，無奈只一息間燦爛|夕陽之歌|梅艷芳\n問世間，是否此山最高|似水流年|梅艷芳\n花開不多時，堪折直須折|女人花|梅艷芳\n冷暖哪可休，回頭多少個秋|一生何求|陳百強\n"+
+"出咗半斤力，想話攞番足八兩|半斤八兩|許冠傑\n命運就算顛沛流離|紅日|李克勤\n這晚在街中偶遇心中的她，兩腳決定不聽叫喚跟她歸家|護花使者|李克勤\n仍然倚在失眠夜望天邊星宿|月半小夜曲|李克勤\n"+
+"誰能憑愛意要富士山私有|富士山下|陳奕迅\n在有生的瞬間能遇到你，竟花光所有運氣|明年今日|陳奕迅\n我以為要是唱得用心良苦，你總會對我多點在乎|K歌之王|陳奕迅\n有人問我，我就會講，但是無人來|浮誇|陳奕迅\n不要不要假設我知道，一切一切也都是為我而做|單車|陳奕迅\n"+
+"忘掉種過的花，重新的出發|囍帖街|謝安琪\n如有天櫻花再開，期望可跟你示愛|櫻花樹下|張敬軒\n你沒有共我踏過萬里，不夠劇情延續故事|酷愛|張敬軒\n給我信心，當我未如願|笑忘書|張敬軒\n時光這個壞人，偏卻決絕如許|青春常駐|張敬軒\n"+
+"祈求天地放過一雙戀人|少女的祈禱|楊千嬅\n明知愛這種男孩子，也許只能如此|野孩子|楊千嬅\n原來過得很快樂，只我一人未發覺|可惜我是水瓶座|楊千嬅\n我沒有溫柔，唯獨有這點英勇|勇|楊千嬅\n"+
+"求你別要，如從前純熟地碰我|必殺技|古巨基\n幾多對持續愛到幾多歲，當生命仍能為你豁出去|天梯|C AllStar\n給我一杯忘情水，換我一夜不流淚|忘情水|劉德華\n"+
+"我和你吻別在無人的街|吻別|張學友\n惱春風，我心因何惱春風|李香蘭|張學友\n她熄掉晚燈，幽幽掩兩肩|餓狼傳說|張學友\n無求甚麼，無尋甚麼|每天愛你多一些|張學友\n"+
+"情難自禁，我卻其實屬於，極度容易受傷的女人|容易受傷的女人|王菲\n就算天空再深，看不出裂痕|暗湧|王菲\n還記得當天旅館的門牌|約定|王菲\n"+
+"愁緒揮不去，苦悶散不去，為何我心一片空虛|愛在深秋|譚詠麟\n沿途紅燈再紅，無人可擋我路|我的驕傲|容祖兒\n由這一分鐘開始計起，春風秋雨間|心淡|容祖兒\n幸福不會有捷徑，只有經營|心之科學|容祖兒\n"+
+"被世界遺棄不可怕，喜歡你有時還可怕|垃圾|盧巧音\n是否很驚訝，講不出說話|好心分手|盧巧音\n寧願沒擁抱，共你可到老|祝君好|張智霖\n一個人原來都可以盡興|一人之境|林家謙\n這世界有太多不如意，但你的生活，總有我一起|留一天與你喘息|陳卓賢"
+).map(function(r){return {line:r[0],title:r[1],singer:r[2]}});
+var MUSIC_AWARDS=rows(
+"張國榮|Monica|十大勁歌金曲獎|1984\n梅艷芳|似水流年|十大中文金曲獎|1984\nBeyond|真的愛你|十大中文金曲獎|1989\n陳慧嫻|千千闕歌|十大勁歌金曲獎|1989\n"+
+"李克勤|紅日|十大勁歌金曲獎|1992\n陳奕迅|富士山下|叱咤樂壇至尊歌曲大獎|2006\n謝安琪|囍帖街|叱咤樂壇至尊歌曲大獎|2008\n姜濤|蒙著嘴說愛你|叱咤樂壇至尊歌曲大獎|2020\n"+
+"楊千嬅|少女的祈禱|十大中文金曲獎|2000\n張敬軒|櫻花樹下|十大中文金曲獎|2008\n容祖兒|我的驕傲|十大勁歌金曲金獎|2003\n"+
+"張學友|吻別|台灣金曲獎最佳國語男演唱人獎|1993\n王菲|天空|台灣金曲獎最佳國語女演唱人獎|1994\n陳奕迅|Special Thanks To|台灣金曲獎最佳國語男演唱人獎|2003\n"+
+"林憶蓮|蓋亞|台灣金曲獎最佳國語女演唱人獎|2013\n莫文蔚|寶貝|台灣金曲獎最佳國語女演唱人獎|2011\n"+
+"許冠傑|鐵塔凌雲|首屆十大中文金曲獎|1978\n羅文|小李飛刀|首屆十大中文金曲獎|1978\n"+
+"張學友|每天愛你多一些|十大勁歌金曲金獎|1991\n劉德華|一起走過的日子|十大中文金曲獎|1991\n黎明|今夜你會不會來|十大勁歌金曲獎|1991\n郭富城|對你愛不完|十大勁歌金曲獎|1990\n"+
+"王菲|容易受傷的女人|十大勁歌金曲獎|1992\n張學友|李香蘭|十大中文金曲獎|1990\n盧巧音|好心分手|十大勁歌金曲獎|2002\n"+
+"林家謙|某種老朋友|叱咤樂壇至尊歌曲大獎|2022\nDear Jane|到底發生過什麼事|叱咤樂壇我最喜愛的歌曲大獎|2022\n姜濤|Dear My Friend,|叱咤樂壇我最喜愛的歌曲大獎|2021\n"+
+"呂爵安|小諧星|叱咤樂壇生力軍男歌手金獎|2021\n湯令山|勁浪漫超溫馨|叱咤樂壇生力軍男歌手銀獎|2021\n謝安琪|囍帖街|叱咤樂壇女歌手金獎|2008\n"+
+"譚詠麟||連續四屆十大勁歌金曲最受歡迎男歌星|1984\n梅艷芳||連續五屆十大勁歌金曲最受歡迎女歌星|1985"
+).map(function(r){return {who:r[0],work:r[1],award:r[2],y:Number(r[3])}});
+var GROUPS=rows(
+"Beyond|0|黃家駒,黃家強,黃貫中,葉世榮\nMIRROR|1|姜濤,盧瀚霆,呂爵安,陳卓賢,江𤒹生,柳應廷,李駿傑,邱士縉,邱傲然,楊樂文,王智德,陳瑞輝\n"+
+"ERROR|1|梁業,郭嘉駿,吳保錡,何啟華\nCOLLAR|0|蘇芷晴,許軼,沈貞巧,王家晴,邱彥筒,李芯駖,陳泳伽\n"+
+"C AllStar|1|陳健安,梁釗峰,吳崇銘,何建曦\nDear Jane|1|黃天翱,翁厚樑,伍漢邦,黎俊華\nRubberBand|1|繆浩昌,李兆偉,陳兆基,黎萬宏\nSupper Moment|1|陳仕燊,張祖光,梁燿鵬,陳鴻達\n"+
+"草蜢|1|蔡一智,蔡一傑,蘇志威\n達明一派|1|黃耀明,劉以達\n軟硬天師|1|林海峰,葛民輝\nTwins|1|蔡卓妍,鍾欣潼\n"+
+"農夫|1|陸永,鄭詩君\nShine|1|徐天佑,黃又南\nat17|0|盧凱彤,林二汶\nRaidas|1|黃耀光,陳德彰\n"+
+"太極樂隊|0|雷有輝,雷有曜,鄧建明,劉賢德,盛旦華,唐奕聰,朱翰博\n溫拿樂隊|1|譚詠麟,鍾鎮濤,彭健新,葉智強,陳友"
+).map(function(r){return {name:r[0],countOk:r[1]==="1",members:r[2].split(",")}});
 function genMusic(level){
   var singers=uniq(SONGS.map(function(s){return s.singer}));
   var pool=level===0?SONGS.filter(function(s){return s.fame}):SONGS;
-  var types=level===0?["singer","songBy","singer","songBy"]:
-    level===1?["singer","songBy","decade","songBy","singer"]:
-    level===2?["year","earlier","beforeAfter","beforeAfter","singer","songBy","decade"]:
-    level===3?["year","between","between","earliest","latest","beforeAfter","beforeAfter","songBy"]:
-    ["year","year","between","between","earliest","latest","beforeAfter","beforeAfter"];
-  for(var attempt=0;attempt<60;attempt++){
+  var types=level===0?["singer","songBy","lyrics","groupMember","singer","lyrics"]:
+    level===1?["singer","songBy","lyrics","groupMember","groupCount","decade","lyricsSinger"]:
+    level===2?["lyrics","lyricist","award","groupMember","groupOf","year","beforeAfter","singer","lyricistSong"]:
+    level===3?["lyricist","award","awardYear","lyrics","between","earliest","latest","beforeAfter","groupOf","lyricistSong"]:
+    ["lyricist","awardYear","award","between","earliest","latest","beforeAfter","year","lyrics","lyricistSong"];
+  for(var attempt=0;attempt<80;attempt++){
     var type=pick(types),s=pick(pool);
     var art=pick(["vinyl","stage","mic"]);
     if(type==="singer"){
       return makeQ("《"+s.title+"》係邊位歌手／組合嘅作品？",s.singer,othersOf(singers,s.singer,3),
-        "《"+s.title+"》係"+s.singer+"於"+s.y+"年推出嘅作品。",art,"香港流行音樂");
+        "《"+s.title+"》係"+s.singer+"嘅作品。",art,"香港流行音樂");
     }
     if(type==="songBy"){
       var mine=SONGS.filter(function(x){return x.singer===s.singer});
       var correct=pick(mine);
       var ds=sampleN(SONGS,3,function(x){return x.singer!==s.singer}).map(function(x){return "《"+x.title+"》"});
       return makeQ("以下邊首係"+s.singer+"嘅作品？","《"+correct.title+"》",ds,
-        "《"+correct.title+"》係"+s.singer+"於"+correct.y+"年推出嘅作品。",art,"香港流行音樂");
+        "《"+correct.title+"》係"+s.singer+"嘅作品。",art,"香港流行音樂");
+    }
+    if(type==="lyricist"||type==="lyricistSong"){
+      var L=pick(LYRICISTS);
+      if(type==="lyricist"){
+        var lyricists=uniq(LYRICISTS.map(function(x){return x.lyricist}));
+        return makeQ("《"+L.title+"》（"+L.singer+"）係邊位填詞人嘅作品？",L.lyricist,othersOf(lyricists,L.lyricist,3),
+          "《"+L.title+"》由"+L.lyricist+"填詞，"+L.singer+"主唱。",art,"香港流行音樂 · 填詞人");
+      }
+      var wrongSongs=sampleN(LYRICISTS,3,function(x){return x.lyricist!==L.lyricist}).map(function(x){return "《"+x.title+"》"});
+      return makeQ("以下邊首歌係由"+L.lyricist+"填詞？","《"+L.title+"》",wrongSongs,
+        "《"+L.title+"》由"+L.lyricist+"填詞，"+L.singer+"主唱。",art,"香港流行音樂 · 填詞人");
+    }
+    if(type==="lyrics"||type==="lyricsSinger"){
+      var ly=pick(LYRICS);
+      if(type==="lyrics"){
+        var titles=uniq(LYRICS.map(function(x){return x.title}));
+        return makeQ("「"+ly.line+"」係邊一首歌嘅歌詞？","《"+ly.title+"》",
+          othersOf(titles,ly.title,3).map(function(t){return "《"+t+"》"}),
+          "呢句出自"+ly.singer+"嘅《"+ly.title+"》。",art,"香港流行音樂 · 歌詞");
+      }
+      return makeQ("「"+ly.line+"」係邊位歌手／組合唱嘅？",ly.singer,othersOf(singers,ly.singer,3),
+        "呢句出自"+ly.singer+"嘅《"+ly.title+"》。",art,"香港流行音樂 · 歌詞");
+    }
+    if(type==="award"||type==="awardYear"){
+      var aw=pick(MUSIC_AWARDS);
+      if(type==="awardYear"&&!aw.work)continue;
+      if(type==="award"&&!aw.work){
+        var whos=uniq(MUSIC_AWARDS.map(function(x){return x.who}).concat(singers));
+        return makeQ("邊位歌手曾經"+aw.award+"？",aw.who,othersOf(whos,aw.who,3),
+          aw.who+"曾經"+aw.award+"。","celebration","香港流行音樂 · 獎項");
+      }
+      var variant=pick(["who","what"]);
+      if(type==="awardYear"){
+        return makeQ(aw.who+"憑《"+aw.work+"》喺邊一年攞到"+aw.award+"？",aw.y+"年",yearDistractors(aw.y,level),
+          aw.who+"憑《"+aw.work+"》於"+aw.y+"年攞到"+aw.award+"。","celebration","香港流行音樂 · 獎項");
+      }
+      if(variant==="who"){
+        var whos2=uniq(MUSIC_AWARDS.map(function(x){return x.who}).concat(singers));
+        return makeQ("邊位歌手／組合憑《"+aw.work+"》攞過"+aw.award+"？",aw.who,othersOf(whos2,aw.who,3),
+          aw.who+"憑《"+aw.work+"》於"+aw.y+"年攞到"+aw.award+"。","celebration","香港流行音樂 · 獎項");
+      }
+      var sameWorkAwards=MUSIC_AWARDS.filter(function(x){return x.work===aw.work}).map(function(x){return x.award});
+      var awards=uniq(MUSIC_AWARDS.map(function(x){return x.award}));
+      var otherAwards=sampleN(awards,3,function(a){return sameWorkAwards.indexOf(a)<0});
+      if(otherAwards.length<3)continue;
+      return makeQ(aw.who+"嘅《"+aw.work+"》攞過邊個獎？",aw.award,otherAwards,
+        "《"+aw.work+"》於"+aw.y+"年攞到"+aw.award+"。","celebration","香港流行音樂 · 獎項");
+    }
+    if(type==="groupMember"||type==="groupOf"||type==="groupCount"){
+      var grp=pick(GROUPS);
+      if(type==="groupCount"){
+        if(!grp.countOk)continue;
+        var n=grp.members.length;
+        var nds=uniq([n+1,Math.max(1,n-1),n+2]).filter(function(x){return x!==n}).map(function(x){return x+" 位"});
+        return makeQ(grp.name+"現時有幾多位成員？",n+" 位",nds,
+          grp.name+"成員包括"+grp.members.join("、")+"，共 "+n+" 位。","stage","香港流行音樂 · 組合");
+      }
+      var member=pick(grp.members);
+      if(type==="groupMember"){
+        var allMembers=uniq(GROUPS.reduce(function(a,g){return a.concat(g.members)},[]).concat(singers));
+        var wrongM=sampleN(allMembers,3,function(x){return grp.members.indexOf(x)<0});
+        if(wrongM.length<3)continue;
+        return makeQ("以下邊位係"+grp.name+"嘅成員？",member,wrongM,
+          grp.name+"成員包括"+grp.members.join("、")+"。","stage","香港流行音樂 · 組合");
+      }
+      var wrongG=sampleN(GROUPS,3,function(g){return g.members.indexOf(member)<0}).map(function(g){return g.name});
+      if(wrongG.length<3)continue;
+      return makeQ(member+"係邊個組合嘅成員？",grp.name,wrongG,
+        member+"係"+grp.name+"成員，同團仲有"+grp.members.filter(function(x){return x!==member}).join("、")+"。","stage","香港流行音樂 · 組合");
     }
     if(type==="year"){
       return makeQ(s.singer+"嘅《"+s.title+"》於邊一年推出？",s.y+"年",yearDistractors(s.y,level),
@@ -679,7 +804,7 @@ function genMusic(level){
         [10,-10,20].map(function(o){return decadeOf(d0+o)}),
         "《"+s.title+"》於"+s.y+"年推出，即"+decadeOf(s.y)+"。",art,"香港流行音樂");
     }
-    if(type==="earliest"||type==="latest"||type==="earlier"){
+    if(type==="earliest"||type==="latest"){
       var four=level>=4?closeFour(SONGS.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(SONGS,4),ys=four.map(function(x){return x.y});
       if(uniq(ys).length<4)continue;
       var sorted=four.slice().sort(function(a,b){return a.y-b.y});
@@ -695,17 +820,17 @@ function genMusic(level){
       var wp=SONGS.filter(function(x){return before?x.y>s.y+mgap:x.y<s.y-mgap});
       if(!cp.length||wp.length<3)continue;
       var c1=pick(cp);
-      return makeQ("以下邊首歌喺《"+s.title+"》（"+s.y+"年）之"+(before?"前":"後")+"推出？",
+      return makeQ("以下邊首歌喺《"+s.title+"》（"+s.singer+"）之"+(before?"前":"後")+"推出？",
         "《"+c1.title+"》（"+c1.singer+"）",
         sampleN(wp,3).map(function(x){return "《"+x.title+"》（"+x.singer+"）"}),
-        "《"+c1.title+"》於"+c1.y+"年推出。","timeline","香港流行音樂");
+        "《"+c1.title+"》於"+c1.y+"年推出，《"+s.title+"》於"+s.y+"年推出。","timeline","香港流行音樂");
     }
     if(type==="between"){
       var s2=pick(SONGS),diff=Math.abs(s.y-s2.y);
       if(diff<3||s2===s)continue;
-      return makeQ("《"+s.title+"》（"+s.y+"年）同《"+s2.title+"》（"+s2.y+"年）相隔幾多年？",diff+" 年",
+      return makeQ("《"+s.title+"》（"+s.singer+"）同《"+s2.title+"》（"+s2.singer+"）推出時間相隔幾多年？",diff+" 年",
         uniq(level>=4?[diff+1,Math.max(1,diff-1),diff+2]:[diff+2,Math.max(1,diff-2),diff+5]).filter(function(x){return x!==diff}).map(function(x){return x+" 年"}),
-        s.y+"年同"+s2.y+"年相隔"+diff+"年。","timeline","香港流行音樂");
+        "《"+s.title+"》於"+s.y+"年推出，《"+s2.title+"》於"+s2.y+"年推出，相隔"+diff+"年。","timeline","香港流行音樂");
     }
   }
   var fs=pick(SONGS);
@@ -2384,11 +2509,294 @@ function genTertiary(id){
   return null;
 }
 
-/* ================= 十二科 ================= */
+/* ---- 香港電影（90年代至今） ---- */
+var FILMS=rows(
+"阿飛正傳|王家衛|1990|1\n喋血街頭|吳宇森|1990|0\n天若有情|陳木勝|1990|1\n跛豪|潘文傑|1991|1\n五億探長雷洛傳|劉國昌|1991|1\n黃飛鴻|徐克|1991|1\n縱橫四海|吳宇森|1991|1\n"+
+"辣手神探|吳宇森|1992|1\n鹿鼎記|王晶|1992|1\n家有囍事|高志森|1992|1\n笑傲江湖之東方不敗|程小東|1992|1\n武狀元蘇乞兒|陳嘉上|1992|1\n籠民|張之亮|1992|0\n"+
+"唐伯虎點秋香|李力持|1993|1\n東成西就|劉鎮偉|1993|1\n方世玉|元奎|1993|1\n新不了情|爾冬陞|1993|1\n"+
+"重慶森林|王家衛|1994|1\n國產凌凌漆|李力持、周星馳|1994|1\n東邪西毒|王家衛|1994|0\n破壞之王|李力持|1994|1\n"+
+"大話西遊之月光寶盒|劉鎮偉|1995|1\n大話西遊之仙履奇緣|劉鎮偉|1995|1\n烈火戰車|爾冬陞|1995|0\n墮落天使|王家衛|1995|0\n百變星君|葉偉民|1995|1\n女人四十|許鞍華|1995|0\n最愛|岸西|2005|0\n"+
+"食神|周星馳、李力持|1996|1\n甜蜜蜜|陳可辛|1996|1\n古惑仔之人在江湖|劉偉強|1996|1\n黑金|麥當傑|1997|0\n"+
+"春光乍洩|王家衛|1997|1\n一個好人|洪金寶|1997|0\n算死草|馬偉豪|1997|1\n97家有囍事|張堅庭|1997|0\n香港製造|陳果|1997|0\n"+
+"風雲雄霸天下|劉偉強|1998|1\n暗花|游達志|1998|0\n我是誰|陳木勝、成龍|1998|0\n野獸刑警|陳嘉上、林超賢|1998|0\n"+
+"槍火|杜琪峯|1999|1\n暗戰|杜琪峯|1999|1\n喜劇之王|周星馳、李力持|1999|1\n千王之王2000|王晶|1999|0\n千言萬語|許鞍華|1999|0\n"+
+"花樣年華|王家衛|2000|1\n孤男寡女|杜琪峯、韋家輝|2000|1\n決戰紫禁之巔|劉偉強|2000|0\n"+
+"少林足球|周星馳|2001|1\n麥兜故事|袁建滔|2001|1\n特務迷城|陳德森|2001|0\n"+
+"無間道|劉偉強、麥兆輝|2002|1\n金雞|趙良駿|2002|1\n嚦咕嚦咕新年財|杜琪峯、韋家輝|2002|1\n"+
+"無間道II|劉偉強、麥兆輝|2003|0\n大隻佬|杜琪峯、韋家輝|2003|1\n千機變|林超賢|2003|0\n"+
+"功夫|周星馳|2004|1\n2046|王家衛|2004|0\n新警察故事|陳木勝|2004|1\n大事件|杜琪峯|2004|0\n龍鳳鬥|杜琪峯|2004|0\n"+
+"黑社會|杜琪峯|2005|1\n神話|唐季禮|2005|0\n頭文字D|劉偉強、麥兆輝|2005|1\n"+
+"黑社會以和為貴|杜琪峯|2006|0\n放·逐|杜琪峯|2006|0\n墨攻|張之亮|2006|0\n父子|譚家明|2006|0\n我要成名|阮世生|2006|0\n"+
+"投名狀|陳可辛|2007|1\n門徒|爾冬陞|2007|1\n跟蹤|游乃海|2007|0\n男兒本色|陳木勝|2007|0\n"+
+"葉問|葉偉信|2008|1\n赤壁|吳宇森|2008|1\n畫皮|陳嘉上|2008|0\n長江七號|周星馳|2008|1\n證人|林超賢|2008|0\n"+
+"十月圍城|陳德森|2009|1\n竊聽風雲|麥兆輝、莊文強|2009|1\n家有囍事2009|谷德昭|2009|0\n"+
+"葉問2|葉偉信|2010|1\n歲月神偷|羅啟銳|2010|1\n打擂台|郭子健、鄭思傑|2010|0\n志明與春嬌|彭浩翔|2010|1\n線人|林超賢|2010|0\n"+
+"桃姐|許鞍華|2011|1\n竊聽風雲2|麥兆輝、莊文強|2011|0\n龍門飛甲|徐克|2011|0\n武俠|陳可辛|2011|0\n"+
+"寒戰|陸劍青、梁樂民|2012|1\n車手|鄭保瑞|2012|0\n低俗喜劇|彭浩翔|2012|0\n大上海|王晶|2012|0\n"+
+"一代宗師|王家衛|2013|1\n西遊·降魔篇|周星馳、郭子健|2013|1\n激戰|林超賢|2013|1\n掃毒|陳木勝|2013|1\n狄仁傑之神都龍王|徐克|2013|0\n"+
+"黃金時代|許鞍華|2014|0\n竊聽風雲3|麥兆輝、莊文強|2014|0\n救火英雄|郭子健|2014|0\n親愛的|陳可辛|2014|0\n"+
+"葉問3|葉偉信|2015|0\n衝鋒車|劉浩良|2015|0\n殺破狼II|鄭保瑞|2015|0\n踏血尋梅|翁子光|2015|1\n"+
+"寒戰2|陸劍青、梁樂民|2016|1\n美人魚|周星馳|2016|1\n樹大招風|許學文、歐文傑、黃偉傑|2016|1\n點五步|陳志發|2016|0\n一念無明|黃進|2016|1\n幸運是我|羅耀輝|2016|0\n"+
+"明月幾時有|許鞍華|2017|0\n追龍|王晶、關智耀|2017|1\n殺破狼·貪狼|葉偉信|2017|0\n黃金花|陳大利|2017|0\n"+
+"無雙|莊文強|2018|1\n紅海行動|林超賢|2018|1\n逆流大叔|陳詠燊|2018|1\n黃金兄弟|錢嘉樂|2018|0\n淪落人|陳小娟|2018|1\n三夫|陳果|2018|0\n"+
+"新喜劇之王|周星馳|2019|0\n葉問4|葉偉信|2019|1\n掃毒2天地對決|邱禮濤|2019|1\n花椒之味|麥曦茵|2019|0\n少年的你|曾國祥|2019|1\n叔·叔|楊曜愷|2019|0\n"+
+"麥路人|黃慶勳|2020|0\n幻愛|周冠威|2020|1\n"+
+"怒火·重案|陳木勝|2021|1\n梅艷芳|梁樂民|2021|1\n媽媽的神奇小子|尹志文|2021|1\n智齒|鄭保瑞|2021|0\n濁水漂流|李駿碩|2021|0\n"+
+"明日戰記|吳炫輝|2022|1\n飯戲攻心|陳詠燊|2022|1\n正義迴廊|何爵天|2022|1\n緣路山旮旯|黃浩然|2022|0\n阿媽有咗第二個|彭秀慧|2022|1\n神探大戰|韋家輝|2022|0\n流水落花|賈勝楓|2022|0\n給十九歲的我|張婉婷|2022|0\n"+
+"毒舌大狀|吳煒倫|2023|1\n命案|鄭保瑞|2023|0\n死屍死時四十四|何爵天|2023|0\n金手指|莊文強|2023|1\n年少日記|卓亦謙|2023|1\n白日之下|簡君晉|2023|1\n掃毒3人在天涯|邱禮濤|2023|0\n"+
+"九龍城寨之圍城|鄭保瑞|2024|1\n破·地獄|陳茂賢|2024|1\n焚城|潘耀明|2024|0\n爸爸|翁子光|2024|0\n誤判|甄子丹|2024|0\n臨時劫案|麥啟光|2024|0\n談判專家|邱禮濤|2024|0"
+).map(function(r){return {title:r[0],director:r[1],y:Number(r[2]),fame:r[3]==="1"}});
+var FILM_CAST=rows(
+"張國榮|旭仔|阿飛正傳\n張曼玉|蘇麗珍|阿飛正傳\n梁朝偉|阿B|喋血街頭\n張學友|輝仔|喋血街頭\n劉德華|華弟|天若有情\n吳倩蓮|JoJo|天若有情\n吳孟達|太保|天若有情\n"+
+"呂良偉|跛豪|跛豪\n劉德華|雷洛|五億探長雷洛傳\n李連杰|黃飛鴻|黃飛鴻\n關之琳|十三姨|黃飛鴻\n元彪|梁寬|黃飛鴻\n周潤發|阿海|縱橫四海\n張國榮|阿占|縱橫四海\n鍾楚紅|紅豆|縱橫四海\n"+
+"周潤發|袁浩雲|辣手神探\n梁朝偉|江浪|辣手神探\n周星馳|韋小寶|鹿鼎記\n吳孟達|海大富|鹿鼎記\n周星馳|常歡|家有囍事\n張國榮|常騷|家有囍事\n黃百鳴|常滿|家有囍事\n毛舜筠|梁無雙|家有囍事\n吳君如|程大嫂|家有囍事\n"+
+"林青霞|東方不敗|笑傲江湖之東方不敗\n李連杰|令狐沖|笑傲江湖之東方不敗\n周星馳|蘇燦|武狀元蘇乞兒\n張敏|如霜|武狀元蘇乞兒\n"+
+"周星馳|唐伯虎|唐伯虎點秋香\n鞏俐|秋香|唐伯虎點秋香\n陳百祥|祝枝山|唐伯虎點秋香\n鄭佩佩|華夫人|唐伯虎點秋香\n"+
+"梁朝偉|歐陽鋒|東成西就\n張國榮|黃藥師|東成西就\n張學友|洪七公|東成西就\n梁家輝|周伯通|東成西就\n林青霞|三公主|東成西就\n王祖賢|小師妹|東成西就\n"+
+"李連杰|方世玉|方世玉\n蕭芳芳|苗翠花|方世玉\n李嘉欣|雷婷婷|方世玉\n劉青雲|阿傑|新不了情\n袁詠儀|阿敏|新不了情\n"+
+"金城武|何志武|重慶森林\n梁朝偉|警員663|重慶森林\n王菲|阿菲|重慶森林\n林青霞|金髮女殺手|重慶森林\n周星馳|凌凌漆|國產凌凌漆\n袁詠儀|李香琴|國產凌凌漆\n羅家英|達聞西|國產凌凌漆\n"+
+"張國榮|歐陽鋒|東邪西毒\n梁家輝|黃藥師|東邪西毒\n林青霞|慕容嫣|東邪西毒\n張學友|洪七|東邪西毒\n梁朝偉|盲劍客|東邪西毒\n周星馳|何金銀|破壞之王\n"+
+"周星馳|至尊寶|大話西遊之月光寶盒\n莫文蔚|白晶晶|大話西遊之月光寶盒\n羅家英|唐三藏|大話西遊之月光寶盒\n朱茵|紫霞仙子|大話西遊之仙履奇緣\n"+
+"劉德華|阿祖|烈火戰車\n梁詠琪|阿儀|烈火戰車\n黎明|黃志明|墮落天使\n金城武|何志武|墮落天使\n周星馳|李澤星|百變星君\n梁詠琪|蟲蟲|百變星君\n"+
+"周星馳|史提芬周|食神\n莫文蔚|火雞|食神\n李兆基|鵝頭|食神\n黎明|黎小軍|甜蜜蜜\n張曼玉|李翹|甜蜜蜜\n曾志偉|豹哥|甜蜜蜜\n"+
+"鄭伊健|陳浩南|古惑仔之人在江湖\n陳小春|山雞|古惑仔之人在江湖\n吳鎮宇|靚坤|古惑仔之人在江湖\n梁家輝|周朝先|黑金\n"+
+"張國榮|何寶榮|春光乍洩\n梁朝偉|黎耀輝|春光乍洩\n周星馳|陳夢吉|算死草\n葛民輝|何歡|算死草\n"+
+"郭富城|步驚雲|風雲雄霸天下\n鄭伊健|聶風|風雲雄霸天下\n千葉真一|雄霸|風雲雄霸天下\n梁朝偉|耀東|暗花\n劉青雲|基哥|暗花\n"+
+"任達華|阿鬼|槍火\n黃秋生|阿來|槍火\n吳鎮宇|阿Mike|槍火\n劉青雲|何尚生|暗戰\n劉德華|華仔|暗戰\n"+
+"周星馳|尹天仇|喜劇之王\n張柏芝|柳飄飄|喜劇之王\n莫文蔚|杜鵑兒|喜劇之王\n張家輝|黃師虎|千王之王2000\n"+
+"梁朝偉|周慕雲|花樣年華\n張曼玉|蘇麗珍|花樣年華\n劉德華|張華紹|孤男寡女\n鄭秀文|Kinki|孤男寡女\n劉德華|葉孤城|決戰紫禁之巔\n鄭伊健|西門吹雪|決戰紫禁之巔\n張家輝|陸小鳳|決戰紫禁之巔\n"+
+"周星馳|阿星|少林足球\n趙薇|阿梅|少林足球\n吳孟達|明鋒|少林足球\n謝賢|強雄|少林足球\n吳君如|麥太|麥兜故事\n黃秋生|校長|麥兜故事\n成龍|小北|特務迷城\n"+
+"梁朝偉|陳永仁|無間道\n劉德華|劉建明|無間道\n黃秋生|黃志誠|無間道\n曾志偉|韓琛|無間道\n吳君如|金如|金雞\n"+
+"劉德華|劉華|嚦咕嚦咕新年財\n劉青雲|青雲|嚦咕嚦咕新年財\n古天樂|天樂|嚦咕嚦咕新年財\n梁詠琪|詠琪|嚦咕嚦咕新年財\n"+
+"劉德華|了因|大隻佬\n張柏芝|李鳳儀|大隻佬\n周星馳|阿星|功夫\n元華|包租公|功夫\n元秋|包租婆|功夫\n"+
+"梁朝偉|周慕雲|2046\n章子怡|白玲|2046\n王菲|王靖雯|2046\n成龍|陳國榮|新警察故事\n謝霆鋒|鄭小鋒|新警察故事\n吳彥祖|關祖|新警察故事\n"+
+"任賢齊|陳一元|大事件\n陳慧琳|方潔霞|大事件\n梁家輝|阿樂|黑社會\n任達華|大D|黑社會\n成龍|蒙毅|神話\n金喜善|玉漱公主|神話\n"+
+"周杰倫|藤原拓海|頭文字D\n黃秋生|藤原文太|頭文字D\n陳冠希|高橋涼介|頭文字D\n余文樂|中里毅|頭文字D\n"+
+"古天樂|Jimmy仔|黑社會以和為貴\n黃秋生|火|放·逐\n吳鎮宇|泰|放·逐\n任達華|阿和|放·逐\n張家輝|阿貓|放·逐\n劉德華|革離|墨攻\n范冰冰|逸悅|墨攻\n"+
+"李連杰|龐青雲|投名狀\n劉德華|趙二虎|投名狀\n金城武|姜午陽|投名狀\n劉德華|林昆|門徒\n吳彥祖|阿力|門徒\n張靜初|阿芬|門徒\n"+
+"梁家輝|陳重山|跟蹤\n任達華|黃文展|跟蹤\n徐子珊|何家寶|跟蹤\n甄子丹|葉問|葉問\n梁朝偉|周瑜|赤壁\n金城武|諸葛亮|赤壁\n張震|孫權|赤壁\n林志玲|小喬|赤壁\n"+
+"趙薇|佩蓉|畫皮\n周迅|小唯|畫皮\n陳坤|王生|畫皮\n甄子丹|龐勇|畫皮\n周星馳|周鐵|長江七號\n徐嬌|周小狄|長江七號\n張家輝|唐飛|證人\n"+
+"甄子丹|沈重陽|十月圍城\n謝霆鋒|阿四|十月圍城\n王學圻|李玉堂|十月圍城\n梁家輝|陳少白|十月圍城\n胡軍|閻孝國|十月圍城\n"+
+"劉青雲|楊錦榮|竊聽風雲\n古天樂|梁俊義|竊聽風雲\n吳彥祖|林一祥|竊聽風雲\n"+
+"甄子丹|葉問|葉問2\n洪金寶|洪震南|葉問2\n任達華|羅先生|歲月神偷\n吳君如|羅太|歲月神偷\n李治廷|羅進一|歲月神偷\n鍾紹圖|羅進二|歲月神偷\n"+
+"梁小龍|羅新門|打擂台\n陳觀泰|陳六|打擂台\n黎明|張志明|志明與春嬌\n楊千嬅|余春嬌|志明與春嬌\n謝霆鋒|細鬼|線人\n"+
+"葉德嫻|桃姐|桃姐\n劉德華|Roger|桃姐\n李連杰|趙懷安|龍門飛甲\n周迅|凌雁秋|龍門飛甲\n陳坤|雨化田|龍門飛甲\n甄子丹|劉金喜|武俠\n金城武|徐百九|武俠\n湯唯|阿玉|武俠\n"+
+"郭富城|劉傑輝|寒戰\n梁家輝|李文彬|寒戰\n余文樂|陳翔|車手\n黃秋生|盧峰|車手\n杜汶澤|杜惠彰|低俗喜劇\n鄭中基|暴龍哥|低俗喜劇\n"+
+"周潤發|成大器|大上海\n黃曉明|青年成大器|大上海\n洪金寶|洪壽亭|大上海\n"+
+"梁朝偉|葉問|一代宗師\n章子怡|宮二|一代宗師\n張震|一線天|一代宗師\n文章|陳玄奘|西遊·降魔篇\n舒淇|段小姐|西遊·降魔篇\n黃渤|孫悟空|西遊·降魔篇\n"+
+"張家輝|程輝|激戰\n彭于晏|林思齊|激戰\n古天樂|蘇建秋|掃毒\n張家輝|馬昊天|掃毒\n劉青雲|張子偉|掃毒\n"+
+"謝霆鋒|何永森|救火英雄\n余文樂|游邦潮|救火英雄\n甄子丹|葉問|葉問3\n張晉|張天志|葉問3\n"+
+"任達華|徐安良|衝鋒車\n譚耀文|林東|衝鋒車\n吳京|陳志傑|殺破狼II\n張晉|高晉|殺破狼II\n任達華|陳國華|殺破狼II\n古天樂|洪文剛|殺破狼II\n"+
+"郭富城|臧文|踏血尋梅\n春夏|王佳梅|踏血尋梅\n白只|丁子聰|踏血尋梅\n"+
+"鄧超|劉軒|美人魚\n林允|珊珊|美人魚\n羅志祥|八爪魚|美人魚\n陳小春|卓子強|樹大招風\n任賢齊|季正雄|樹大招風\n林家棟|葉國歡|樹大招風\n"+
+"林耀聲|謝志榮|點五步\n胡子彤|陳強|點五步\n余文樂|黃世東|一念無明\n曾志偉|黃大海|一念無明\n金燕玲|梁美芬|一念無明\n"+
+"周迅|方蘭|明月幾時有\n彭于晏|劉黑仔|明月幾時有\n甄子丹|伍世豪|追龍\n劉德華|雷洛|追龍\n古天樂|李忠志|殺破狼·貪狼\n林家棟|崔傑|殺破狼·貪狼\n"+
+"郭富城|李問|無雙\n周潤發|吳復生|無雙\n張譯|楊銳|紅海行動\n黃景瑜|顧順|紅海行動\n海清|夏楠|紅海行動\n吳鎮宇|陳龍|逆流大叔\n"+
+"黃秋生|昌榮|淪落人\n王寶強|馬可|新喜劇之王\n鄂靖文|如夢|新喜劇之王\n甄子丹|葉問|葉問4\n吳樾|萬宗華|葉問4\n陳國坤|李小龍|葉問4\n"+
+"劉德華|地藏|掃毒2天地對決\n古天樂|余順天|掃毒2天地對決\n鄭秀文|如樹|花椒之味\n周冬雨|陳念|少年的你\n易烊千璽|小北|少年的你\n"+
+"郭富城|阿博|麥路人\n楊千嬅|阿珍|麥路人\n劉俊謙|李志樂|幻愛\n蔡思韵|葉嵐|幻愛\n"+
+"甄子丹|張崇邦|怒火·重案\n謝霆鋒|邱剛敖|怒火·重案\n王丹妮|梅艷芳|梅艷芳\n古天樂|Eddie|梅艷芳\n"+
+"吳君如|蘇樺偉母親|媽媽的神奇小子\n梁仲恆|蘇樺偉|媽媽的神奇小子\n馮皓揚|少年蘇樺偉|媽媽的神奇小子\n"+
+"劉青雲|王探|智齒\n李淳|任凱|智齒\n吳鎮宇|輝哥|濁水漂流\n李麗珍|陳妹|濁水漂流\n謝君豪|何奇輝|濁水漂流\n"+
+"古天樂|泰來|明日戰記\n黃子華|陳鴻|飯戲攻心\n鄧麗欣|Monica|飯戲攻心\n張繼聰|陳禮|飯戲攻心\n陳湛文|陳熹|飯戲攻心\n王菀之|Josephine|飯戲攻心\n林明禎|Meow|飯戲攻心\n"+
+"楊偉倫|張顯宗|正義迴廊\n麥沛東|唐文奇|正義迴廊\n蘇玉華|游嘉莉|正義迴廊\n岑珈其|阿厚|緣路山旮旯\n余香凝|Lisa|緣路山旮旯\n"+
+"毛舜筠|美鳳|阿媽有咗第二個\n姜濤|方晴|阿媽有咗第二個\n柳應廷|子軒|阿媽有咗第二個\n"+
+"黃子華|林涼水|毒舌大狀\n謝君豪|董衛國|毒舌大狀\n王丹妮|曾潔兒|毒舌大狀\n林家棟|命理師|命案\n楊樂文|少東|命案\n"+
+"毛舜筠|陳太|死屍死時四十四\n鄭中基|陳先生|死屍死時四十四\n呂爵安|張子儀|死屍死時四十四\n柳應廷|陳漢發|死屍死時四十四\n"+
+"梁朝偉|程一言|金手指\n劉德華|劉啟源|金手指\n盧鎮業|鄭有俊|年少日記\n黃梓樂|鄭有傑|年少日記\n鄭中基|鄭自雄|年少日記\n"+
+"余香凝|凌曉琪|白日之下\n姜大衛|章劍華|白日之下\n林保怡|明仔|白日之下\n"+
+"林峯|陳洛軍|九龍城寨之圍城\n古天樂|龍捲風|九龍城寨之圍城\n劉俊謙|信一|九龍城寨之圍城\n伍允龍|王九|九龍城寨之圍城\n任賢齊|秋哥|九龍城寨之圍城\n洪金寶|大老闆|九龍城寨之圍城\n"+
+"黃子華|道生|破·地獄\n許冠文|郭文|破·地獄\n衛詩雅|郭文玥|破·地獄\n劉德華|范偉立|焚城\n莫文蔚|Cecilia|焚城\n"+
+"劉青雲|阮永年|爸爸\n谷祖琳|阮太|爸爸\n郭富城|梅藍天|臨時劫案\n林家棟|慕容輝|臨時劫案\n任賢齊|笠水|臨時劫案\n"+
+"劉青雲|卓文偉|談判專家\n吳鎮宇|謝家俊|談判專家\n甄子丹|霍子豪|誤判\n張智霖|歐柏文|誤判"
+).map(function(r){return {actor:r[0],role:r[1],film:r[2]}});
+var FILM_QUOTES=rows(
+"我養你呀！|尹天仇|喜劇之王|周星馳\n其實我係一個演員|尹天仇|喜劇之王|周星馳\n"+
+"曾經有一份真誠的愛情放在我面前，我沒有珍惜|至尊寶|大話西遊之仙履奇緣|周星馳\n如果非要喺呢份愛上面加一個期限，我希望係一萬年|至尊寶|大話西遊之仙履奇緣|周星馳\n"+
+"我嘅意中人係一個蓋世英雄，有一日佢會踩住七色雲彩嚟娶我|紫霞仙子|大話西遊之仙履奇緣|朱茵\nOnly You，能伴我取西經|唐三藏|大話西遊之仙履奇緣|羅家英\n"+
+"做人如果冇夢想，咁同條鹹魚有咩分別|阿星|少林足球|周星馳\n我要打十個|葉問|葉問|甄子丹\n"+
+"對唔住，我係警察|陳永仁|無間道|梁朝偉\n以前我冇得揀，而家我想做個好人|劉建明|無間道|劉德華\n三年之後又三年，三年之後又三年|陳永仁|無間道|梁朝偉\n出嚟行，預咗要還|韓琛|無間道|曾志偉\n"+
+"只要有心，人人都可以係食神|史提芬周|食神|周星馳\n小強！小強你點呀小強|唐伯虎|唐伯虎點秋香|周星馳\n別人笑我太瘋癲，我笑他人看不穿|唐伯虎|唐伯虎點秋香|周星馳\n"+
+"如果有多一張船票，你會唔會同我一齊走|周慕雲|花樣年華|梁朝偉\n一九六零年四月十六號下午三點之前嘅一分鐘，你同我在一起|旭仔|阿飛正傳|張國榮\n"+
+"我聽人講，呢個世界有一種雀仔係冇腳嘅|旭仔|阿飛正傳|張國榮\n黎耀輝，不如我哋由頭嚟過|何寶榮|春光乍洩|張國榮\n"+
+"一步難，一步佳|羅太|歲月神偷|吳君如\n我唔係針對你，我係話在座各位都係垃圾|何金銀|破壞之王|周星馳"
+).map(function(r){return {line:r[0],character:r[1],film:r[2],actor:r[3]}});
+var FILM_AWARDS=rows(
+"阿飛正傳|香港電影金像獎最佳電影||1991\n跛豪|香港電影金像獎最佳電影||1992\n籠民|香港電影金像獎最佳電影||1993\n新不了情|香港電影金像獎最佳電影||1994\n重慶森林|香港電影金像獎最佳電影||1995\n"+
+"女人四十|香港電影金像獎最佳電影||1996\n甜蜜蜜|香港電影金像獎最佳電影||1997\n香港製造|香港電影金像獎最佳電影||1998\n野獸刑警|香港電影金像獎最佳電影||1999\n千言萬語|香港電影金像獎最佳電影||2000\n"+
+"少林足球|香港電影金像獎最佳電影||2002\n無間道|香港電影金像獎最佳電影||2003\n大隻佬|香港電影金像獎最佳電影||2004\n功夫|香港電影金像獎最佳電影||2005\n黑社會|香港電影金像獎最佳電影||2006\n"+
+"父子|香港電影金像獎最佳電影||2007\n投名狀|香港電影金像獎最佳電影||2008\n葉問|香港電影金像獎最佳電影||2009\n十月圍城|香港電影金像獎最佳電影||2010\n打擂台|香港電影金像獎最佳電影||2011\n"+
+"桃姐|香港電影金像獎最佳電影||2012\n寒戰|香港電影金像獎最佳電影||2013\n一代宗師|香港電影金像獎最佳電影||2014\n黃金時代|香港電影金像獎最佳電影||2015\n踏血尋梅|香港電影金像獎最佳電影||2016\n"+
+"樹大招風|香港電影金像獎最佳電影||2017\n明月幾時有|香港電影金像獎最佳電影||2018\n無雙|香港電影金像獎最佳電影||2019\n少年的你|香港電影金像獎最佳電影||2020\n媽媽的神奇小子|香港電影金像獎最佳電影||2022\n"+
+"給十九歲的我|香港電影金像獎最佳電影||2023\n毒舌大狀|香港電影金像獎最佳電影||2024\n九龍城寨之圍城|香港電影金像獎最佳電影||2025\n"+
+"阿飛正傳|香港電影金像獎最佳男主角|張國榮|1991\n重慶森林|香港電影金像獎最佳男主角|梁朝偉|1995\n甜蜜蜜|香港電影金像獎最佳女主角|張曼玉|1997\n新不了情|香港電影金像獎最佳女主角|袁詠儀|1994\n"+
+"少林足球|香港電影金像獎最佳男主角|周星馳|2002\n無間道|香港電影金像獎最佳男主角|梁朝偉|2003\n大隻佬|香港電影金像獎最佳男主角|劉德華|2004\n2046|香港電影金像獎最佳男主角|梁朝偉|2005\n"+
+"投名狀|香港電影金像獎最佳男主角|李連杰|2008\n證人|香港電影金像獎最佳男主角|張家輝|2009\n歲月神偷|香港電影金像獎最佳男主角|任達華|2010\n線人|香港電影金像獎最佳男主角|謝霆鋒|2011\n"+
+"桃姐|香港電影金像獎最佳男主角|劉德華|2012\n寒戰|香港電影金像獎最佳男主角|梁家輝|2013\n激戰|香港電影金像獎最佳男主角|張家輝|2014\n竊聽風雲3|香港電影金像獎最佳男主角|劉青雲|2015\n"+
+"踏血尋梅|香港電影金像獎最佳男主角|郭富城|2016\n樹大招風|香港電影金像獎最佳男主角|林家棟|2017\n殺破狼·貪狼|香港電影金像獎最佳男主角|古天樂|2018\n淪落人|香港電影金像獎最佳男主角|黃秋生|2019\n"+
+"神探大戰|香港電影金像獎最佳男主角|劉青雲|2023\n金手指|香港電影金像獎最佳男主角|梁朝偉|2024\n爸爸|香港電影金像獎最佳男主角|劉青雲|2025\n暗戰|香港電影金像獎最佳男主角|劉德華|2000\n"+
+"野獸刑警|香港電影金像獎最佳男主角|黃秋生|1999\n黑金|香港電影金像獎最佳男主角|梁家輝|1998\n我要成名|香港電影金像獎最佳男主角|劉青雲|2007\n"+
+"花樣年華|香港電影金像獎最佳女主角|張曼玉|2001\n金雞|香港電影金像獎最佳女主角|吳君如|2003\n桃姐|香港電影金像獎最佳女主角|葉德嫻|2012\n一代宗師|香港電影金像獎最佳女主角|章子怡|2014\n"+
+"親愛的|香港電影金像獎最佳女主角|趙薇|2015\n踏血尋梅|香港電影金像獎最佳女主角|春夏|2016\n幸運是我|香港電影金像獎最佳女主角|惠英紅|2017\n黃金花|香港電影金像獎最佳女主角|毛舜筠|2018\n"+
+"三夫|香港電影金像獎最佳女主角|曾美慧孜|2019\n少年的你|香港電影金像獎最佳女主角|周冬雨|2020\n智齒|香港電影金像獎最佳女主角|劉雅瑟|2022\n流水落花|香港電影金像獎最佳女主角|鄭秀文|2023\n"+
+"白日之下|香港電影金像獎最佳女主角|余香凝|2024\n破·地獄|香港電影金像獎最佳女主角|衛詩雅|2025\n"+
+"花樣年華|康城影展最佳男演員|梁朝偉|2000\n春光乍洩|康城影展最佳導演|王家衛|1997\n桃姐|威尼斯影展最佳女演員|葉德嫻|2011\n"+
+"叔·叔|香港電影金像獎最佳男配角|太保|2020\n濁水漂流|香港電影金像獎最佳男配角|謝君豪|2022\n白日之下|香港電影金像獎最佳男配角|姜大衛|2024\n破·地獄|香港電影金像獎最佳男配角|朱栢康|2025\n"+
+"一念無明|香港電影金像獎最佳男配角|曾志偉|2017\n一念無明|香港電影金像獎最佳女配角|金燕玲|2017\n低俗喜劇|香港電影金像獎最佳男配角|鄭中基|2013\n十月圍城|香港電影金像獎最佳男配角|謝霆鋒|2010\n"+
+"門徒|香港電影金像獎最佳男配角|劉德華|2008\n頭文字D|香港電影金像獎最佳男配角|黃秋生|2006\n功夫|香港電影金像獎最佳女配角|元秋|2005\n梅艷芳|香港電影金像獎最佳女配角|廖子妤|2022\n"+
+"白日之下|香港電影金像獎最佳女配角|梁雍婷|2024\n明月幾時有|香港電影金像獎最佳女配角|葉德嫻|2018\n"+
+"頭文字D|香港電影金像獎最佳新演員|周杰倫|2006\n歲月神偷|香港電影金像獎最佳新演員|鍾紹圖|2010\n少年的你|香港電影金像獎最佳新演員|易烊千璽|2020\n淪落人|香港電影金像獎最佳新演員|Crisel Consunji|2019\n"+
+"最愛|台灣金馬獎最佳男主角|郭富城|2006"
+).map(function(r){return {film:r[0],award:r[1],winner:r[2],y:Number(r[3])}});
+function genFilm(level){
+  var fameFilms=FILMS.filter(function(f){return f.fame});
+  var pool=level===0?fameFilms:FILMS;
+  var types=level===0?["director","castWho","quoteFilm","castRole","director"]:
+    level===1?["director","directorFilm","castWho","castRole","quoteFilm","quoteChar","decade"]:
+    level===2?["castFilm","quoteActor","awardWho","bestPic","year","beforeAfter","directorFilm","castWho"]:
+    level===3?["awardWho","awardWhoFilm","bestPicYear","between","earliest","latest","beforeAfter","quoteActor","castFilm"]:
+    ["awardWhoFilm","bestPicYear","between","earliest","latest","beforeAfter","year","awardWho","quoteChar"];
+  for(var attempt=0;attempt<80;attempt++){
+    var type=pick(types),f=pick(pool);
+    if(type==="director"){
+      var dirs=uniq(FILMS.map(function(x){return x.director}));
+      return makeQ("《"+f.title+"》係邊位導演嘅作品？",f.director,othersOf(dirs,f.director,3),
+        "《"+f.title+"》由"+f.director+"執導。","film","香港電影 · 導演");
+    }
+    if(type==="directorFilm"){
+      var oneDir=pick(f.director.split("、"));
+      var wrongF=sampleN(FILMS,3,function(x){return x.director.split("、").indexOf(oneDir)<0}).map(function(x){return "《"+x.title+"》"});
+      if(wrongF.length<3)continue;
+      return makeQ("以下邊套係"+oneDir+"執導嘅電影？","《"+f.title+"》",wrongF,
+        "《"+f.title+"》由"+f.director+"執導。","film","香港電影 · 導演");
+    }
+    if(type==="castWho"||type==="castRole"||type==="castFilm"){
+      var castPool=level===0?FILM_CAST.filter(function(c){return fameFilms.some(function(x){return x.title===c.film})}):FILM_CAST;
+      var c=pick(castPool);
+      if(type==="castWho"){
+        var actors=uniq(FILM_CAST.map(function(x){return x.actor}));
+        var wrongA=sampleN(actors,3,function(a){
+          return !FILM_CAST.some(function(x){return x.actor===a&&x.role===c.role&&x.film===c.film})});
+        if(wrongA.length<3)continue;
+        return makeQ("邊位藝人喺《"+c.film+"》入面飾演"+c.role+"？",c.actor,wrongA,
+          c.actor+"喺《"+c.film+"》飾演"+c.role+"。","film","香港電影 · 角色");
+      }
+      if(type==="castRole"){
+        var roles=uniq(FILM_CAST.map(function(x){return x.role}));
+        var wrongR=sampleN(roles,3,function(r){
+          return !FILM_CAST.some(function(x){return x.actor===c.actor&&x.film===c.film&&x.role===r})});
+        if(wrongR.length<3)continue;
+        return makeQ(c.actor+"喺《"+c.film+"》入面飾演邊個角色？",c.role,wrongR,
+          c.actor+"喺《"+c.film+"》飾演"+c.role+"。","film","香港電影 · 角色");
+      }
+      var filmTitles=uniq(FILMS.map(function(x){return x.title}));
+      var wrongFilm=sampleN(filmTitles,3,function(t){
+        return !FILM_CAST.some(function(x){return x.actor===c.actor&&x.role===c.role&&x.film===t})})
+        .map(function(t){return "《"+t+"》"});
+      if(wrongFilm.length<3)continue;
+      return makeQ(c.actor+"飾演"+c.role+"，係邊一套電影？","《"+c.film+"》",wrongFilm,
+        c.actor+"喺《"+c.film+"》飾演"+c.role+"。","film","香港電影 · 角色");
+    }
+    if(type==="quoteFilm"||type==="quoteChar"||type==="quoteActor"){
+      var q=pick(FILM_QUOTES);
+      if(type==="quoteFilm"){
+        var qFilms=uniq(FILM_QUOTES.map(function(x){return x.film}).concat(FILMS.map(function(x){return x.title})));
+        var wrongQF=sampleN(qFilms,3,function(t){return t!==q.film}).map(function(t){return "《"+t+"》"});
+        return makeQ("「"+q.line+"」係邊一套香港電影嘅對白？","《"+q.film+"》",wrongQF,
+          "呢句係《"+q.film+"》入面"+q.character+"（"+q.actor+"飾演）嘅對白。","film","香港電影 · 對白");
+      }
+      if(type==="quoteChar"){
+        var chars=uniq(FILM_CAST.map(function(x){return x.role}));
+        var wrongC=sampleN(chars,3,function(r){return r!==q.character});
+        if(wrongC.length<3)continue;
+        return makeQ("《"+q.film+"》入面，「"+q.line+"」係邊個角色講嘅？",q.character,wrongC,
+          "呢句係"+q.character+"（"+q.actor+"飾演）講嘅。","film","香港電影 · 對白");
+      }
+      var qActors=uniq(FILM_CAST.map(function(x){return x.actor}));
+      var wrongQA=sampleN(qActors,3,function(a){return a!==q.actor});
+      if(wrongQA.length<3)continue;
+      return makeQ("《"+q.film+"》入面講「"+q.line+"」嘅角色，係由邊位藝人飾演？",q.actor,wrongQA,
+        "呢句係"+q.character+"講嘅，由"+q.actor+"飾演。","film","香港電影 · 對白");
+    }
+    if(type==="bestPic"||type==="bestPicYear"){
+      var bestPics=FILM_AWARDS.filter(function(a){return !a.winner});
+      var bp=pick(bestPics);
+      if(type==="bestPic"){
+        var wrongBP=sampleN(bestPics,3,function(a){return a.film!==bp.film}).map(function(a){return "《"+a.film+"》"});
+        if(wrongBP.length<3)continue;
+        return makeQ(bp.y+"年香港電影金像獎最佳電影係邊一套？","《"+bp.film+"》",wrongBP,
+          "《"+bp.film+"》攞到"+bp.y+"年香港電影金像獎最佳電影。","celebration","香港電影 · 獎項");
+      }
+      return makeQ("《"+bp.film+"》喺邊一年攞到香港電影金像獎最佳電影？",bp.y+"年",yearDistractors(bp.y,level),
+        "《"+bp.film+"》於"+bp.y+"年攞到香港電影金像獎最佳電影。","celebration","香港電影 · 獎項");
+    }
+    if(type==="awardWho"||type==="awardWhoFilm"){
+      var winAwards=FILM_AWARDS.filter(function(a){return a.winner});
+      var wa=pick(winAwards);
+      if(type==="awardWho"){
+        var winners=uniq(winAwards.map(function(a){return a.winner}));
+        var wrongW=sampleN(winners,3,function(w){return w!==wa.winner});
+        if(wrongW.length<3)continue;
+        return makeQ("邊位憑《"+wa.film+"》攞到"+wa.award+"？",wa.winner,wrongW,
+          wa.winner+"憑《"+wa.film+"》於"+wa.y+"年攞到"+wa.award+"。","celebration","香港電影 · 獎項");
+      }
+      var wrongWF=sampleN(uniq(FILMS.map(function(x){return x.title})),3,function(t){
+        return !FILM_AWARDS.some(function(a){return a.winner===wa.winner&&a.award===wa.award&&a.film===t})})
+        .map(function(t){return "《"+t+"》"});
+      if(wrongWF.length<3)continue;
+      return makeQ(wa.winner+"憑邊一套電影攞到"+wa.award+"？","《"+wa.film+"》",wrongWF,
+        wa.winner+"憑《"+wa.film+"》於"+wa.y+"年攞到"+wa.award+"。","celebration","香港電影 · 獎項");
+    }
+    if(type==="year"){
+      return makeQ("《"+f.title+"》於邊一年上映？",f.y+"年",yearDistractors(f.y,level),
+        "《"+f.title+"》於"+f.y+"年上映，由"+f.director+"執導。","film","香港電影");
+    }
+    if(type==="decade"){
+      var d0=Math.floor(f.y/10)*10;
+      return makeQ("《"+f.title+"》屬於邊個年代嘅香港電影？",decadeOf(f.y),
+        [10,-10,20].map(function(o){return decadeOf(d0+o)}),
+        "《"+f.title+"》於"+f.y+"年上映，即"+decadeOf(f.y)+"。","film","香港電影");
+    }
+    if(type==="earliest"||type==="latest"){
+      var four=level>=4?closeFour(FILMS.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(FILMS,4);
+      if(uniq(four.map(function(x){return x.y})).length<4)continue;
+      var sorted=four.slice().sort(function(a,b){return a.y-b.y});
+      var ans=type==="latest"?sorted[3]:sorted[0];
+      return makeQ("以下邊套香港電影上映得最"+(type==="latest"?"遲":"早")+"？","《"+ans.title+"》",
+        four.filter(function(x){return x!==ans}).map(function(x){return "《"+x.title+"》"}),
+        "時序："+sorted.map(function(x){return "《"+x.title+"》"+x.y+"年"}).join(" → ")+"。","timeline","香港電影");
+    }
+    if(type==="beforeAfter"){
+      var before=Math.random()<.5;
+      var mgap=level>=4?0:1;
+      var cp=FILMS.filter(function(x){return before?x.y<f.y-mgap:x.y>f.y+mgap});
+      var wp=FILMS.filter(function(x){return before?x.y>f.y+mgap:x.y<f.y-mgap});
+      if(!cp.length||wp.length<3)continue;
+      var c1=pick(cp);
+      return makeQ("以下邊套香港電影喺《"+f.title+"》之"+(before?"前":"後")+"上映？","《"+c1.title+"》",
+        sampleN(wp,3).map(function(x){return "《"+x.title+"》"}),
+        "《"+c1.title+"》於"+c1.y+"年上映，《"+f.title+"》於"+f.y+"年上映。","timeline","香港電影");
+    }
+    if(type==="between"){
+      var f2=pick(FILMS),diff=Math.abs(f.y-f2.y);
+      if(diff<3||f2===f)continue;
+      return makeQ("《"+f.title+"》同《"+f2.title+"》上映時間相隔幾多年？",diff+" 年",
+        uniq(level>=4?[diff+1,Math.max(1,diff-1),diff+2]:[diff+2,Math.max(1,diff-2),diff+5]).filter(function(x){return x!==diff}).map(function(x){return x+" 年"}),
+        "《"+f.title+"》於"+f.y+"年上映，《"+f2.title+"》於"+f2.y+"年上映，相隔"+diff+"年。","timeline","香港電影");
+    }
+  }
+  var ff=pick(fameFilms);
+  return makeQ("《"+ff.title+"》係邊位導演嘅作品？",ff.director,
+    othersOf(uniq(FILMS.map(function(x){return x.director})),ff.director,3),
+    "《"+ff.title+"》由"+ff.director+"執導。","film","香港電影 · 導演");
+}
+
+/* ================= 十三科 ================= */
 var GAMES=[
 {id:"hkhist",name:"香港歷史",cat:"香港",odds:6.0,diff:5,icon:"港",color:"#d90429",type:"quiz",count:"1,500+",hot:1,chance:"小學至大專程度",desc:"由開埠、租借新界、日佔、回歸到港珠澳大橋，考香港大事年份同先後次序。",gen:function(l){return eventQuestion(HK_EVENTS,l,"harbour","香港歷史")}},
-{id:"hkmusic",name:"香港樂壇歷史",cat:"香港",odds:6.0,diff:5,icon:"樂",color:"#ff2e88",type:"quiz",count:"2,500+",hot:1,chance:"小學至大專程度",desc:"Beyond、張國榮、梅艷芳到 MIRROR 年代，估歌手、歌曲年份同推出先後。",gen:genMusic},
+{id:"hkmusic",name:"香港樂壇歷史",cat:"香港",odds:6.0,diff:5,icon:"樂",color:"#ff2e88",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"Beyond、張國榮、梅艷芳到 MIRROR 年代：填詞人、歌詞出處、歌手獎項、組合成員，仲有歌曲先後（唔會俾年份提示）。",gen:genMusic},
 {id:"hkmap",name:"香港地圖",cat:"香港",odds:6.0,diff:5,icon:"圖",color:"#00b8a9",type:"quiz",count:"2,500+",hot:1,chance:"小學至大專程度",desc:"十八區地標、港鐵下一站、轉車站同方位，行勻全港唔使開地圖。",gen:genMap},
+{id:"hkfilm",name:"香港電影",cat:"香港",odds:6.0,diff:5,icon:"影",color:"#e84393",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"90年代至今港產片：邊個導演、邊句對白邊個角色講、邊位藝人演過咩角色、邊套戲攞過金像獎。",gen:genFilm},
 {id:"worldhist",name:"世界歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"世",color:"#3867d6",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"古代奧運、工業革命、兩次世界大戰、登月，考全球大事時序。",gen:function(l){return eventQuestion(WORLD_EVENTS,l,"globe","世界歷史")}},
 {id:"chinahist",name:"中國歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"中",color:"#e84118",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"由夏商周、秦漢唐宋到改革開放、北京奧運，朝代大事一網打盡。",gen:function(l){return eventQuestion(CHINA_EVENTS,l,"palace","中國歷史")}},
 {id:"figures",name:"歷史人物功績",cat:"歷史人物",odds:6.0,diff:5,icon:"人",color:"#8854d0",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"孔子、牛頓、居里夫人、袁隆平……邊位做過咩功績，邊位出生得早。",gen:genFigures},
@@ -2811,7 +3219,7 @@ function renderStageIntro(){
       requestLeaveSession(function(){renderGames();showView("lobby")})});
     return;
   }
-  var artMap={hkhist:"harbour",hkmusic:"vinyl",hkmap:"map",worldhist:"globe",chinahist:"palace",figures:"portrait",
+  var artMap={hkhist:"harbour",hkmusic:"vinyl",hkmap:"map",hkfilm:"film",worldhist:"globe",chinahist:"palace",figures:"portrait",
     math:"shape",english:"letters",physics:"circuit",biology:"leaf",chemistry:"flask",computer:"chip"};
   var usedN=usedQuestions[g.id]?Object.keys(usedQuestions[g.id]).length:0;
   unlockBetPanel();
@@ -2928,9 +3336,23 @@ function startCollectorEvent(){
   var secs=30,left=secs,done=false;
   var letters=["A","B","C","D"];
   sSuspense();beep(196,.35,"square",.07,.1);beep(196,.35,"square",.07,.5);
+  /* 第一步：只提供說明，題目（連科目）未公開，計時未開始；玩家確認後先公開題目 */
   showModal('<div class="px" style="color:var(--red);font-size:20px">突發事件！</div>'+
     "<h2>"+c.name+"上門收數</h2>"+
-    "<p>"+c.line+"<br>額外題目科目：<b>"+g.name+"</b>（隨機抽中，只有一題，唔使落注，唔計入本科 10 題）<br>"+
+    "<p>"+c.line+"</p>"+
+    '<div class="explain" style="margin:0 auto;text-align:left"><b>突發事件說明</b><br>'+
+    "・收數員會出<b>一條額外題目</b>考你，科目同題型隨機，難度極高（唔會顯示程度）。<br>"+
+    "・呢題<b>唔使落注</b>，亦<b>唔計入本科 10 題</b>。<br>"+
+    "・答啱：安全，唔加收利息。<br>"+
+    '・答錯／夠鐘未答：加收利息 <b style="color:var(--red)">'+fmt(penalty)+"</b> 落負債（每次上限 HK$10,000）。<br>"+
+    "・題目同科目而家<b>未公開</b>，計時亦未開始。你撳下面個掣確認之後，先會公開題目並開始 "+secs+" 秒倒數。</div>"+
+    '<div style="margin-top:16px"><button class="btn primary" id="collectorConfirmBtn" style="font-size:18px;padding:13px 28px">我明白，公開題目</button></div>');
+  var confirmBtn=$("#collectorConfirmBtn");
+  if(confirmBtn)confirmBtn.addEventListener("click",function(){sClick();showCollectorQuestion()});
+  function showCollectorQuestion(){
+  showModal('<div class="px" style="color:var(--red);font-size:20px">突發事件！</div>'+
+    "<h2>"+c.name+"上門收數</h2>"+
+    "<p>額外題目科目：<b>"+g.name+"</b>（隨機抽中，只有一題，唔使落注，唔計入本科 10 題）<br>"+
     '答啱：安全，唔加收利息。答錯／夠鐘未答：加收利息 <b style="color:var(--red)">'+fmt(penalty)+"</b> 落負債（每次上限 HK$10,000）。</p>"+
     '<div style="display:flex;justify-content:center">'+illusSVG(item)+"</div>"+
     '<div style="font-size:19px;font-weight:900;line-height:1.55;margin:14px 0">'+esc(item.q)+"</div>"+
@@ -2983,6 +3405,7 @@ function startCollectorEvent(){
   $$("#collectorOpts [data-copt]").forEach(function(b){
     b.addEventListener("click",function(){sClick();revealCollector(Number(b.dataset.copt))});
   });
+  }
 }
 
 function coinBurst(n){
@@ -3575,7 +3998,7 @@ function checkVictory(force){
   if(!force&&S.bets===0)return;
   S.won=true;coinBurst(80);sWin();
   showModal('<div class="px" style="color:var(--yellow);font-size:22px">DEBT FREE!</div>'+
-    "<h2>還清一百萬啦！</h2><p>你用咗 <b>"+day()+" 日、"+S.bets+" 局</b>，由 HK$1,000 起手，靠 12 科知識問答還清全部負債。<br>"+
+    "<h2>還清一百萬啦！</h2><p>你用咗 <b>"+day()+" 日、"+S.bets+" 局</b>，由 HK$1,000 起手，靠 13 科知識問答還清全部負債。<br>"+
     "勝 "+S.wins+" 局 · 負 "+S.losses+" 局 · 最大單局淨贏 "+fmt(S.biggestWin)+"<br>而家現金 "+fmt(S.cash)+"，無債一身輕！</p>"+
     '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">'+
     '<button class="btn gold" onclick="hideModal()">繼續賭（無債模式）</button>'+
