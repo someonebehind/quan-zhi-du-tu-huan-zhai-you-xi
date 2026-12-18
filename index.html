@@ -571,11 +571,13 @@ function closeFour(sorted,keyFn){
   }
   return sampleN(sorted,4);
 }
+var TYPE_TAG=null;
 function makeQ(q,a,ds,note,art,label,data){
   ds=uniq(ds).filter(function(x){return String(x)!==String(a)});
   var guard=0;
   while(ds.length<3&&guard<20){guard++;var f=["以上皆非","無法確定","沒有正確答案","資料不足"][guard%4];if(ds.indexOf(f)<0&&f!==a)ds.push(f)}
-  return {q:q,opts:shuffle([a].concat(ds.slice(0,3))),a:a,note:note||"",art:art||"scroll",artLabel:label||"",artData:data||null};
+  var t=TYPE_TAG;TYPE_TAG=null;
+  return {q:q,opts:shuffle([a].concat(ds.slice(0,3))),a:a,note:note||"",art:art||"scroll",artLabel:label||"",artData:data||null,type:t};
 }
 function fmtYear(y){return y<0?"公元前"+(-y)+"年":y+"年"}
 function yearDistractors(y,level){
@@ -597,7 +599,7 @@ function eventQuestion(events,level,genericArt,label,facts){
     level===3?["fact","fact","fact","fact","between","beforeAfter","beforeAfter","earliest","latest","year","century","eventYear","placeEvent","samePlace"]:
     ["fact","fact","fact","fact","between","beforeAfter","beforeAfter","earliest","latest","year","eventYear","placeEvent","samePlace"];
   for(var attempt=0;attempt<60;attempt++){
-    var type=pick(types),e=pick(pool),i;
+    var type=pick(types),e=pick(pool),i;TYPE_TAG="hist:"+type;
     var genericPlace=["香港","中國","全球","歐洲","中國及嘉興","香港及廣州"];
     if((type==="place"||type==="placeEvent"||type==="samePlace")&&(!e.place||genericPlace.indexOf(e.place)>=0))continue;
     if(type==="year"){
@@ -605,7 +607,10 @@ function eventQuestion(events,level,genericArt,label,facts){
         e.t+"發生於"+fmtYear(e.y)+"。",e.art,label);
     }
     if(type==="eventYear"){
-      var ds=sampleN(events,3,function(x){return x.y!==e.y}).map(function(x){return x.t});
+      /* 干擾用年份接近嘅事件，唔可以靠年代差距排除 */
+      var nearEv=events.filter(function(x){return x.y!==e.y})
+        .sort(function(a,b){return Math.abs(a.y-e.y)-Math.abs(b.y-e.y)}).slice(0,12);
+      var ds=sampleN(nearEv,3).map(function(x){return x.t});
       return makeQ(fmtYear(e.y)+"發生咗邊件事？",e.t,ds,e.t+"發生於"+fmtYear(e.y)+"。",genericArt,label);
     }
     if(type==="decade"){
@@ -620,8 +625,10 @@ function eventQuestion(events,level,genericArt,label,facts){
       return makeQ("「"+e.t+"」發生於邊個世紀？",c,cds,e.t+"發生於"+fmtYear(e.y)+"，即"+c+"。",e.art,label);
     }
     if(type==="place"){
-      var places=uniq(events.map(function(x){return x.place}).filter(Boolean));
-      return makeQ("「"+e.t+"」主要同邊個地點有關？",e.place,othersOf(places,e.place,3),
+      var nearPlaces=uniq(events.filter(function(x){return x.place&&x.place!==e.place})
+        .sort(function(a,b){return Math.abs(a.y-e.y)-Math.abs(b.y-e.y)})
+        .map(function(x){return x.place})).slice(0,8);
+      return makeQ("「"+e.t+"」主要同邊個地點有關？",e.place,sampleN(nearPlaces,3),
         e.t+"（"+fmtYear(e.y)+"）同"+e.place+"有關。",e.art,label);
     }
     if(type==="fact"){
@@ -634,7 +641,8 @@ function eventQuestion(events,level,genericArt,label,facts){
     }
     if(type==="placeEvent"){
       if(!e.place)continue;
-      var wrongPlace=sampleN(events,3,function(x){return x.place&&x.place!==e.place});
+      var wrongPlace=sampleN(events.filter(function(x){return x.place&&x.place!==e.place})
+        .sort(function(a,b){return Math.abs(a.y-e.y)-Math.abs(b.y-e.y)}).slice(0,12),3);
       if(wrongPlace.length<3)continue;
       return makeQ("以下邊件事主要同「"+e.place+"」有關？",e.t,wrongPlace.map(function(x){return x.t}),
         e.t+"（"+fmtYear(e.y)+"）同"+e.place+"有關。",genericArt,label);
@@ -646,19 +654,21 @@ function eventQuestion(events,level,genericArt,label,facts){
       if(!samePlacePool.length||diffPlacePool.length<3)continue;
       var sp=pick(samePlacePool);
       return makeQ("以下邊件事同「"+e.t+"」一樣，主要同「"+e.place+"」有關？",sp.t,
-        sampleN(diffPlacePool,3).map(function(x){return x.t}),
+        sampleN(diffPlacePool.sort(function(a,b){return Math.abs(a.y-e.y)-Math.abs(b.y-e.y)}).slice(0,12),3)
+          .map(function(x){return x.t}),
         sp.t+"（"+fmtYear(sp.y)+"）同"+e.t+"（"+fmtYear(e.y)+"）都同"+e.place+"有關。",genericArt,label);
     }
     if(type==="decadeEvent"){
       if(Math.abs(e.y)<100)continue;
       var dec=decadeOf(e.y),decStart=Math.floor(Math.abs(e.y)/10)*10*(e.y<0?-1:1);
-      var wrongDec=sampleN(events,3,function(x){return decadeOf(x.y)!==dec});
+      var wrongDec=sampleN(events.filter(function(x){return decadeOf(x.y)!==dec})
+        .sort(function(a,b){return Math.abs(a.y-e.y)-Math.abs(b.y-e.y)}).slice(0,12),3);
       if(wrongDec.length<3)continue;
       return makeQ("以下邊件事發生於"+dec+"？",e.t,wrongDec.map(function(x){return x.t}),
         e.t+"發生於"+fmtYear(e.y)+"，即"+dec+"。",genericArt,label);
     }
     if(type==="earliest"||type==="latest"){
-      var four=level>=3?closeFour(pool.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(pool,4),years=four.map(function(x){return x.y});
+      var four=level>=2?closeFour(pool.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(pool,4),years=four.map(function(x){return x.y});
       if(uniq(years).length<4)continue;
       if(level===0&&Math.max.apply(null,years)-Math.min.apply(null,years)<40)continue;
       var sorted=four.slice().sort(function(a,b){return a.y-b.y});
@@ -669,7 +679,7 @@ function eventQuestion(events,level,genericArt,label,facts){
     }
     if(type==="beforeAfter"){
       var before=Math.random()<.5;
-      var gap=level>=4?0:2,span=level>=4?45:level>=3?70:100000;
+      var gap=level>=4?0:2,span=level>=4?45:level===3?70:level===2?150:100000;
       var correctPool=events.filter(function(x){return (before?x.y<e.y-gap:x.y>e.y+gap)&&Math.abs(x.y-e.y)<=span});
       var wrongPool=events.filter(function(x){return (before?x.y>e.y+gap:x.y<e.y-gap)&&Math.abs(x.y-e.y)<=span});
       if(correctPool.length<1||wrongPool.length<3){
@@ -685,14 +695,14 @@ function eventQuestion(events,level,genericArt,label,facts){
     if(type==="between"){
       var e2=pick(events),diff=Math.abs(e.y-e2.y);
       if(diff<5||e2===e)continue;
-      if(level>=3&&diff>(level>=4?40:65))continue;
+      if(level>=2&&diff>(level>=4?40:level===3?65:120))continue;
       var dds2=uniq(level>=4?[diff+1,Math.max(1,diff-1),diff+2]:[diff+pick([2,3,5]),Math.max(1,diff-pick([2,3,5])),diff+pick([10,15,20])])
         .filter(function(x){return x!==diff}).map(function(x){return x+" 年"});
       return makeQ("「"+e.t+"」同「"+e2.t+"」相隔幾多年？",
         diff+" 年",dds2,"「"+e.t+"」發生於"+fmtYear(e.y)+"，「"+e2.t+"」發生於"+fmtYear(e2.y)+"，相隔 "+diff+" 年。",genericArt,label);
     }
   }
-  var fe=pick(events);
+  var fe=pick(events);TYPE_TAG="hist:year";
   return makeQ("「"+fe.t+"」發生於邊一年？",fmtYear(fe.y),yearDistractors(fe.y,level),fe.t+"發生於"+fmtYear(fe.y)+"。",fe.art,label);
 }
 function parseEvents(s){return rows(s).map(function(r){return {y:Number(r[0]),t:r[1],art:r[2]||"scroll",place:r[3]||"",fame:r[4]==="1"}})}
@@ -1093,6 +1103,16 @@ var MUS_BANK4=[
 ["混音美學分析應該留意咩？","人聲位置、空間感、動態同音色平衡",["歌手年齡","封面字體","歌詞字數"],"混音重平衡空間。"],
 ["文化評論探討「復興」時，要先界定咩？","咩指標先算復興（銷量、曝光、創作多元等）",["歌手髮型","唱片顏色","演唱會場地"],"先界定指標。"]
 ];
+function singerEra(name){
+  var ys=SONGS.filter(function(x){return x.singer===name}).map(function(x){return x.y}).sort(function(a,b){return a-b});
+  return ys.length?ys[Math.floor(ys.length/2)]:2000;
+}
+function nearSingers(name,n){
+  var era=singerEra(name);
+  var pool=uniq(SONGS.map(function(x){return x.singer})).filter(function(x){return x!==name})
+    .sort(function(a,b){return Math.abs(singerEra(a)-era)-Math.abs(singerEra(b)-era)}).slice(0,10);
+  return sampleN(pool,n);
+}
 function genMusic(level){
   var singers=uniq(SONGS.map(function(s){return s.singer}));
   var pool=level===0?SONGS.filter(function(s){return s.fame}):SONGS;
@@ -1102,17 +1122,19 @@ function genMusic(level){
     level===3?["bank","bank","bank","lyricist","award","awardYear","lyrics","between","earliest","latest","beforeAfter","groupOf","lyricistSong"]:
     ["bank","bank","bank","bank","lyricist","awardYear","award","between","earliest","latest","beforeAfter","year","lyrics","lyricistSong"];
   for(var attempt=0;attempt<80;attempt++){
-    var type=pick(types),s=pick(pool);
+    var type=pick(types),s=pick(pool);TYPE_TAG="music:"+type;
     var art=pick(["vinyl","stage","mic"]);
     if(type==="bank")return bankQ([MUS_BANK0,MUS_BANK1,MUS_BANK2,MUS_BANK3,MUS_BANK4][level],art,"香港流行音樂 · "+["小學初階","小學進階","初中","高中","大專"][level]);
     if(type==="singer"){
-      return makeQ("《"+s.title+"》係邊位歌手／組合嘅作品？",s.singer,othersOf(singers,s.singer,3),
+      return makeQ("《"+s.title+"》係邊位歌手／組合嘅作品？",s.singer,nearSingers(s.singer,3),
         "《"+s.title+"》係"+s.singer+"嘅作品。",art,"香港流行音樂");
     }
     if(type==="songBy"){
       var mine=SONGS.filter(function(x){return x.singer===s.singer});
       var correct=pick(mine);
-      var ds=sampleN(SONGS,3,function(x){return x.singer!==s.singer}).map(function(x){return "《"+x.title+"》"});
+      var ds=sampleN(SONGS.filter(function(x){return x.singer!==s.singer})
+        .sort(function(a,b){return Math.abs(a.y-correct.y)-Math.abs(b.y-correct.y)}).slice(0,12),3)
+        .map(function(x){return "《"+x.title+"》"});
       return makeQ("以下邊首係"+s.singer+"嘅作品？","《"+correct.title+"》",ds,
         "《"+correct.title+"》係"+s.singer+"嘅作品。",art,"香港流行音樂");
     }
@@ -1123,19 +1145,24 @@ function genMusic(level){
         return makeQ("《"+L.title+"》（"+L.singer+"）係邊位填詞人嘅作品？",L.lyricist,othersOf(lyricists,L.lyricist,3),
           "《"+L.title+"》由"+L.lyricist+"填詞，"+L.singer+"主唱。",art,"香港流行音樂 · 填詞人");
       }
-      var wrongSongs=sampleN(LYRICISTS,3,function(x){return x.lyricist!==L.lyricist}).map(function(x){return "《"+x.title+"》"});
+      var sameSingerSongs=LYRICISTS.filter(function(x){return x.lyricist!==L.lyricist&&x.singer===L.singer});
+      var wrongSongs=sampleN(sameSingerSongs.length>=3?sameSingerSongs:
+        LYRICISTS.filter(function(x){return x.lyricist!==L.lyricist}),3).map(function(x){return "《"+x.title+"》"});
       return makeQ("以下邊首歌係由"+L.lyricist+"填詞？","《"+L.title+"》",wrongSongs,
         "《"+L.title+"》由"+L.lyricist+"填詞，"+L.singer+"主唱。",art,"香港流行音樂 · 填詞人");
     }
     if(type==="lyrics"||type==="lyricsSinger"){
       var ly=pick(LYRICS);
       if(type==="lyrics"){
+        var sameSingerTitles=uniq(LYRICS.filter(function(x){return x.singer===ly.singer&&x.title!==ly.title})
+          .map(function(x){return x.title}));
         var titles=uniq(LYRICS.map(function(x){return x.title}));
         return makeQ("「"+ly.line+"」係邊一首歌嘅歌詞？","《"+ly.title+"》",
-          othersOf(titles,ly.title,3).map(function(t){return "《"+t+"》"}),
+          (sameSingerTitles.length>=3?sampleN(sameSingerTitles,3):othersOf(titles,ly.title,3))
+            .map(function(t){return "《"+t+"》"}),
           "呢句出自"+ly.singer+"嘅《"+ly.title+"》。",art,"香港流行音樂 · 歌詞");
       }
-      return makeQ("「"+ly.line+"」係邊位歌手／組合唱嘅？",ly.singer,othersOf(singers,ly.singer,3),
+      return makeQ("「"+ly.line+"」係邊位歌手／組合唱嘅？",ly.singer,nearSingers(ly.singer,3),
         "呢句出自"+ly.singer+"嘅《"+ly.title+"》。",art,"香港流行音樂 · 歌詞");
     }
     if(type==="award"||type==="awardYear"){
@@ -1174,7 +1201,7 @@ function genMusic(level){
       }
       var member=pick(grp.members);
       if(type==="groupMember"){
-        var allMembers=uniq(GROUPS.reduce(function(a,g){return a.concat(g.members)},[]).concat(singers));
+        var allMembers=uniq(GROUPS.reduce(function(a,g){return a.concat(g.members)},[]));
         var wrongM=sampleN(allMembers,3,function(x){return grp.members.indexOf(x)<0});
         if(wrongM.length<3)continue;
         return makeQ("以下邊位係"+grp.name+"嘅成員？",member,wrongM,
@@ -1196,7 +1223,7 @@ function genMusic(level){
         "《"+s.title+"》於"+s.y+"年推出，即"+decadeOf(s.y)+"。",art,"香港流行音樂");
     }
     if(type==="earliest"||type==="latest"){
-      var four=level>=3?closeFour(SONGS.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(SONGS,4),ys=four.map(function(x){return x.y});
+      var four=level>=2?closeFour(SONGS.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(SONGS,4),ys=four.map(function(x){return x.y});
       if(uniq(ys).length<4)continue;
       var sorted=four.slice().sort(function(a,b){return a.y-b.y});
       var ans=type==="latest"?sorted[3]:sorted[0];
@@ -1206,7 +1233,7 @@ function genMusic(level){
     }
     if(type==="beforeAfter"){
       var before=Math.random()<.5;
-      var mgap=level>=4?0:1,mspan=level>=4?10:level>=3?15:100000;
+      var mgap=level>=4?0:1,mspan=level>=4?10:level===3?15:level===2?25:100000;
       var cp=SONGS.filter(function(x){return (before?x.y<s.y-mgap:x.y>s.y+mgap)&&Math.abs(x.y-s.y)<=mspan});
       var wp=SONGS.filter(function(x){return (before?x.y>s.y+mgap:x.y<s.y-mgap)&&Math.abs(x.y-s.y)<=mspan});
       if(!cp.length||wp.length<3){
@@ -1223,13 +1250,13 @@ function genMusic(level){
     if(type==="between"){
       var s2=pick(SONGS),diff=Math.abs(s.y-s2.y);
       if(diff<3||s2===s)continue;
-      if(level>=3&&diff>(level>=4?12:20))continue;
+      if(level>=2&&diff>(level>=4?12:level===3?20:30))continue;
       return makeQ("《"+s.title+"》（"+s.singer+"）同《"+s2.title+"》（"+s2.singer+"）推出時間相隔幾多年？",diff+" 年",
         uniq(level>=4?[diff+1,Math.max(1,diff-1),diff+2]:[diff+2,Math.max(1,diff-2),diff+5]).filter(function(x){return x!==diff}).map(function(x){return x+" 年"}),
         "《"+s.title+"》於"+s.y+"年推出，《"+s2.title+"》於"+s2.y+"年推出，相隔"+diff+"年。","timeline","香港流行音樂");
     }
   }
-  var fs=pick(SONGS);
+  var fs=pick(SONGS);TYPE_TAG="music:singer";
   return makeQ("《"+fs.title+"》係邊位歌手／組合嘅作品？",fs.singer,othersOf(singers,fs.singer,3),"《"+fs.title+"》係"+fs.singer+"嘅作品，於"+fs.y+"年推出。","vinyl","香港流行音樂");
 }
 /* ---- 香港地圖 ---- */
@@ -1274,75 +1301,184 @@ var STATION_DISTRICT=rows(
 "荃灣|荃灣區\n葵芳|葵青區\n葵興|葵青區\n荔景|葵青區\n美孚|深水埗區\n荔枝角|深水埗區\n長沙灣|深水埗區\n深水埗|深水埗區\n太子|油尖旺區\n旺角|油尖旺區\n油麻地|油尖旺區\n佐敦|油尖旺區\n尖沙咀|油尖旺區\n金鐘|中西區\n中環|中西區\n堅尼地城|中西區\n香港大學|中西區\n西營盤|中西區\n上環|中西區\n灣仔|灣仔區\n銅鑼灣|灣仔區\n天后|灣仔區\n炮台山|東區\n北角|東區\n鰂魚涌|東區\n太古|東區\n西灣河|東區\n筲箕灣|東區\n柴灣|東區\n黃埔|九龍城區\n何文田|九龍城區\n石硤尾|深水埗區\n九龍塘|九龍城區\n樂富|黃大仙區\n黃大仙|黃大仙區\n鑽石山|黃大仙區\n彩虹|黃大仙區\n九龍灣|觀塘區\n牛頭角|觀塘區\n觀塘|觀塘區\n藍田|觀塘區\n油塘|觀塘區\n調景嶺|西貢區\n紅磡|九龍城區\n旺角東|油尖旺區\n大圍|沙田區\n沙田|沙田區\n火炭|沙田區\n大學|沙田區\n大埔墟|大埔區\n太和|大埔區\n粉嶺|北區\n上水|北區\n屯門|屯門區\n天水圍|元朗區\n元朗|元朗區\n錦上路|元朗區\n荃灣西|荃灣區\n南昌|深水埗區\n柯士甸|油尖旺區\n尖東|油尖旺區\n土瓜灣|九龍城區\n宋皇臺|九龍城區\n啟德|九龍城區\n顯徑|沙田區\n車公廟|沙田區\n馬鞍山|沙田區\n烏溪沙|沙田區\n香港|中西區\n九龍|油尖旺區\n奧運|油尖旺區\n青衣|葵青區\n欣澳|荃灣區\n東涌|離島區\n將軍澳|西貢區\n坑口|西貢區\n寶琳|西貢區\n海洋公園|南區\n黃竹坑|南區\n利東|南區\n海怡半島|南區\n迪士尼|離島區\n機場|離島區"
 ).map(function(r){return {st:r[0],district:r[1]}});
 function districtOf(name){return DISTRICTS.filter(function(d){return d.name===name})[0]}
+/* 地圖干擾項原則：錯選項要同正確答案同類、同區、同線或相鄰，
+   要識先分到，唔可以靠「呢個明顯唔關事」排除。 */
+function districtDist(a,b){
+  var dx=(a.lon-b.lon)*0.92,dy=a.lat-b.lat;
+  return Math.sqrt(dx*dx+dy*dy);
+}
+function nearDistricts(d,pool){
+  return (pool||DISTRICTS).filter(function(x){return x.name!==d.name})
+    .sort(function(x,y){return districtDist(d,x)-districtDist(d,y)});
+}
+/* 喺最接近嘅幾個區入面隨機揀 n 個做干擾（優先同一個主要區域） */
+function nearDistrictNames(d,n,sameRegionOnly){
+  var pool=sameRegionOnly?DISTRICTS.filter(function(x){return x.region===d.region}):DISTRICTS;
+  var near=nearDistricts(d,pool);
+  if(near.length<n)near=nearDistricts(d,DISTRICTS);
+  return sampleN(near.slice(0,Math.max(n+2,n*2)),n).map(function(x){return x.name});
+}
+function linesOfStation(st){
+  return MTR_LINES.filter(function(l){return l.st.indexOf(st)>=0});
+}
+function interchangeStations(){
+  var out=[];
+  MTR_LINES.forEach(function(l){l.st.forEach(function(st){
+    if(linesOfStation(st).length>1&&out.indexOf(st)<0)out.push(st);
+  })});
+  return out;
+}
 function genMap(level){
-  var types=level===0?["landmarkDistrict","region","mtrNext","landmarkIn","stationDistrict"]:
-    level===1?["landmarkDistrict","landmarkIn","region","mtrNext","lineOf","stationOn","stationDistrict","landmarkDirection"]:
-    level===2?["direction","lineOf","stationOn","mtrPrev","landmarkDistrict","landmarkIn","terminus","stationDistance","landmarkDirection","stationDistrict"]:
-    level===3?["direction","interchange","interchange","terminus","mtrPrev","lineOf","stationDistance","stationDistance","landmarkDirection","stationDistrict"]:
-    ["direction","interchange","interchange","terminus","mtrPrev","stationDistance","stationDistance","landmarkDirection"];
+  var types=level===0?["landmarkDistrict","landmarkIn","region","mtrNext","stationDistrict","sameDistrict","stationBetween"]:
+    level===1?["landmarkDistrict","landmarkIn","region","mtrNext","lineOf","stationOn","stationDistrict","sameDistrict","stationBetween","terminusReverse","landmarkDirection"]:
+    level===2?["direction","lineOf","stationOn","mtrPrev","landmarkDistrict","landmarkIn","terminus","stationDistance","landmarkDirection","stationDistrict","sameDistrict","stationBetween","terminusReverse","districtNear","route"]:
+    level===3?["direction","interchange","terminus","mtrPrev","lineOf","stationDistance","landmarkDirection","stationDistrict","districtNear","route","routeLine","stationBetween"]:
+    ["direction","interchange","terminus","mtrPrev","stationDistance","landmarkDirection","districtNear","route","routeLine"];
   for(var attempt=0;attempt<80;attempt++){
-    var type=pick(types);
+    var type=pick(types);TYPE_TAG="map:"+type;
     if(type==="landmarkDistrict"){
       var lm=pick(LANDMARKS),d=districtOf(lm.district);
-      var pool=level>=2?DISTRICTS.filter(function(x){return x.region===d.region&&x.name!==d.name}):DISTRICTS;
-      var ds=sampleN(pool,3,function(x){return x.name!==d.name}).map(function(x){return x.name});
-      if(ds.length<3)ds=sampleN(DISTRICTS,3,function(x){return x.name!==d.name}).map(function(x){return x.name});
+      /* 干擾用同區域、地理上最接近嘅區，唔再拎九龍區去襯港島地標 */
+      var ds=nearDistrictNames(d,3,true);
       return makeQ("「"+lm.name+"」位於邊一區？",lm.district,ds,lm.name+"位於"+lm.district+"（"+d.region+"）。",lm.art,"香港地標");
     }
     if(type==="landmarkIn"){
-      var lm2=pick(LANDMARKS);
-      var ds2=sampleN(LANDMARKS,3,function(x){return x.district!==lm2.district}).map(function(x){return x.name});
+      var lm2=pick(LANDMARKS),d2=districtOf(lm2.district);
+      /* 干擾：鄰近地區嘅同類地點（商場對商場、公園對公園），唔可以靠類型排除 */
+      var cand=LANDMARKS.filter(function(x){return x.district!==lm2.district})
+        .sort(function(x,y){return districtDist(d2,districtOf(x.district))-districtDist(d2,districtOf(y.district))});
+      var sameArt=cand.filter(function(x){return x.art===lm2.art}).slice(0,8);
+      var ds2=sampleN(sameArt.length>=3?sameArt:cand.slice(0,10),3).map(function(x){return x.name});
+      if(ds2.length<3)continue;
       return makeQ("以下邊個地點位於"+lm2.district+"？",lm2.name,ds2,lm2.name+"位於"+lm2.district+"。","map","香港十八區");
     }
+    if(type==="sameDistrict"){
+      var lmS=pick(LANDMARKS);
+      var sameD=LANDMARKS.filter(function(x){return x.district===lmS.district&&x.name!==lmS.name});
+      if(!sameD.length)continue;
+      var ansS=pick(sameD),dS=districtOf(lmS.district);
+      var candS=LANDMARKS.filter(function(x){return x.district!==lmS.district})
+        .sort(function(x,y){return districtDist(dS,districtOf(x.district))-districtDist(dS,districtOf(y.district))});
+      var sameArtS=candS.filter(function(x){return x.art===ansS.art}).slice(0,8);
+      var dsS=sampleN(sameArtS.length>=3?sameArtS:candS.slice(0,10),3).map(function(x){return x.name});
+      if(dsS.length<3)continue;
+      return makeQ("以下邊個地點同「"+lmS.name+"」位於同一區？",ansS.name,dsS,
+        lmS.name+"同"+ansS.name+"都位於"+lmS.district+"。","map","香港十八區");
+    }
     if(type==="region"){
+      /* 反問形式：四個選項都係真地區／真地點，冇一眼睇得出嘅送分選項 */
+      var region=pick(["香港島","九龍","新界"]);
       if(Math.random()<.5){
-        var d2=pick(DISTRICTS);
-        return makeQ(d2.name+"屬於香港邊個主要區域？",d2.region,othersOf(["香港島","九龍","新界"],d2.region,2).concat(["離島以外地區"]),
-          d2.name+"屬於"+d2.region+"。","map","香港十八區");
+        var inR=DISTRICTS.filter(function(x){return x.region===region});
+        var outR=DISTRICTS.filter(function(x){return x.region!==region});
+        var ansD=pick(inR);
+        /* 干擾揀地理上接近該區域邊界嘅其他區域地區 */
+        var nearOut=outR.sort(function(x,y){return districtDist(ansD,x)-districtDist(ansD,y)}).slice(0,6);
+        return makeQ("以下邊一區屬於"+region+"？",ansD.name,sampleN(nearOut,3).map(function(x){return x.name}),
+          ansD.name+"屬於"+region+"。","map","香港十八區");
       }
-      var lm3=pick(LANDMARKS),d3=districtOf(lm3.district);
-      return makeQ("「"+lm3.name+"」（"+lm3.district+"）屬於邊個主要區域？",d3.region,
-        othersOf(["香港島","九龍","新界"],d3.region,2).concat(["離島以外地區"]),
-        lm3.name+"位於"+lm3.district+"，屬於"+d3.region+"。",lm3.art,"香港地標");
+      var lmR=pick(LANDMARKS.filter(function(x){return districtOf(x.district).region===region}));
+      var outL=LANDMARKS.filter(function(x){return districtOf(x.district).region!==region&&x.art===lmR.art});
+      if(outL.length<3)outL=LANDMARKS.filter(function(x){return districtOf(x.district).region!==region});
+      var dR=districtOf(lmR.district);
+      outL=outL.sort(function(x,y){return districtDist(dR,districtOf(x.district))-districtDist(dR,districtOf(y.district))}).slice(0,8);
+      return makeQ("以下邊個地點屬於"+region+"？",lmR.name,sampleN(outL,3).map(function(x){return x.name}),
+        lmR.name+"位於"+lmR.district+"，屬於"+region+"。",lmR.art,"香港地標");
     }
     if(type==="direction"){
-      var four=sampleN(DISTRICTS,4),dir=pick(["北","南","東","西"]);
-      var sorted=four.slice().sort(function(a,b){
+      /* 四區要地理上接近，唔再拎北區同南區一齊比邊個最北 */
+      var base=pick(DISTRICTS);
+      var cluster=[base].concat(sampleN(nearDistricts(base).slice(0,6),3));
+      var dir=pick(["北","南","東","西"]);
+      var sorted=cluster.slice().sort(function(a,b){
         return dir==="北"?b.lat-a.lat:dir==="南"?a.lat-b.lat:dir==="東"?b.lon-a.lon:a.lon-b.lon});
-      if(Math.abs((dir==="北"||dir==="南")?sorted[0].lat-sorted[1].lat:sorted[0].lon-sorted[1].lon)<(level>=4?0.004:level>=3?0.008:0.015))continue;
+      var gap=Math.abs((dir==="北"||dir==="南")?sorted[0].lat-sorted[1].lat:sorted[0].lon-sorted[1].lon);
+      if(gap<(level>=4?0.004:0.008))continue;
       return makeQ("以下邊一區位於最"+dir+"面？",sorted[0].name,
-        four.filter(function(x){return x!==sorted[0]}).map(function(x){return x.name}),
-        sorted[0].name+"喺四區之中最"+dir+"。","compass","香港地圖方位");
+        cluster.filter(function(x){return x!==sorted[0]}).map(function(x){return x.name}),
+        "四區之中，"+sorted[0].name+"最"+dir+"（其餘係"+sorted.slice(1).map(function(x){return x.name}).join("、")+"）。","compass","香港地圖方位");
+    }
+    if(type==="districtNear"){
+      var baseN=pick(DISTRICTS);
+      var nearN=nearDistricts(baseN).slice(0,4);
+      return makeQ("以區中心距離計，以下邊一區同"+baseN.name+"最接近？",nearN[0].name,
+        nearN.slice(1).map(function(x){return x.name}),
+        "四區之中，"+nearN[0].name+"嘅區中心同"+baseN.name+"最接近。","compass","香港地圖方位");
     }
     if(type==="mtrNext"||type==="mtrPrev"){
-      var line=pick(MTR_LINES.filter(function(l){return l.st.length>3}));
+      var line=pick(MTR_LINES.filter(function(l){return l.st.length>4}));
       var idx=ri(1,line.st.length-2),forward=Math.random()<.5;
       var from=line.st[idx],to=forward?line.st[idx+1]:line.st[idx-1];
       var terminus=forward?line.st[line.st.length-1]:line.st[0];
       if(type==="mtrPrev"){var tmp=from;from=to;to=tmp;terminus=forward?line.st[0]:line.st[line.st.length-1]}
-      var ds3=sampleN(line.st,3,function(x){return x!==to&&x!==from});
+      /* 干擾：上一站、跳過一站、再前一站——全部係附近車站，要識站序先分到 */
+      var step=forward?1:-1;
+      if(type==="mtrPrev")step=-step;
+      var fromIdx=line.st.indexOf(from);
+      var nearIdx=[fromIdx-step,fromIdx+step*2,fromIdx-step*2,fromIdx+step*3]
+        .filter(function(i){return i>=0&&i<line.st.length&&line.st[i]!==to&&line.st[i]!==from});
+      var ds3=uniq(nearIdx.map(function(i){return line.st[i]})).slice(0,3);
+      if(ds3.length<3)continue;
       return makeQ(line.name+"：由「"+from+"」站向「"+terminus+"」方向，下一站係邊站？",to,ds3,
         line.name+"由"+from+"向"+terminus+"方向，下一站係"+to+"。","train","港鐵路線圖");
     }
+    if(type==="stationBetween"){
+      var lineB=pick(MTR_LINES.filter(function(l){return l.st.length>5}));
+      var iB=ri(1,lineB.st.length-3);
+      var ansB=lineB.st[iB+1];
+      var dsB=uniq([lineB.st[iB-1],lineB.st[iB+3],lineB.st[iB-2],lineB.st[iB+4]]
+        .filter(function(x){return x&&x!==ansB})).slice(0,3);
+      if(dsB.length<3)continue;
+      return makeQ(lineB.name+"由「"+lineB.st[iB]+"」站去「"+lineB.st[iB+2]+"」站，中間經過邊一站？",
+        ansB,dsB,lineB.name+"站序："+lineB.st[iB]+" → "+ansB+" → "+lineB.st[iB+2]+"。","train","港鐵路線圖");
+    }
     if(type==="lineOf"){
       var line2=pick(MTR_LINES),st=pick(line2.st);
-      var ds4=sampleN(MTR_LINES,3,function(l){return l.st.indexOf(st)<0}).map(function(l){return l.name});
+      /* 干擾：喺同一區設站、或者同正確路線有轉車站嘅路線，唔再隨機抽唔關事嘅線 */
+      var stDistrict=(STATION_DISTRICT.filter(function(x){return x.st===st})[0]||{}).district;
+      var nearLines=MTR_LINES.filter(function(l){
+        if(l.st.indexOf(st)>=0)return false;
+        var sharesInterchange=l.st.some(function(s){return line2.st.indexOf(s)>=0});
+        var sameDistrict=stDistrict&&l.st.some(function(s){
+          var sd=STATION_DISTRICT.filter(function(x){return x.st===s})[0];
+          return sd&&sd.district===stDistrict});
+        return sharesInterchange||sameDistrict;
+      });
+      var ds4=sampleN(nearLines.length>=3?nearLines:MTR_LINES,3,function(l){return l.st.indexOf(st)<0})
+        .map(function(l){return l.name});
       if(ds4.length<3)continue;
       return makeQ("「"+st+"」站可以乘搭以下邊條港鐵線？",line2.name,ds4,st+"站係"+line2.name+"嘅車站。","train","港鐵路線圖");
     }
     if(type==="stationOn"){
       var line3=pick(MTR_LINES),st2=pick(line3.st);
-      var otherSt=uniq(MTR_LINES.filter(function(l){return l!==line3}).reduce(function(a,l){return a.concat(l.st)},[]))
+      /* 干擾：同呢條線有轉車站嘅其他路線車站（地理上接近、容易混淆） */
+      var crossLines=MTR_LINES.filter(function(l){return l!==line3&&l.st.some(function(s){return line3.st.indexOf(s)>=0})});
+      var crossSt=uniq(crossLines.reduce(function(a,l){return a.concat(l.st)},[]))
         .filter(function(x){return line3.st.indexOf(x)<0});
-      return makeQ("以下邊個車站屬於"+line3.name+"？",st2,sampleN(otherSt,3),
+      var poolOn=crossSt.length>=3?crossSt:uniq(MTR_LINES.filter(function(l){return l!==line3})
+        .reduce(function(a,l){return a.concat(l.st)},[])).filter(function(x){return line3.st.indexOf(x)<0});
+      return makeQ("以下邊個車站屬於"+line3.name+"？",st2,sampleN(poolOn,3),
         st2+"站屬於"+line3.name+"。","train","港鐵路線圖");
     }
     if(type==="terminus"){
-      var line4=pick(MTR_LINES),end=pick([line4.st[0],line4.st[line4.st.length-1]]);
-      var mid=line4.st.slice(1,-1);
-      if(mid.length<3)continue;
-      return makeQ("以下邊個係"+line4.name+"嘅總站？",end,sampleN(mid,3),
+      var line4=pick(MTR_LINES.filter(function(l){return l.st.length>3}));
+      var end=pick([line4.st[0],line4.st[line4.st.length-1]]);
+      /* 干擾：其他路線嘅真總站，唔再用中途站充數 */
+      var otherEnds=uniq(MTR_LINES.filter(function(l){return l!==line4})
+        .reduce(function(a,l){return a.concat([l.st[0],l.st[l.st.length-1]])},[]))
+        .filter(function(x){return line4.st.indexOf(x)<0});
+      if(otherEnds.length<3)continue;
+      return makeQ("以下邊個係"+line4.name+"嘅總站？",end,sampleN(otherEnds,3),
         line4.name+"總站係"+line4.st[0]+"同"+line4.st[line4.st.length-1]+"。","train","港鐵路線圖");
+    }
+    if(type==="terminusReverse"){
+      var lineT=pick(MTR_LINES.filter(function(l){return l.st.length>3}));
+      var endT=pick([lineT.st[0],lineT.st[lineT.st.length-1]]);
+      var dsT=sampleN(MTR_LINES,3,function(l){return l.st[0]!==endT&&l.st[l.st.length-1]!==endT})
+        .map(function(l){return l.name});
+      if(dsT.length<3)continue;
+      return makeQ("「"+endT+"」站係邊條港鐵線嘅總站？",lineT.name,dsT,
+        endT+"係"+lineT.name+"嘅總站（另一端係"+(endT===lineT.st[0]?lineT.st[lineT.st.length-1]:lineT.st[0])+"）。","train","港鐵路線圖");
     }
     if(type==="interchange"){
       var pairs=[];
@@ -1352,46 +1488,81 @@ function genMap(level){
         if(common.length)pairs.push({a:a,b:b,common:common});
       })});
       var pr=pick(pairs),ans=pick(pr.common);
-      var ds5=uniq(pr.a.st.concat(pr.b.st)).filter(function(s){return pr.common.indexOf(s)<0});
+      /* 干擾：其他真轉車站（但唔係呢兩條線嘅共同站），要識邊個站接邊兩條線 */
+      var ds5=interchangeStations().filter(function(s){return pr.common.indexOf(s)<0});
+      if(ds5.length<3)continue;
       return makeQ("以下邊個車站同時係"+pr.a.name+"同"+pr.b.name+"嘅轉車站？",ans,sampleN(ds5,3),
         ans+"站可以轉乘"+pr.a.name+"同"+pr.b.name+"。","train","港鐵轉車站");
     }
+    if(type==="route"||type==="routeLine"){
+      /* 路線規劃：由一條線獨有車站去另一條線獨有車站，要喺邊站轉車／先搭邊條線 */
+      var pairR=null;
+      for(var t2=0;t2<40&&!pairR;t2++){
+        var la=pick(MTR_LINES),lb=pick(MTR_LINES);
+        if(la===lb)continue;
+        var commonR=la.st.filter(function(s){return lb.st.indexOf(s)>=0});
+        if(commonR.length!==1)continue;
+        /* 起訖站要係單線車站，唔係轉車站，條路線先唯一 */
+        var onlyA=la.st.filter(function(s){return lb.st.indexOf(s)<0&&linesOfStation(s).length===1});
+        var onlyB=lb.st.filter(function(s){return la.st.indexOf(s)<0&&linesOfStation(s).length===1});
+        if(onlyA.length&&onlyB.length)pairR={la:la,lb:lb,via:commonR[0],from:pick(onlyA),to:pick(onlyB)};
+      }
+      if(!pairR)continue;
+      if(type==="route"){
+        /* 起訖站可能係轉車站，要排除其他同樣轉到車嘅站，唔可以有兩個正確答案 */
+        var validVia={};
+        linesOfStation(pairR.from).forEach(function(l1){linesOfStation(pairR.to).forEach(function(l2){
+          l1.st.forEach(function(s){if(l2.st.indexOf(s)>=0)validVia[s]=1});
+        })});
+        var dsR=interchangeStations().filter(function(s){return !validVia[s]});
+        if(dsR.length<3)continue;
+        return makeQ("由「"+pairR.from+"」站去「"+pairR.to+"」站，搭港鐵只轉一次車，要喺邊站轉車？",
+          pairR.via,sampleN(dsR,3),
+          pairR.from+"喺"+pairR.la.name+"、"+pairR.to+"喺"+pairR.lb.name+"，兩線喺"+pairR.via+"站交匯轉車。","train","港鐵路線規劃");
+      }
+      var dsRL=sampleN(MTR_LINES,3,function(l){return l.st.indexOf(pairR.from)<0}).map(function(l){return l.name});
+      if(dsRL.length<3)continue;
+      return makeQ("由「"+pairR.from+"」站去「"+pairR.to+"」站，第一程應該搭邊條線？",
+        pairR.la.name,dsRL,
+        pairR.from+"喺"+pairR.la.name+"，搭到"+pairR.via+"站轉"+pairR.lb.name+"去"+pairR.to+"。","train","港鐵路線規劃");
+    }
     if(type==="stationDistrict"){
       var sd=pick(STATION_DISTRICT);
-      var sdRegion=districtOf(sd.district).region;
-      var sdPool=level>=3?DISTRICTS.filter(function(x){return x.region===sdRegion}):DISTRICTS;
+      var sdD=districtOf(sd.district);
       return makeQ("港鐵「"+sd.st+"」站位於邊一區？",sd.district,
-        sampleN(sdPool,3,function(x){return x.name!==sd.district}).map(function(x){return x.name}),
+        nearDistrictNames(sdD,3,true),
         sd.st+"站位於"+sd.district+"。","train","港鐵車站地區");
     }
     if(type==="stationDistance"){
       var line5=pick(MTR_LINES.filter(function(l){return l.st.length>5}));
       var i1=ri(0,line5.st.length-2),i2=ri(i1+1,line5.st.length-1),dist=i2-i1;
-      var oo=numOpts(dist,2," 個站距");
+      var oo=numOpts(dist,1," 個站距");
       return makeQ(line5.name+"由「"+line5.st[i1]+"」站去「"+line5.st[i2]+"」站，要經過幾多個站距？",
         oo.a,oo.ds,line5.st[i1]+"到"+line5.st[i2]+"相隔"+dist+"個站距。","train","港鐵站距");
     }
     if(type==="landmarkDirection"){
-      var la=pick(LANDMARKS),lb=pick(LANDMARKS);
-      if(la===lb)continue;
-      var da=districtOf(la.district),db=districtOf(lb.district);
+      var la2=pick(LANDMARKS),lb2=pick(LANDMARKS);
+      if(la2===lb2)continue;
+      var da=districtOf(la2.district),db=districtOf(lb2.district);
       var dLat=db.lat-da.lat,dLon=db.lon-da.lon;
       if(Math.abs(dLat)<0.02&&Math.abs(dLon)<0.02)continue;
       var dirName;
       if(Math.abs(dLat)>Math.abs(dLon)*1.6)dirName=dLat>0?"北面":"南面";
       else if(Math.abs(dLon)>Math.abs(dLat)*1.6)dirName=dLon>0?"東面":"西面";
-      else dirName=(dLat>0?"東北面":"東南面");
-      if(dLon<0&&Math.abs(dLon)<=Math.abs(dLat)*1.6&&Math.abs(dLat)<=Math.abs(dLon)*1.6)
-        dirName=dLat>0?"西北面":"西南面";
-      var allDirs=["北面","南面","東面","西面","東北面","東南面","西北面","西南面"];
-      return makeQ("由「"+la.name+"」（"+la.district+"）望向「"+lb.name+"」（"+lb.district+"），大約係邊個方向？",
-        dirName,othersOf(allDirs,dirName,3),
-        lb.name+"位於"+la.name+"嘅"+dirName+"。","compass","香港地圖方位");
+      else if(dLon>=0)dirName=dLat>0?"東北面":"東南面";
+      else dirName=dLat>0?"西北面":"西南面";
+      /* 干擾：相鄰方向（±45°、±90°），唔再俾相反方向送分 */
+      var ring=["北面","東北面","東面","東南面","南面","西南面","西面","西北面"];
+      var ri2=ring.indexOf(dirName);
+      var dsDir=[ring[(ri2+1)%8],ring[(ri2+7)%8],ring[(ri2+(Math.random()<.5?2:6))%8]];
+      return makeQ("由「"+la2.name+"」（"+la2.district+"）望向「"+lb2.name+"」（"+lb2.district+"），大約係邊個方向？",
+        dirName,dsDir,
+        lb2.name+"位於"+la2.name+"嘅"+dirName+"。","compass","香港地圖方位");
     }
   }
-  var fl=pick(LANDMARKS);
+  var fl=pick(LANDMARKS);TYPE_TAG="map:landmarkDistrict";
   return makeQ("「"+fl.name+"」位於邊一區？",fl.district,
-    sampleN(DISTRICTS,3,function(x){return x.name!==fl.district}).map(function(x){return x.name}),"",fl.art,"香港地標");
+    nearDistrictNames(districtOf(fl.district),3,true),fl.name+"位於"+fl.district+"。",fl.art,"香港地標");
 }
 /* ---- 歷史人物功績 ---- */
 var FIGURES=rows(
@@ -1431,31 +1602,39 @@ function fieldArt(field){
   return "scroll";
 }
 function genFigures(level){
-  var types=level===0?["deedOf","whoDid","field","origin"]:
+  var types=level===0?["deedOf","whoDid","field","origin","originWho","fieldWho","sameOrigin"]:
     level===1?["deedOf","whoDid","field","origin","originWho","century","birthYear","sameOrigin"]:
     level===2?["whoDid","deedOf","earliest","latest","fieldWho","century","birthYear","rank","between","contemporary","sameOrigin","originWho"]:
     level===3?["earliest","latest","between","contemporary","contemporary","whoDid","fieldWho","birthYear","rank","sameOrigin","notField"]:
     ["earliest","latest","rank","between","contemporary","contemporary","birthYear","whoDid","notField","sameOrigin"];
   for(var attempt=0;attempt<60;attempt++){
-    var type=pick(types),f=pick(FIGURES);
+    var type=pick(types),f=pick(FIGURES);TYPE_TAG="figures:"+type;
     if(type==="deedOf"){
       var sameField=FIGURES.filter(function(x){return x!==f&&x.field===f.field});
-      var ds=(level>=4&&sameField.length>=3?sampleN(sameField,3):sampleN(FIGURES,3,function(x){return x!==f})).map(function(x){return x.deed});
+      var nearEra=FIGURES.filter(function(x){return x!==f})
+        .sort(function(a,b){return Math.abs(a.birth-f.birth)-Math.abs(b.birth-f.birth)}).slice(0,10);
+      var ds=(level>=2&&sameField.length>=3?sampleN(sameField,3):sampleN(nearEra,3)).map(function(x){return x.deed});
       return makeQ(f.name+"最主要嘅功績係咩？",f.deed,ds,f.name+"（"+f.field+"）："+f.deed+"。",fieldArt(f.field),"歷史人物");
     }
     if(type==="whoDid"){
       var sameField2=FIGURES.filter(function(x){return x!==f&&x.field===f.field});
-      var ds2=(level>=4&&sameField2.length>=3?sampleN(sameField2,3):sampleN(FIGURES,3,function(x){return x!==f})).map(function(x){return x.name});
+      var nearEra2=FIGURES.filter(function(x){return x!==f})
+        .sort(function(a,b){return Math.abs(a.birth-f.birth)-Math.abs(b.birth-f.birth)}).slice(0,10);
+      var ds2=(level>=2&&sameField2.length>=3?sampleN(sameField2,3):sampleN(nearEra2,3)).map(function(x){return x.name});
       return makeQ("邊位歷史人物"+f.deed+"？",f.name,ds2,f.name+"："+f.deed+"。","portrait","歷史人物");
     }
     if(type==="field"){
-      var fields=uniq(FIGURES.map(function(x){return x.field}));
-      return makeQ(f.name+"主要屬於邊個領域？",f.field,othersOf(fields,f.field,3),
+      var nearFields=uniq(FIGURES.filter(function(x){return x.field!==f.field})
+        .sort(function(a,b){return Math.abs(a.birth-f.birth)-Math.abs(b.birth-f.birth)})
+        .map(function(x){return x.field})).slice(0,8);
+      return makeQ(f.name+"主要屬於邊個領域？",f.field,sampleN(nearFields,3),
         f.name+"主要貢獻喺"+f.field+"領域。","portrait","歷史人物");
     }
     if(type==="origin"){
-      var origins=uniq(FIGURES.map(function(x){return x.origin}));
-      return makeQ(f.name+"來自／主要活躍於邊個地方？",f.origin,othersOf(origins,f.origin,3),
+      var nearOrigins=uniq(FIGURES.filter(function(x){return x.origin!==f.origin})
+        .sort(function(a,b){return Math.abs(a.birth-f.birth)-Math.abs(b.birth-f.birth)})
+        .map(function(x){return x.origin})).slice(0,8);
+      return makeQ(f.name+"來自／主要活躍於邊個地方？",f.origin,sampleN(nearOrigins,3),
         f.name+"來自"+f.origin+"。",fieldArt(f.field),"歷史人物");
     }
     if(type==="century"){
@@ -1467,12 +1646,15 @@ function genFigures(level){
     if(type==="fieldWho"){
       var same=FIGURES.filter(function(x){return x.field===f.field});
       var correct=pick(same);
-      var ds3=sampleN(FIGURES,3,function(x){return x.field!==f.field}).map(function(x){return x.name});
+      var related=FIGURES.filter(function(x){return x.field!==f.field&&
+        (x.field.split("／")[0]===f.field.split("／")[0]||Math.abs(x.birth-correct.birth)<=60)});
+      var ds3=sampleN(related.length>=3?related:FIGURES.filter(function(x){return x.field!==f.field}),3)
+        .map(function(x){return x.name});
       return makeQ("以下邊位主要貢獻喺「"+f.field+"」領域？",correct.name,ds3,
         correct.name+"："+correct.deed+"。","portrait","歷史人物");
     }
     if(type==="earliest"||type==="latest"){
-      var four=level>=3?closeFour(FIGURES.slice().sort(function(a,b){return a.birth-b.birth}),function(x){return x.birth}):sampleN(FIGURES,4),bs=four.map(function(x){return x.birth});
+      var four=level>=2?closeFour(FIGURES.slice().sort(function(a,b){return a.birth-b.birth}),function(x){return x.birth}):sampleN(FIGURES,4),bs=four.map(function(x){return x.birth});
       if(uniq(bs).length<4)continue;
       var sorted=four.slice().sort(function(a,b){return a.birth-b.birth});
       var ans=type==="earliest"?sorted[0]:sorted[3];
@@ -1482,7 +1664,8 @@ function genFigures(level){
     }
     if(type==="contemporary"){
       var near=FIGURES.filter(function(x){return x!==f&&Math.abs(x.birth-f.birth)<=30});
-      var far=FIGURES.filter(function(x){return Math.abs(x.birth-f.birth)>90});
+      var far=FIGURES.filter(function(x){return Math.abs(x.birth-f.birth)>30})
+        .sort(function(a,b){return Math.abs(a.birth-f.birth)-Math.abs(b.birth-f.birth)}).slice(0,8);
       if(!near.length||far.length<3)continue;
       var con=pick(near);
       return makeQ("以下邊位歷史人物同"+f.name+"大致係同時代（出生年份相差唔超過30年）？",con.name,
@@ -1491,7 +1674,8 @@ function genFigures(level){
     }
     if(type==="sameOrigin"){
       var sameO=FIGURES.filter(function(x){return x!==f&&x.origin===f.origin});
-      var diffO=FIGURES.filter(function(x){return x.origin!==f.origin});
+      var diffO=FIGURES.filter(function(x){return x.origin!==f.origin})
+        .sort(function(a,b){return Math.abs(a.birth-f.birth)-Math.abs(b.birth-f.birth)}).slice(0,12);
       if(!sameO.length||diffO.length<3)continue;
       var so=pick(sameO);
       return makeQ("以下邊位歷史人物同"+f.name+"來自／主要活躍於同一地方？",so.name,
@@ -1500,7 +1684,8 @@ function genFigures(level){
     }
     if(type==="originWho"){
       var fromThere=FIGURES.filter(function(x){return x.origin===f.origin});
-      var notThere=FIGURES.filter(function(x){return x.origin!==f.origin});
+      var notThere=FIGURES.filter(function(x){return x.origin!==f.origin})
+        .sort(function(a,b){return Math.abs(a.birth-f.birth)-Math.abs(b.birth-f.birth)}).slice(0,12);
       if(notThere.length<3)continue;
       var ow=pick(fromThere);
       return makeQ("以下邊位歷史人物來自／主要活躍於「"+f.origin+"」？",ow.name,
@@ -1518,7 +1703,7 @@ function genFigures(level){
     }
     if(type==="between"){
       var f2=pick(FIGURES),diff=Math.abs(f.birth-f2.birth);
-      if(level>=3&&diff>(level>=4?80:120))continue;
+      if(level>=2&&diff>(level>=4?80:level===3?120:200))continue;
       if(diff<20||f2===f)continue;
       return makeQ(f.name+"同"+f2.name+"嘅出生年份相隔幾多年？",
         diff+" 年",uniq(level>=4?[diff+2,Math.max(1,diff-2),diff+5]:[diff+10,Math.max(1,diff-10),diff+25]).filter(function(x){return x!==diff}).map(function(x){return x+" 年"}),
@@ -1529,7 +1714,7 @@ function genFigures(level){
         f.name+"出生於"+fmtYear(f.birth)+"。","portrait","歷史人物");
     }
     if(type==="rank"){
-      var four2=level>=3?closeFour(FIGURES.slice().sort(function(a,b){return a.birth-b.birth}),function(x){return x.birth}):sampleN(FIGURES,4),bs2=four2.map(function(x){return x.birth});
+      var four2=level>=2?closeFour(FIGURES.slice().sort(function(a,b){return a.birth-b.birth}),function(x){return x.birth}):sampleN(FIGURES,4),bs2=four2.map(function(x){return x.birth});
       if(uniq(bs2).length<4)continue;
       var sorted2=four2.slice().sort(function(a,b){return a.birth-b.birth});
       var rankIdx=pick([1,2]),ans2=sorted2[rankIdx];
@@ -1538,7 +1723,7 @@ function genFigures(level){
         "出生時序："+sorted2.map(function(x){return x.name+"（"+fmtYear(x.birth)+"）"}).join(" → ")+"。","timeline","歷史人物");
     }
   }
-  var ff=pick(FIGURES);
+  var ff=pick(FIGURES);TYPE_TAG="figures:deedOf";
   return makeQ(ff.name+"最主要嘅功績係咩？",ff.deed,
     sampleN(FIGURES,3,function(x){return x!==ff}).map(function(x){return x.deed}),"",fieldArt(ff.field),"歷史人物");
 }
@@ -1554,6 +1739,8 @@ function numOpts(ans,spread,unit,dec){
     if(ds.length>=3)return;
     if(dec)v=Math.round(v*Math.pow(10,dec))/Math.pow(10,dec);else v=Math.round(v);
     if(ans>=0&&v<0)return;
+    /* 干擾數字要同答案同數量級，唔可以俾人一眼排除 */
+    if(Math.abs(v-ans)>Math.max(s*3,Math.abs(ans)*1.5+s))return;
     if(v!==ans&&ds.indexOf(fmt(v))<0)ds.push(fmt(v));
   });
   return {a:fmt(ans),ds:ds};
@@ -1573,7 +1760,7 @@ function genMathTertiary(){
     "eigen","linTrans","rankSpace","svd",
     "pdf","clt","confint","hypothesis","regression","biglaw",
     "logic","graph","setRelation","shortest"]);
-  var a,b,c,d,ans,o;
+  var a,b,c,d,ans,o;TYPE_TAG="math:"+type;
   if(type==="partial"){a=ri(2,5);b=ri(2,5);var px=ri(1,3),py=ri(1,3);ans=2*a*px+b*py;o=numOpts(ans,Math.max(4,ans/3));
     return makeQ("若 f(x,y) = "+a+"x² + "+b+"xy，∂f/∂x 喺 ("+px+", "+py+") 嘅值係？",o.a,o.ds,
       "∂f/∂x = "+(2*a)+"x + "+b+"y，代入 ("+px+", "+py+") 得 "+ans+"。","chart","大專 · 多變量微積分（偏導數）");}
@@ -1660,7 +1847,7 @@ function genMathCore(level){
     level===3?["quadratic","quadgraph","function","log","logLaw","expEq","seqSum","geomseq","variation","linprog","circlethm","circeq","trig3d","dispersion","permcomb","condprob",
      "binom","derivapp","integralapp","normal","poisson","binomdist",
      "induction","matrixdet","vectordot","vectorcross","limitM2"]:[]; /* level 4 由 genMath 轉去 genMathTertiary，唔入呢度 */
-  var type=pick(types),a,b,c,d,ans,o;
+  var type=pick(types),a,b,c,d,ans,o;TYPE_TAG="math:"+type;
   if(type==="addsub"){
     a=ri(12,98);b=ri(11,89);
     if(Math.random()<.5){ans=a+b;return makeQ(a+" + "+b+" = ?",numOpts(ans,10).a,numOpts(ans,10).ds,a+" + "+b+" = "+ans+"。","numberline","加法")}
@@ -2342,7 +2529,7 @@ var ENG_BANK0=[
 ["「間尺」嘅英文係？","ruler",["eraser","pencil","bag"],"ruler = 間尺；eraser 擦膠。"],
 ["Which one can you wear on your feet?","shoes",["hat","shirt","gloves"],"shoes 著喺腳上。"],
 ["「二十」嘅英文係？","twenty",["twelve","two","thirty"],"二十 = twenty；十二係 twelve。"],
-["The cat is ___ the box.（喺入面）","in",["on top of the sky","under yesterday","between Monday"],"喺盒入面用 in。"],
+["The cat is ___ the box.（喺入面）","in",["on","under","behind"],"喺盒入面用 in。"],
 ["I get up ___ seven o'clock.","at",["in","on","to"],"時間點前面用 at。"],
 ["My birthday is ___ June.","in",["at","on day","to"],"月份前面用 in。"],
 ["We have no school ___ Sunday.","on",["in","at","of"],"星期前面用 on。"]
@@ -2355,22 +2542,22 @@ var ENG_BANK1=[
 ["A person who sings is a ___.","singer",["singful","singly","unsing"],"動詞 sing 加 -er 變成 singer（歌唱者）。"],
 ["Be ___!（小心）","careful",["carely","careless of","uncare"],"care + -ful = careful（小心的）。"],
 ["She speaks English ___.（流利地）","fluently",["fluent","fluency","unfluent"],"修飾動詞要用副詞 fluently（-ly）。"],
-["Please turn ___ the light.（開燈）","on",["off the dark","up yesterday","in Monday"],"turn on = 開（電器）。"],
-["Look ___! A car is coming!（小心）","out",["in the book","after homework","for yesterday"],"Look out! = 小心！"],
-["I am ___ my homework now.","doing",["do yesterday","does","did tomorrow"],"now 用現在進行式 am doing。"],
-["They ___ football at the moment.","are playing",["plays","played yesterday","play last week"],"at the moment 用現在進行式 are playing。"],
-["We ___ to the beach last Sunday.","went",["go","goes","will go tomorrow"],"last Sunday 用過去式 went。"],
-["She ___ a letter yesterday.","wrote",["writes","write","will write tomorrow"],"yesterday 用過去式 wrote。"],
-["Look at the clouds! It ___ rain.","is going to",["rains yesterday","rained","rain last night"],"有跡象嘅將來用 is going to。"],
-["I ___ help you tomorrow.","will",["helped yesterday","helps","help last week"],"tomorrow 可用 will + 原形。"],
-["I have lived here ___ 2020.","since",["for 2020","from yesterday only","at 2020"],"since + 時間點。"],
+["Please turn ___ the light.（開燈）","on",["off","up","down"],"turn on = 開（電器）。"],
+["Look ___! A car is coming!（小心）","out",["after","for","up"],"Look out! = 小心！"],
+["I am ___ my homework now.","doing",["do","does","did"],"now 用現在進行式 am doing。"],
+["They ___ football at the moment.","are playing",["play","plays","played"],"at the moment 用現在進行式 are playing。"],
+["We ___ to the beach last Sunday.","went",["go","goes","are going"],"last Sunday 用過去式 went。"],
+["She ___ a letter yesterday.","wrote",["writes","write","is writing"],"yesterday 用過去式 wrote。"],
+["Look at the clouds! It ___ rain.","is going to",["rains","rained","rain"],"有跡象嘅將來用 is going to。"],
+["I ___ help you tomorrow.","will",["helped","helps","helping"],"tomorrow 可用 will + 原形。"],
+["I have lived here ___ 2020.","since",["for","from","at"],"since + 時間點。"],
 ["She has studied English ___ three years.","for",["since three years","at three years","from three"],"for + 一段時間。"],
-["Have you ___ been to Japan?","ever",["never yesterday","already last week","yet tomorrow"],"疑問句問經歷用 ever。"],
+["Have you ___ been to Japan?","ever",["never","already","yet"],"疑問句問經歷用 ever。"],
 ["You ___ wear a uniform at school.（必須）","must",["must to","musts","musted"],"must 後面用原形動詞。"],
 ["You ___ eat more vegetables.（應該）","should",["should to","shoulds","shoulded"],"should 後面用原形動詞。"],
 ["This bag is ___ than that one.（重）","heavier",["heavy","heaviest","more heavy than"],"than 前面用比較級 heavier。"],
 ["Mount Everest is the ___ mountain in the world.","highest",["higher","high","more high"],"the + 最高級 highest。"],
-["I stayed at home ___ I was sick.","because",["although sick","so that yesterday","but because of"],"因為病，所以留喺屋企，用 because。"],
+["I stayed at home ___ I was sick.","because",["although","so","but"],"因為病，所以留喺屋企，用 because。"],
 ["___ it was cold, we went swimming.","Although",["Because cold","So","Because of cold"],"雖然凍但仍然去游水，用 Although。"],
 ["揀出標點正確嘅句子：","\"I am hungry,\" said Tom.",["\"I am hungry\" said Tom no comma","I am hungry, said Tom\"","\"I am hungry,\" said Tom no full stop"],"直接引語入面要有逗號同引號。"],
 ["Passage: Amy lost her umbrella. She looked for it everywhere.「She」指邊個？","Amy",["the umbrella","everywhere","the rain"],"She 指返 Amy。"],
@@ -2380,68 +2567,68 @@ var ENG_BANK1=[
 ["「交通」嘅英文係？","transport",["translate","transfer of homework","transparent"],"transport = 交通。"]
 ];
 var ENG_BANK2=[
-["Which collocation is correct?","make a decision",["do a decision","make homework only","do a mistake only"],"make a decision 係正確搭配。"],
-["Which collocation is correct?","heavy rain",["strong rain only","big rain only","hard rain only"],"heavy rain 係正確搭配。"],
+["Which collocation is correct?","make a decision",["do a decision","take a decision","have a decision"],"make a decision 係正確搭配。"],
+["Which collocation is correct?","heavy rain",["strong rain","big rain","hard rain"],"heavy rain 係正確搭配。"],
 ["\"It's raining cats and dogs\" means ___.","下大雨",["貓狗從天跌落嚟","動物喺度玩","天氣晴朗"],"呢句成語解作下大雨。"],
 ["\"Break the ice\" means ___.","打破僵局／令氣氛輕鬆",["打爛啲冰","整凍飲","冬天游水"],"break the ice 解作打破僵局。"],
 ["In \"The bank of the river\", \"bank\" means ___.","河岸",["銀行","錢箱","座位"],"river 嘅 bank 係河岸，一詞多義。"],
-["While I ___ dinner, the phone rang.","was cooking",["cook yesterday","cooks","will cook tomorrow"],"過去進行式 was cooking，俾電話聲打斷。"],
-["By the time we arrived, the film ___.","had started",["starts","will start yesterday","start"],"過去某時間之前已開始，用過去完成式 had started。"],
-["English ___ in many countries.","is spoken",["speaks","spoke yesterday only","is speak"],"被動語態：is + 過去分詞 spoken。"],
+["While I ___ dinner, the phone rang.","was cooking",["cooked","cooks","am cooking"],"過去進行式 was cooking，俾電話聲打斷。"],
+["By the time we arrived, the film ___.","had started",["started","has started","starts"],"過去某時間之前已開始，用過去完成式 had started。"],
+["English ___ in many countries.","is spoken",["speaks","is speaking","spoke"],"被動語態：is + 過去分詞 spoken。"],
 ["The letter ___ yesterday.","was written",["writes","is write","write"],"過去被動：was written。"],
-["If you heat ice, it ___.","melts",["would melt yesterday","melted tomorrow","will melted"],"零類條件句講事實：If + 現在式，主句現在式。"],
-["If it rains tomorrow, we ___ at home.","will stay",["would stayed","stays yesterday","stay last week"],"第一類條件句：If + 現在式，will + 原形。"],
-["If I ___ rich, I would travel around the world.","were",["am yesterday","will be","be tomorrow"],"第二類條件句假設：If I were… would…"],
+["If you heat ice, it ___.","melts",["would melt","melted","will melt"],"零類條件句講事實：If + 現在式，主句現在式。"],
+["If it rains tomorrow, we ___ at home.","will stay",["would stay","stayed","stays"],"第一類條件句：If + 現在式，will + 原形。"],
+["If I ___ rich, I would travel around the world.","were",["am","will be","was"],"第二類條件句假設：If I were… would…"],
 ["The girl ___ won the race is my sister.","who",["which person thing","where","whose book"],"指人嘅關係子句用 who。"],
 ["This is the park ___ we play football.","where",["who","which person","whose"],"指地點用 where。"],
-["I enjoy ___.","reading",["to read yesterday","reads","read last week"],"enjoy 後面用動名詞 reading。"],
-["She decided ___ hard.","to study",["studying yesterday only","studies","studied tomorrow"],"decide 後面用不定詞 to study。"],
-["He said, \"I am tired.\" → He said that he ___.","was tired",["is tired yesterday","am tired","will tired"],"轉述句 am → was。"],
-["She asked, \"Where do you live?\" → She asked where I ___.","lived",["live yesterday","lives","will lived"],"轉述疑問句要用陳述語序，live → lived。"],
+["I enjoy ___.","reading",["to read","reads","read"],"enjoy 後面用動名詞 reading。"],
+["She decided ___ hard.","to study",["studying","studies","studied"],"decide 後面用不定詞 to study。"],
+["He said, \"I am tired.\" → He said that he ___.","was tired",["is tired","am tired","has been tired"],"轉述句 am → was。"],
+["She asked, \"Where do you live?\" → She asked where I ___.","lived",["live","lives","am living"],"轉述疑問句要用陳述語序，live → lived。"],
 ["Blog段落開頭講背景、之後俾意見，最後一段通常係咩功能？","總結／呼籲行動",["介紹作者年齡","列出生字表","重複標題"],"結尾段通常總結或呼籲。"],
 ["\"The new library is bright and quiet, so students love studying there.\" 作者立場係？","正面／贊成",["反對","中立到冇意見","憤怒"],"bright、quiet、love 都顯示正面立場。"],
-["「科技」嘅英文係？","technology",["technique of cooking","technology of yesterday","technician only"],"technology = 科技。"],
+["「科技」嘅英文係？","technology",["technique","technician","technical"],"technology = 科技。"],
 ["Which word is closest in meaning to \"abstract\"?","概念性的／抽象的",["具體的","木造的","大聲的"],"abstract = 抽象的。"],
-["The committee will ___ the problem tomorrow.（討論）","discuss",["discuss about","discussing yesterday","discussed tomorrow"],"discuss 後面直接加受詞，唔加 about。"],
-["Neither Tom nor Mary ___ late today.","is",["are both","were yesterday only","be"],"neither…nor 跟最近主語 Mary，用 is。"],
-["A number of students ___ absent today.","are",["is","was yesterday only","be"],"a number of + 複數名詞用 are。"],
-["The news ___ surprising.","is",["are","were yesterday only","be"],"news 係不可數名詞，用 is。"],
-["She is interested ___ music.","in",["on yesterday","at Monday","of to"],"interested in 係固定配搭。"],
-["He is good ___ maths.","at",["in yesterday","on Monday","for to"],"good at 係固定配搭。"],
-["We look forward ___ you again.","to seeing",["to see yesterday","see","seeing tomorrow only"],"look forward to + 動名詞。"],
-["Despite ___ tired, he finished the work.","being",["he was yesterday","be","been tomorrow"],"Despite 後面接名詞／動名詞 being。"]
+["The committee will ___ the problem tomorrow.（討論）","discuss",["discuss about","discussing","discussed"],"discuss 後面直接加受詞，唔加 about。"],
+["Neither Tom nor Mary ___ late today.","is",["are","were","be"],"neither…nor 跟最近主語 Mary，用 is。"],
+["A number of students ___ absent today.","are",["is","was","be"],"a number of + 複數名詞用 are。"],
+["The news ___ surprising.","is",["are","were","be"],"news 係不可數名詞，用 is。"],
+["She is interested ___ music.","in",["on","at","of"],"interested in 係固定配搭。"],
+["He is good ___ maths.","at",["in","on","for"],"good at 係固定配搭。"],
+["We look forward ___ you again.","to seeing",["to see","see","saw"],"look forward to + 動名詞。"],
+["Despite ___ tired, he finished the work.","being",["he was","be","been"],"Despite 後面接名詞／動名詞 being。"]
 ];
 var ENG_BANK3=[
-["Which sentence uses hedging（留有餘地）?","The policy may reduce costs.",["The policy will definitely cut all costs.","Costs always fall.","Everyone agrees completely."],"may 係 hedging，唔講到絕。"],
+["Which sentence uses hedging（留有餘地）?","The policy may reduce costs.",["The policy will certainly reduce costs.","The policy reduces costs in all cases.","The policy has been proven to reduce costs."],"may 係 hedging，唔講到絕。"],
 ["\"Oh great, another traffic jam!\" 呢句語氣係？","諷刺／反語",["真心讚賞","中立報告","命令"],"明讚暗諷，係 irony。"],
 ["\"I've told you a million times!\" 呢種修辭係？","誇飾（hyperbole）",["比喻","擬人","排比"],"a million times 係誇大。"],
-["If you had studied harder, you ___ now.","would be more confident",["will be yesterday","would have be","are yesterday"],"混合條件句：過去假設影響現在。"],
-["Had I known earlier, I ___ you.","would have told",["will tell yesterday","tell","would tell yesterday only"],"倒裝條件句 Had I known… would have told。"],
+["If you had studied harder, you ___ now.","would be more confident",["will be","would have been","are"],"混合條件句：過去假設影響現在。"],
+["Had I known earlier, I ___ you.","would have told",["will tell","told","would tell"],"倒裝條件句 Had I known… would have told。"],
 ["Not only ___ the prize, but she also broke the record.","did she win",["she won","won she","she did won"],"Not only 句首要倒裝：did she win。"],
 ["Never ___ such a breathtaking view.","have I seen",["I have seen","seen I have","I seen"],"Never 句首要倒裝：have I seen。"],
-["___ the report, the manager made a decision.","Having read",["Read yesterday only","Reads","To reading"],"分詞構句 Having read 表示先完成。"],
+["___ the report, the manager made a decision.","Having read",["Reading it","Read","To read"],"分詞構句 Having read 表示先完成。"],
 ["It was Tom ___ broke the window.","who",["which thing","where","when"],"強調句 It was… who… 強調人物。"],
-["My brother, ___ lives in London, is a doctor.","who",["that only","which person","where"],"非限定關係子句指人用 who，唔用 that。"],
-["The data, together with the charts, ___ convincing.","is",["are","were yesterday only","be"],"主語係 data（此處作整體），together with 唔影響動詞。"],
+["My brother, ___ lives in London, is a doctor.","who",["that","which","where"],"非限定關係子句指人用 who，唔用 that。"],
+["The data, together with the charts, ___ convincing.","is",["are","were","be"],"主語係 data（此處作整體），together with 唔影響動詞。"],
 ["Each of the students ___ a locker.","has",["have","are","were"],"Each of… 用單數 has。"],
-["By next year, she ___ here for ten years.","will have worked",["works yesterday","worked tomorrow","work"],"將來完成式 will have worked。"],
+["By next year, she ___ here for ten years.","will have worked",["has worked","worked","works"],"將來完成式 will have worked。"],
 ["Editorial: \"While the scheme is costly, its long-term benefits are undeniable.\" 作者立場係？","承認成本但支持計劃",["完全反對","只講成本","冇立場"],"While 讓步，重點喺後半句支持。"],
-["邊句最適合做長篇文章摘要嘅主旨句？","The article argues that cities must balance growth with green space.",["The article has five paragraphs.","A tree is mentioned on page two.","The author likes parks."],"主旨句要概括全文論點。"],
-["邊句最正式？","I would be grateful if you could reply at your earliest convenience.",["Reply ASAP, thanks.","Hey, write back soon.","You must answer now."],"would be grateful… 係正式書面語。"],
+["邊句最適合做長篇文章摘要嘅主旨句？","The article argues that cities must balance growth with green space.",["The article discusses the history of urban parks.","The article compares green space in three cities.","The article explains how cities can attract tourists."],"主旨句要概括全文論點。"],
+["邊句最正式？","I would be grateful if you could reply at your earliest convenience.",["Please reply as soon as possible. Thank you.","I would appreciate a reply soon.","Could you please reply at your convenience?"],"would be grateful… 係正式書面語。"],
 ["\"The results suggest a possible link\" 比 \"prove\" 顯示作者點？","更謹慎，留有餘地",["更肯定","更憤怒","更口語"],"suggest／possible 係學術 hedging。"],
-["Which reporting verb is most neutral?","state",["claim falsely","admit guiltily","boast"],"state 最中性。"],
+["Which reporting verb is most neutral?","state",["argue","suggest","warn"],"state 最中性。"],
 ["The proposal was rejected ___ its high cost.","due to",["although","despite of","so that"],"due to + 名詞短語表原因。"],
 ["___ the evidence, the conclusion remains uncertain.","Despite",["Although","Because","Unless"],"Despite + 名詞短語。"],
-["___ by the results, the team revised its strategy.","Encouraged",["Encouraging results only","Encourage","To encouraging"],"分詞構句 Encouraged by… 表被動原因。"],
-["The harder you work, ___.","the more you achieve",["you achieve more only","the most you achieve","more you achieve"],"the + 比較級，the + 比較級。"],
+["___ by the results, the team revised its strategy.","Encouraged",["Encouraging","Encourage","To encourage"],"分詞構句 Encouraged by… 表被動原因。"],
+["The harder you work, ___.","the more you achieve",["you achieve the most","the most you achieve","more you achieve"],"the + 比較級，the + 比較級。"],
 ["No sooner had we left ___ it started to rain.","than",["when","then","that"],"No sooner… than 固定配搭。"],
-["It is essential that he ___ on time.","be",["is yesterday","was tomorrow","being"],"essential that 後用虛擬語氣 be。"],
-["「顯著的／重要的」學術詞彙係？","significant",["significance of yesterday","signify only","signal"],"significant = 顯著的／重要的。"],
-["「後果」嘅英文係？","consequence",["consequent only","sequence of events only","conscience"],"consequence = 後果。"],
+["It is essential that he ___ on time.","be",["is","was","being"],"essential that 後用虛擬語氣 be。"],
+["「顯著的／重要的」學術詞彙係？","significant",["significance","signify","signal"],"significant = 顯著的／重要的。"],
+["「後果」嘅英文係？","consequence",["consequent","sequence","conscience"],"consequence = 後果。"],
 ["Which sentence is grammatically correct?","The committee has reached its decision.",["The committee have reach its decision.","The committee reaching decision.","The committee has reach decision."],"has reached 係正確現在完成式。"],
 ["\"The plan is ambitious but achievable.\" 作者語氣係？","審慎樂觀",["完全悲觀","諷刺","憤怒"],"ambitious but achievable 顯示審慎樂觀。"],
-["跨段落核對：第一段話銷量上升，第三段話利潤下跌，最合理解釋係？","成本上升抵銷銷量增長",["銷量必然等於利潤","文章自相矛盾冇得解","利潤同成本無關"],"銷量升但成本升得更快，利潤可以下跌。"],
-["邊個係學術轉折詞，表示「相反」？","nevertheless",["moreover only","for example only","in addition only"],"nevertheless = 然而／儘管如此。"]
+["跨段落核對：第一段話銷量上升，第三段話利潤下跌，最合理解釋係？","成本上升抵銷銷量增長",["銷量同利潤必然同方向變化","兩段數據來自唔同年份，唔可以比較","利潤只受銷量影響，唔受成本影響"],"銷量升但成本升得更快，利潤可以下跌。"],
+["邊個係學術轉折詞，表示「相反」？","nevertheless",["moreover","for example","in addition"],"nevertheless = 然而／儘管如此。"]
 ];
 function vocabPool(level){
   if(level===0)return ENG_BASIC.concat(VOCAB.filter(function(x){return x.w.length<=6&&["food","animal","school","family","nature"].indexOf(x.cat)>=0}));
@@ -2457,27 +2644,35 @@ function genEnglish(level){
      初中（level 2）集中完整時態、被動、條件句、關係子句、間接引語、搭配成語；
      高中（level 3）只出混合條件句、倒裝、分詞構句、強調句、非限定關係子句、語氣推論，唔出生字題；
      大專（level 4）只出學術詞彙、名詞化、引用轉述、論證評估 */
-  var types=level===0?["bank","bank","bank","meaning","wordFor","spelling","plural"]:
-    level===1?["bank","bank","bank","meaning","wordFor","synonym","antonym","past","comparative","grammar1","spelling","sentence"]:
-    level===2?["bank","bank","bank","bank","grammar2","grammar2","meaning","wordFor"]:
-    level===3?["bank","bank","bank","bank","grammar3","grammar3","grammar3","grammar3"]:
-    ["bank","bank","bank","bank","meaning","wordFor"];
-  var type=pick(types),vpool=vocabPool(level),v=pick(vpool);
+  var types=level===0?["bank","bank","bank","meaning","wordFor","spelling","plural","categoryPick"]:
+    level===1?["bank","bank","bank","meaning","wordFor","synonym","antonym","past","comparative","grammar1","spelling","sentence","phrasal"]:
+    level===2?["bank","bank","bank","bank","grammar2","grammar2","meaning","wordFor","collocationVerb"]:
+    level===3?["bank","bank","bank","bank","grammar3","grammar3","grammar3","grammar3","linkerFunction"]:
+    ["bank","bank","bank","bank","meaning","wordFor","linkerFunction"];
+  var type=pick(types),vpool=vocabPool(level),v=pick(vpool);TYPE_TAG="english:"+type;
   if(type==="bank")return bankQ([ENG_BANK0,ENG_BANK1,ENG_BANK2,ENG_BANK3,ENG_BANK4][level]||ENG_BANK4,"book","英文 · "+["小學初階","小學進階","初中","高中","大專"][level]);
   var artByCat={food:"food",animal:"animal",school:"school",family:"family",nature:"nature",feeling:"speech",action:"speech",desc:"letters",abstract:"book",place:"building",time:"clock"};
   if(type==="meaning"){
-    var ds=sampleN(vpool,3,function(x){return x.zh!==v.zh}).map(function(x){return x.zh});
+    /* 干擾用同類詞彙（同 cat、同詞性、長度相近），唔再拎顏色襯動物俾人排除 */
+    var sameCat=vpool.filter(function(x){return x.zh!==v.zh&&x.cat===v.cat&&
+      /的$/.test(x.zh)===/的$/.test(v.zh)});
+    var ds=sampleN(sameCat.length>=3?sameCat:vpool,3,function(x){return x.zh!==v.zh}).map(function(x){return x.zh});
     return makeQ("英文生字「"+v.w+"」嘅中文意思係？",v.zh,ds,v.w+" = "+v.zh+"。",
       level===0?artByCat[v.cat]:"book",level>=4?"大專 · 學術詞彙":level===2?"英文詞彙 · 初中":"英文生字");
   }
   if(type==="wordFor"){
-    var ds2=sampleN(vpool,3,function(x){return x.w!==v.w}).map(function(x){return x.w});
+    var sameCat2=vpool.filter(function(x){return x.w!==v.w&&x.cat===v.cat&&
+      /的$/.test(x.zh)===/的$/.test(v.zh)&&Math.abs(x.w.length-v.w.length)<=4});
+    var ds2=sampleN(sameCat2.length>=3?sameCat2:vpool,3,function(x){return x.w!==v.w}).map(function(x){return x.w});
     return makeQ("「"+v.zh+"」嘅英文係？",v.w,ds2,v.zh+" = "+v.w+"。","letters",level>=4?"大專 · 學術詞彙":level===2?"英文詞彙 · 初中":"英文生字");
   }
   if(type==="spelling"){
     var w=v.w;if(w.length<4)return genEnglish(level);
     var idx=ri(1,w.length-2),masked=w.slice(0,idx)+"_"+w.slice(idx+1),letter=w[idx];
-    var ds3=othersOf("abcdefghijklmnopqrstuvwxyz".split(""),letter,3);
+    var similar={a:"eo",e:"ai",i:"ey",o:"au",u:"oa",b:"dp",d:"bp",p:"bq",q:"pg",m:"nw",n:"mh",
+      c:"ks",k:"cq",s:"cz",z:"sx",f:"vt",v:"fb",g:"jq",j:"gy",l:"it",t:"dl",r:"ln",h:"nb",w:"mv",x:"sz",y:"ij"};
+    var ds3=uniq((similar[letter]||"").split("").concat(shuffle("abcdefghijklmnopqrstuvwxyz".split(""))))
+      .filter(function(x){return x!==letter}).slice(0,3);
     return makeQ("邊個字母填入空格可以串啱生字？ "+masked,letter,ds3,"正確串法係 "+w+"。","letters","英文串字");
   }
   if(type==="plural"){
@@ -2493,10 +2688,50 @@ function genEnglish(level){
   if(type==="synonym"||type==="antonym"){
     var pairBank=type==="synonym"?ENG_SYN1:ENG_ANT1;
     var pair=pick(pairBank);
-    var all=uniq(pairBank.reduce(function(a,r){return a.concat(r)},[]));
+    var all=uniq(pairBank.map(function(r){return r[1]}));
     return makeQ("邊個字同「"+pair[0]+"」意思最"+(type==="synonym"?"相近（同義詞）":"相反（反義詞）")+"？",
       pair[1],othersOf(all,pair[1],3).filter(function(x){return x!==pair[0]}),
       pair[0]+" 同 "+pair[1]+" 係"+(type==="synonym"?"同義詞":"反義詞")+"。","letters","英文詞彙");
+  }
+  if(type==="categoryPick"){
+    var catLabels={color:"a colour（顏色）",day:"a day of the week（星期）",month:"a month（月份）",
+      body:"a body part（身體部位）",clothes:"clothes（衣物）",stationery:"stationery（文具）",
+      number:"a number（數字）",family:"a family member（家庭成員）"};
+    var catKeys=Object.keys(catLabels),catKey=pick(catKeys);
+    var inCat=ENG_BASIC.filter(function(x){return x.cat===catKey});
+    var outCat=ENG_BASIC.filter(function(x){return x.cat!==catKey});
+    var ansW=pick(inCat);
+    return makeQ("Which word is "+catLabels[catKey]+"?",ansW.w,
+      sampleN(outCat,3).map(function(x){return x.w}),
+      ansW.w+" = "+ansW.zh+"，係"+catLabels[catKey]+"。","letters","英文詞彙分類");
+  }
+  if(type==="phrasal"){
+    var ph=pick([
+      ["Please turn ___ the light. It is dark.","on"],["Please turn ___ the TV. It is time for bed.","off"],
+      ["Look ___! A car is coming!","out"],["Do not give ___ . Keep trying!","up"],
+      ["Put ___ your coat. It is cold.","on"],["Take ___ your shoes before entering.","off"],
+      ["I get ___ at seven every morning.","up"],["Please look ___ my dog while I am away.","after"],
+      ["I am looking ___ my keys. Have you seen them?","for"],["Please sit ___ and open your books.","down"],
+      ["Stand ___ when the teacher comes in.","up"],["Pick ___ the rubbish on the floor.","up"]]);
+    var particles=["on","off","out","up","down","after","for"];
+    return makeQ(ph[0],ph[1],othersOf(particles,ph[1],3),
+      "正確片語動詞配搭係用「"+ph[1]+"」。","speech","英文片語動詞");
+  }
+  if(type==="collocationVerb"){
+    var cv=pick([["a decision","make"],["a mistake","make"],["homework","do"],["research","do"],
+      ["a photo","take"],["a break","take"],["a rest","have"],["a look","have"],
+      ["attention","pay"],["a promise","keep"],["progress","make"],["an effort","make"]]);
+    var verbs=["make","do","take","have","pay","keep"];
+    return makeQ("Which verb collocates with「"+cv[0]+"」?",cv[1],othersOf(verbs,cv[1],3),
+      "正確搭配係 "+cv[1]+" "+cv[0]+"。","book","英文搭配詞");
+  }
+  if(type==="linkerFunction"){
+    var lk=pick([["however","對比轉折"],["nevertheless","讓步轉折（儘管如此）"],["moreover","遞進補充"],
+      ["for example","舉例說明"],["consequently","表示結果"],["otherwise","否則"],
+      ["meanwhile","與此同時"],["instead","代替／反而"],["in contrast","對比"],["therefore","因此"]]);
+    var fns=uniq(["對比轉折","讓步轉折（儘管如此）","遞進補充","舉例說明","表示結果","否則","與此同時","代替／反而","對比","因此"]);
+    return makeQ("學術篇章入面「"+lk[0]+"」嘅功能係？",lk[1],othersOf(fns,lk[1],3),
+      lk[0]+" 用嚟"+lk[1]+"。","book",level>=4?"大專 · 篇章銜接":"英文篇章銜接");
   }
   if(type==="comparative"){
     var cp=pick(COMPARATIVES),superlative=Math.random()<.5;
@@ -2514,18 +2749,18 @@ function genEnglish(level){
     var sv=pick(sVerbs),sTime=pick(["yesterday","last night","last Sunday","two days ago","last week"]);
     if(Math.random()<.5){
       return makeQ(sName+" ___ "+sv[2]+" "+sTime+".（動詞："+sv[0]+"）",sv[1],
-        uniq([sv[0],sv[0]+"s",sv[0]+"ing"]).filter(function(x){return x!==sv[1]}),
+        uniq([sv[0],sv[0]+"s","is "+sv[0]+"ing","will "+sv[0]]).filter(function(x){return x!==sv[1]}).slice(0,3),
         sTime+" 表示過去式："+sv[0]+" → "+sv[1]+"。","speech","英文文法");
     }
     var sFuture=pick(["tomorrow","next week","next Sunday","this evening"]);
     return makeQ(sName+" ___ "+sv[2]+" "+sFuture+".（動詞："+sv[0]+"）","will "+sv[0],
-      uniq([sv[1],sv[0]+"s","is "+sv[0]+" yesterday"]).filter(function(x){return x!=="will "+sv[0]}),
+      uniq([sv[1],sv[0]+"s","is "+sv[0]+"ing"]).filter(function(x){return x!=="will "+sv[0]}),
       sFuture+" 用將來式 will + "+sv[0]+"。","speech","英文文法");
   }
   var names=["Tom","Mary","Peter","Anna","Ken","Lucy","David","Emma","Jack","Sophie"];
   var name=pick(names);
   if(type==="grammar1"){
-    var kind=pick(["third","prepTime","article","can","question"]);
+    var kind=pick(["third","prepTime","article","can","question"]);TYPE_TAG="english:grammar1:"+kind;
     if(kind==="third"){
       var verbs=[["play","plays","football"],["watch","watches","TV"],["study","studies","English"],["go","goes","to school"],["like","likes","music"],["read","reads","books"]];
       var vb=pick(verbs);
@@ -2560,21 +2795,21 @@ function genEnglish(level){
   if(type==="grammar2"){
     /* 初中：完整時態體系、被動語態、條件句（Zero–Second）、關係子句、動名詞／不定詞、間接引語。
        比較級／最高級同簡單過去／將來句屬小學進階，唔喺度出現 */
-    var kind2=pick(["pastContinuous","pastPerfect","passive","relative","conditional","gerundInf","reported"]);
+    var kind2=pick(["pastContinuous","pastPerfect","passive","relative","conditional","gerundInf","reported"]);TYPE_TAG="english:grammar2:"+kind2;
     if(kind2==="pastContinuous"){
       var pc=pick([["While I ___ dinner, the phone rang.","was cooking",["cook","cooks","will cook"],"過去進行式 was cooking 俾電話聲打斷。"],
-        ["They ___ football when it started to rain.","were playing",["plays","play yesterday","will play tomorrow"],"過去某刻進行中：were playing。"]]);
+        ["They ___ football when it started to rain.","were playing",["play","plays","played"],"過去某刻進行中：were playing。"]]);
       return makeQ(pc[0],pc[1],pc[2],pc[3],"clock","英文文法 · 初中");
     }
     if(kind2==="pastPerfect"){
       var pp=pick([["By the time we arrived, the film ___.","had started",["starts","will start","start"],"過去某時間之前已開始：had started。"],
-        ["She ___ her homework before dinner yesterday.","had finished",["finishes","will finish","finish"],"晚飯前已完成：had finished。"]]);
+        ["She ___ her homework before dinner yesterday.","had finished",["finished","has finished","finishes"],"晚飯前已完成：had finished。"]]);
       return makeQ(pp[0],pp[1],pp[2],pp[3],"clock","英文文法 · 初中");
     }
     if(kind2==="passive"){
-      var pv2=pick([["English ___ in many countries.","is spoken",["speaks","is speak","spoke yesterday only"],"被動語態：is + 過去分詞 spoken。"],
+      var pv2=pick([["English ___ in many countries.","is spoken",["speaks","is speaking","spoke"],"被動語態：is + 過去分詞 spoken。"],
         ["The letter ___ yesterday.","was written",["writes","is write","write"],"過去被動：was written。"],
-        ["The bridge ___ in 1997.","was built",["builds","is build","built yesterday only"],"被動語態：was built。"]]);
+        ["The bridge ___ in 1997.","was built",["builds","is building","built"],"被動語態：was built。"]]);
       return makeQ(pv2[0],pv2[1],pv2[2],pv2[3],"book","英文文法 · 初中");
     }
     if(kind2==="relative"){
@@ -2585,27 +2820,27 @@ function genEnglish(level){
         "正確關係詞係 "+rc[1]+"。","book","英文文法 · 初中");
     }
     if(kind2==="conditional"){
-      var cd=pick([["If you heat ice, it ___.","melts",["would melt yesterday","melted tomorrow","will melted"],"零類條件句講事實：If + 現在式，主句現在式。"],
-        ["If it rains tomorrow, we ___ at home.","will stay",["would stayed","stays yesterday","stay last week"],"第一類條件句：If + 現在式，will + 原形。"],
-        ["If I ___ rich, I would travel around the world.","were",["am yesterday","will be","be tomorrow"],"第二類條件句假設：If I were… would…"]]);
+      var cd=pick([["If you heat ice, it ___.","melts",["would melt","melted","will melt"],"零類條件句講事實：If + 現在式，主句現在式。"],
+        ["If it rains tomorrow, we ___ at home.","will stay",["would stay","stayed","stays"],"第一類條件句：If + 現在式，will + 原形。"],
+        ["If I ___ rich, I would travel around the world.","were",["am","will be","was"],"第二類條件句假設：If I were… would…"]]);
       return makeQ(cd[0],cd[1],cd[2],cd[3],"nature","英文文法 · 初中");
     }
     if(kind2==="gerundInf"){
-      var gi=pick([["I enjoy ___ in my free time.","reading",["to read yesterday","reads","read last week"],"enjoy 後面用動名詞 reading。"],
-        ["She decided ___ harder this term.","to study",["studying yesterday only","studies","studied tomorrow"],"decide 後面用不定詞 to study。"],
-        ["We look forward ___ you again.","to seeing",["to see yesterday","see","seeing tomorrow only"],"look forward to + 動名詞。"]]);
+      var gi=pick([["I enjoy ___ in my free time.","reading",["to read","reads","read"],"enjoy 後面用動名詞 reading。"],
+        ["She decided ___ harder this term.","to study",["studying","studies","studied"],"decide 後面用不定詞 to study。"],
+        ["We look forward ___ you again.","to seeing",["to see","see","saw"],"look forward to + 動名詞。"]]);
       return makeQ(gi[0],gi[1],gi[2],gi[3],"speech","英文文法 · 初中");
     }
-    var rp=pick([["He said, \"I am tired.\" → He said that he ___.","was tired",["is tired yesterday","am tired","will tired"],"轉述句 am → was。"],
-      ["She asked, \"Where do you live?\" → She asked where I ___.","lived",["live yesterday","lives","will lived"],"轉述疑問句用陳述語序，live → lived。"]]);
+    var rp=pick([["He said, \"I am tired.\" → He said that he ___.","was tired",["is tired","am tired","has been tired"],"轉述句 am → was。"],
+      ["She asked, \"Where do you live?\" → She asked where I ___.","lived",["live","lives","am living"],"轉述疑問句用陳述語序，live → lived。"]]);
     return makeQ(rp[0],rp[1],rp[2],rp[3],"speech","英文文法 · 初中");
   }
   /* grammar3 高中（HKDSE）：混合條件句、倒裝句、分詞構句、強調句、非限定關係子句、語氣與推論 */
-  var kind3=pick(["mixedCond","inversion","participle","cleft","nonDefining","hedging","tone","inference"]);
+  var kind3=pick(["mixedCond","inversion","participle","cleft","nonDefining","hedging","tone","inference"]);TYPE_TAG="english:grammar3:"+kind3;
   if(kind3==="mixedCond"){
-    var mc=pick([["If you had studied harder, you ___ now.","would be more confident",["will be yesterday","would have be","are yesterday"],"混合條件句：過去假設影響現在。"],
-      ["If she had saved money last year, she ___ a car now.","could afford",["can afford yesterday","could have afford","affords yesterday"],"過去條件（had saved）配現在結果（could afford now）。"],
-      ["Had I known earlier, I ___ you at once.","would have told",["will tell yesterday","tell","would tell yesterday only"],"倒裝條件句 Had I known… would have told。"]]);
+    var mc=pick([["If you had studied harder, you ___ now.","would be more confident",["will be","would have been","are"],"混合條件句：過去假設影響現在。"],
+      ["If she had saved money last year, she ___ a car now.","could afford",["can afford","could have afforded","affords"],"過去條件（had saved）配現在結果（could afford now）。"],
+      ["Had I known earlier, I ___ you at once.","would have told",["will tell","told","would tell"],"倒裝條件句 Had I known… would have told。"]]);
     return makeQ(mc[0],mc[1],mc[2],mc[3],"book","英文文法 · 高中");
   }
   if(kind3==="inversion"){
@@ -2616,25 +2851,25 @@ function genEnglish(level){
     return makeQ(iv[0],iv[1],iv[2],iv[3],"book","英文文法 · 高中");
   }
   if(kind3==="participle"){
-    var pt=pick([["___ the report, the manager made a decision.","Having read",["Read yesterday only","Reads","To reading"],"分詞構句 Having read 表示先完成。"],
-      ["___ by the results, the team revised its strategy.","Encouraged",["Encouraging results only","Encourage","To encouraging"],"分詞構句 Encouraged by… 表被動原因。"],
+    var pt=pick([["___ the report, the manager made a decision.","Having read",["Reading it","Read","To read"],"分詞構句 Having read 表示先完成。"],
+      ["___ by the results, the team revised its strategy.","Encouraged",["Encouraging","Encourage","To encourage"],"分詞構句 Encouraged by… 表被動原因。"],
       ["___ in 1990, the building is now a museum.","Built",["Building it","Build","To build"],"分詞構句 Built in 1990 表被動。"]]);
     return makeQ(pt[0],pt[1],pt[2],pt[3],"book","英文文法 · 高中");
   }
   if(kind3==="cleft"){
     var cf=pick([["It was Tom ___ broke the window.","who",["which thing","where","when"],"強調句 It was… who… 強調人物。"],
       ["It was in 1997 ___ Hong Kong returned to China.","that",["which year","where","when year"],"強調句 It was… that… 強調時間。"],
-      ["What the city needs ___ more green space.","is",["are","were yesterday","be"],"What 子句作主語，動詞用 is。"]]);
+      ["What the city needs ___ more green space.","is",["are","were","be"],"What 子句作主語，動詞用 is。"]]);
     return makeQ(cf[0],cf[1],cf[2],cf[3],"book","英文文法 · 高中");
   }
   if(kind3==="nonDefining"){
-    var nd=pick([["My brother, ___ lives in London, is a doctor.","who",["that only","which person","where"],"非限定關係子句指人用 who，唔用 that。"],
+    var nd=pick([["My brother, ___ lives in London, is a doctor.","who",["that","which","where"],"非限定關係子句指人用 who，唔用 that。"],
       ["The report, ___ was published last week, attracted wide attention.","which",["what","whose","whom"],"非限定關係子句指物用 which。"],
       ["Hong Kong, ___ population is over seven million, is a dense city.","whose",["who","which person","where"],"whose 表所屬關係。"]]);
     return makeQ(nd[0],nd[1],nd[2],nd[3],"book","英文文法 · 高中");
   }
   if(kind3==="hedging"){
-    var hg=pick([["邊句用咗 hedging（留有餘地）？","The policy may reduce costs.",["The policy will definitely cut all costs.","Costs always fall.","Everyone agrees completely."],"may 係 hedging，唔講到絕。"],
+    var hg=pick([["邊句用咗 hedging（留有餘地）？","The policy may reduce costs.",["The policy will certainly reduce costs.","The policy reduces costs in all cases.","The policy has been proven to reduce costs."],"may 係 hedging，唔講到絕。"],
       ["The results suggest a possible link 比 prove 顯示作者點？","更謹慎，留有餘地",["更肯定","更憤怒","更口語"],"suggest／possible 係學術 hedging。"],
       ["邊句語氣最審慎？","The evidence tends to support this view.",["This proves the view beyond doubt.","Nobody can deny this view.","The view is obviously the only truth."],"tends to 係審慎講法。"]]);
     return makeQ(hg[0],hg[1],hg[2],hg[3],"book","英文語氣 · 高中");
@@ -2646,8 +2881,8 @@ function genEnglish(level){
     return makeQ(tn[0],tn[1],tn[2],tn[3],"speech","英文語氣 · 高中");
   }
   var inf=pick([["Editorial: While the scheme is costly, its long-term benefits are undeniable. 作者立場係？","承認成本但支持計劃",["完全反對","只講成本","冇立場"],"While 讓步，重點喺後半句支持。"],
-    ["第一段話銷量上升，第三段話利潤下跌，最合理解釋係？","成本上升抵銷銷量增長",["銷量必然等於利潤","文章自相矛盾冇得解","利潤同成本無關"],"銷量升但成本升得更快，利潤可以下跌。"],
-    ["邊句最適合做長篇文章摘要嘅主旨句？","The article argues that cities must balance growth with green space.",["The article has five paragraphs.","A tree is mentioned on page two.","The author likes parks."],"主旨句要概括全文論點。"]]);
+    ["第一段話銷量上升，第三段話利潤下跌，最合理解釋係？","成本上升抵銷銷量增長",["銷量同利潤必然同方向變化","兩段數據來自唔同年份，唔可以比較","利潤只受銷量影響，唔受成本影響"],"銷量升但成本升得更快，利潤可以下跌。"],
+    ["邊句最適合做長篇文章摘要嘅主旨句？","The article argues that cities must balance growth with green space.",["The article discusses the history of urban parks.","The article compares green space in three cities.","The article explains how cities can attract tourists."],"主旨句要概括全文論點。"]]);
   return makeQ(inf[0],inf[1],inf[2],inf[3],"book","英文推論 · 高中");
 }
 
@@ -2698,7 +2933,7 @@ function genPhysics(level){
     level===1?["speed","density","ohm","power","wave","unit","concept","weight","material"]:
     level===2?["force","pressure","work","ke","pe","ohm","wave","concept","moment","weight","series","echo"]:
     ["accelEq","momentum","heat","transformer","halfLife","efficiency","parallel","concept","period","echo"];
-  var type=pick(types),a,b,c,ans,o;
+  var type=pick(types),a,b,c,ans,o;TYPE_TAG="physics:"+type;
   if(type==="unit"){
     var u=pick(PHYS_UNITS);
     if(Math.random()<.5){
@@ -2931,11 +3166,11 @@ var BIO_CONCEPTS_HARD=rows(
 "人類血型由邊種遺傳方式決定？|複等位基因（IA、IB、i）|性連鎖遺傳|多基因遺傳|細胞質遺傳|dna"
 ).map(function(r){return {q:r[0],a:r[1],ds:[r[2],r[3],r[4]],art:r[5]}});
 function genBiology(level){
-  var types=level===0?["animalClass","plantPart","nutrient","animalDiet"]:
-    level===1?["animalClass","whichClass","organ","cell","plantPart","nutrient","concept","foodChain"]:
-    level===2?["organ","cell","whichClass","concept","foodChain","foodChain","genetics","animalHab","dnaSeq"]:
-    ["genetics","genetics","dnaSeq","dnaSeq","concept","concept","foodChain"];
-  var type=pick(types);
+  var types=level===0?["animalClass","whichClass","plantPart","nutrient","animalDiet","animalHab","animalLegs"]:
+    level===1?["animalClass","whichClass","organ","cell","plantPart","nutrient","concept","foodChain","animalLegs"]:
+    level===2?["organ","cell","whichClass","concept","foodChain","genetics","animalHab","dnaSeq"]:
+    ["genetics","dnaSeq","concept","foodChain","organ","cell","animalHab"];
+  var type=pick(types);TYPE_TAG="biology:"+type;
   if(type==="animalClass"){
     var an=pick(ANIMALS),classes=uniq(ANIMALS.map(function(x){return x.cls}));
     return makeQ(an.name+"屬於邊一類動物？",an.cls,othersOf(classes,an.cls,3),
@@ -2951,6 +3186,20 @@ function genBiology(level){
     return makeQ(an3.name+"主要係邊種食性？",an3.diet+"動物",othersOf(["草食動物","肉食動物","雜食動物"],an3.diet+"動物",2).concat(["腐食動物"]),
       an3.name+"係"+an3.diet+"動物。",animalArt(an3.cls),"動物食性");
   }
+  if(type==="animalLegs"){
+    var anL=pick(ANIMALS);
+    if(Math.random()<.5){
+      var legOpts=uniq([anL.legs,0,2,4,6,8,10].filter(function(x){return x!==anL.legs})).slice(0,3);
+      return makeQ(anL.name+"有幾多隻腳？",anL.legs+" 隻",legOpts.map(function(x){return x+" 隻"}),
+        anL.name+"有"+anL.legs+"隻腳。",animalArt(anL.cls),"動物特徵");
+    }
+    var sameLegs=ANIMALS.filter(function(x){return x.legs===anL.legs});
+    var diffLegs=ANIMALS.filter(function(x){return x.legs!==anL.legs});
+    var ansL=pick(sameLegs);
+    return makeQ("以下邊種動物有"+anL.legs+"隻腳？",ansL.name,
+      sampleN(diffLegs,3).map(function(x){return x.name}),
+      ansL.name+"有"+anL.legs+"隻腳。",animalArt(ansL.cls),"動物特徵");
+  }
   if(type==="animalHab"){
     var an4=pick(ANIMALS),habs=uniq(ANIMALS.map(function(x){return x.hab}));
     return makeQ(an4.name+"主要生活喺邊度？",an4.hab,othersOf(habs,an4.hab,3),
@@ -2958,15 +3207,16 @@ function genBiology(level){
   }
   if(type==="plantPart"){
     var pp=pick(PLANT_PARTS);
-    if(Math.random()<.5)return makeQ("植物嘅「"+pp.name+"」有咩功能？",pp.fn,
+    if(Math.random()<.5){TYPE_TAG="biology:plantPartFn";return makeQ("植物嘅「"+pp.name+"」有咩功能？",pp.fn,
       sampleN(PLANT_PARTS,3,function(x){return x!==pp}).map(function(x){return x.fn}),
-      pp.name+"："+pp.fn+"。","leaf","植物構造");
+      pp.name+"："+pp.fn+"。","leaf","植物構造")}
+    TYPE_TAG="biology:plantPartWho";
     return makeQ("植物邊個部分負責「"+pp.fn+"」？",pp.name,
       sampleN(PLANT_PARTS,3,function(x){return x!==pp}).map(function(x){return x.name}),
       pp.name+"負責"+pp.fn+"。","leaf","植物構造");
   }
   if(type==="organ"){
-    var og=pick(ORGANS),kind=pick(["fn","who","sys"]);
+    var og=pick(ORGANS),kind=pick(["fn","who","sys"]);TYPE_TAG="biology:organ:"+kind;
     if(kind==="fn")return makeQ(og.name+"嘅主要功能係？",og.fn,
       sampleN(ORGANS,3,function(x){return x!==og}).map(function(x){return x.fn}),
       og.name+"："+og.fn+"。","body","人體器官");
@@ -2979,18 +3229,20 @@ function genBiology(level){
   }
   if(type==="cell"){
     var cp=pick(CELL_PARTS);
-    if(Math.random()<.5)return makeQ("細胞中「"+cp.name+"」嘅功能係？",cp.fn,
+    if(Math.random()<.5){TYPE_TAG="biology:cellFn";return makeQ("細胞中「"+cp.name+"」嘅功能係？",cp.fn,
       sampleN(CELL_PARTS,3,function(x){return x!==cp}).map(function(x){return x.fn}),
-      cp.name+"："+cp.fn+"。","cell","細胞構造");
+      cp.name+"："+cp.fn+"。","cell","細胞構造")}
+    TYPE_TAG="biology:cellWho";
     return makeQ("細胞邊個部分負責「"+cp.fn+"」？",cp.name,
       sampleN(CELL_PARTS,3,function(x){return x!==cp}).map(function(x){return x.name}),
       cp.name+"負責"+cp.fn+"。","cell","細胞構造");
   }
   if(type==="nutrient"){
     var nu=pick(NUTRIENTS);
-    if(Math.random()<.5)return makeQ("邊種營養素可以「"+nu.fn+"」？",nu.name,
+    if(Math.random()<.5){TYPE_TAG="biology:nutrientWho";return makeQ("邊種營養素可以「"+nu.fn+"」？",nu.name,
       sampleN(NUTRIENTS,3,function(x){return x!==nu}).map(function(x){return x.name}),
-      nu.name+"："+nu.fn+"，食物來源例如"+nu.src+"。","food","營養素");
+      nu.name+"："+nu.fn+"，食物來源例如"+nu.src+"。","food","營養素")}
+    TYPE_TAG="biology:nutrientSrc";
     return makeQ("「"+nu.name+"」主要食物來源係？",nu.src,
       sampleN(NUTRIENTS,3,function(x){return x!==nu}).map(function(x){return x.src}),
       nu.name+"來自"+nu.src+"。","food","營養素");
@@ -3058,7 +3310,7 @@ function genComputer(level){
     level===1?["binary","part","fileExt","term","units","logic","keys","software","safety"]:
     level===2?["binary","hex","units","logic","term","pixels","download"]:
     ["binary","hex","logic2","logic2","download","pixels","termHard","termHard"];
-  var type=pick(types),a,b,ans,o;
+  var type=pick(types),a,b,ans,o;TYPE_TAG="computer:"+type;
   if(type==="part"){
     var cp=pick(COMP_PARTS);
     if(Math.random()<.5)return makeQ("電腦組件「"+cp.name+"」嘅功能係？",cp.fn,
@@ -3231,11 +3483,11 @@ var CHEM_CONCEPTS=rows(
 var REACTIVITY=["鉀","鈉","鈣","鎂","鋁","鋅","鐵","鉛","銅","銀","金"];
 function genChemistry(level){
   var elPool=level<=1?ELEMENTS.filter(function(x){return x.num<=20||[26,29,30,47,79,82,80,53,35,50].indexOf(x.num)>=0}):ELEMENTS;
-  var types=level===0?["concept","state","elementSym","substanceState"]:
+  var types=level===0?["concept","state","elementSym","elementName","substanceState","whichKind","separation"]:
     level===1?["elementSym","elementName","compound","concept","ph","whichKind","compoundClass","substanceState","separation"]:
     level===2?["atomicNum","compound","atomCount","reactivity","ph","concept","electron","compoundClass","displacement","indicator","metalAcid","separation","isotope","formulaWriting"]:
     ["molarMass","reactivity","atomCount","electron","isotope","neutralise","atomicNum","displacement","indicator","balance","metalAcid","formulaWriting"];
-  var type=pick(types),ans,o;
+  var type=pick(types),ans,o;TYPE_TAG="chemistry:"+type;
   if(type==="state"){
     var cases=[["冰加熱變成水，呢個過程叫？","融化"],["水加熱變成水蒸氣，呢個過程叫？","蒸發"],
       ["水蒸氣遇冷變成水滴，呢個過程叫？","凝結"],["水放進冰箱變成冰，呢個過程叫？","凝固"],
@@ -3436,6 +3688,8 @@ function genChemistry(level){
       ["油同水","分液漏斗分離"],["墨水中的色素","紙色層分析"],["米同沙","篩選"],["泥水中的泥沙","沉降後過濾"],
       ["硫酸銅溶液取得晶體","蒸發結晶"],["液態空氣分離氮和氧","分餾"],["海水取得淡水","蒸餾"],
       ["木屑同鐵釘","磁力分離"],["糖溶液取得糖晶體","蒸發結晶"],["葉綠素色素","紙色層分析"]];
+    if(level===0)mixes=mixes.filter(function(x){
+      return ["過濾","蒸發結晶","磁力分離","篩選","沉降後過濾","蒸餾"].indexOf(x[1])>=0});
     var mx=pick(mixes),methods=uniq(mixes.map(function(x){return x[1]}));
     return makeQ("分離"+mx[0]+"，最適合用邊種方法？",mx[1],othersOf(methods,mx[1],3),
       "分離"+mx[0]+"最適合用"+mx[1]+"。","flask","分離混合物");
@@ -3475,7 +3729,7 @@ function genTertiary(id){
   if(id==="math"){return genMath(4)}
   if(id==="english"){return genEnglish(4)}
   if(id==="physics"){
-    type=pick(["centripetal","parallelR","capacitor","angular","projectile","collision"]);
+    type=pick(["centripetal","parallelR","capacitor","angular","projectile","collision"]);TYPE_TAG="physics:"+type;
     if(type==="centripetal"){a=pick([1,2,4,5]);b=pick([2,4,5,10]);c=pick([1,2,4,5]);ans=a*b*b/c;
       if(ans!==Math.round(ans))return genTertiary(id);o=numOpts(ans,Math.max(5,ans*.35)," N");
       return makeQ("質量 "+a+" kg 物體以 "+b+" m/s 沿半徑 "+c+" m 圓周運動，向心力係？",o.a,o.ds,
@@ -3500,7 +3754,7 @@ function genTertiary(id){
       "動量守恆："+a+"×"+b+" = ("+a+"+"+c+")v，v = "+ans+" m/s。","motion","動量守恆");
   }
   if(id==="chemistry"){
-    type=pick(["ph","moles","conc","oxidation","dilution"]);
+    type=pick(["ph","moles","conc","oxidation","dilution"]);TYPE_TAG="chemistry:"+type;
     if(type==="ph"){a=ri(1,6);ans=a;o=numOpts(ans,1);
       return makeQ("溶液氫離子濃度 [H⁺] = 10⁻"+a+" mol/L，pH 值係？",o.a,o.ds,
         "pH = −log[H⁺] = −log(10⁻"+a+") = "+a+"。","flask","pH 計算");}
@@ -3520,7 +3774,7 @@ function genTertiary(id){
       "C₁V₁ = C₂V₂："+a+"×"+b+" = C₂×"+c+"，C₂ = "+ans+" mol/L。","flask","稀釋計算");
   }
   if(id==="biology"){
-    type=pick(["punnett","transcription","hardy","codon"]);
+    type=pick(["punnett","transcription","hardy","codon","translation","pedigree","mutation","selection"]);TYPE_TAG="biology:"+type;
     if(type==="punnett"){var cross=pick([["Aa × Aa","隱性性狀（aa）","1/4"],["Aa × aa","隱性性狀（aa）","1/2"],
         ["AA × Aa","顯性性狀","1（全部）"],["Aa × Aa","顯性性狀","3/4"]]);
       return makeQ("遺傳雜交 "+cross[0]+"，子代出現"+cross[1]+"嘅概率係？",cross[2],
@@ -3529,19 +3783,51 @@ function genTertiary(id){
     if(type==="transcription"){var dna=pick(["TAC","ATG","CGA","TTT","GCA"]);
       var comp={A:"U",T:"A",C:"G",G:"C"};
       ans=dna.split("").map(function(x){return comp[x]}).join("");
-      var wrong=[dna,dna.split("").reverse().join(""),ans.split("").reverse().join("")];
+      var wrong=uniq([dna,dna.split("").reverse().join(""),ans.split("").reverse().join(""),
+        ans.replace(/U/g,"T"),dna.split("").map(function(x){return comp[x]==="U"?"A":comp[x]}).join("")])
+        .filter(function(x){return x!==ans});
       return makeQ("DNA 模板鏈序列係 3′-"+dna+"-5′，轉錄出嘅 mRNA 序列係？",ans,
-        uniq(wrong).filter(function(x){return x!==ans}).slice(0,3),
+        wrong.slice(0,3),
         "轉錄配對 A-U、T-A、C-G、G-C："+dna+" → "+ans+"。","dna","轉錄");}
     if(type==="hardy"){var pq=pick([[0.6,0.4],[0.7,0.3],[0.8,0.2],[0.5,0.5]]);
       ans=Math.round(2*pq[0]*pq[1]*100)/100;o=numOpts(ans,0.12,"",2);
       return makeQ("族群中顯性基因頻率 p = "+pq[0]+"、隱性 q = "+pq[1]+"，雜合子（2pq）頻率係？",o.a,o.ds,
         "2pq = 2×"+pq[0]+"×"+pq[1]+" = "+ans+"（Hardy-Weinberg 平衡）。","ecosystem","族群遺傳");}
-    return makeQ("mRNA 嘅起始密碼子（start codon）係？","AUG",["UAA","UAG","UGA"],
+    if(type==="codon")return makeQ("mRNA 嘅起始密碼子（start codon）係？","AUG",["UAA","UAG","UGA"],
       "起始密碼子係 AUG（甲硫氨酸）；UAA、UAG、UGA 係終止密碼子。","dna","密碼子");
+    if(type==="translation"){
+      var codons=[["AUG","甲硫氨酸"],["UUU","苯丙氨酸"],["UGG","色氨酸"],["GGU","甘氨酸"],
+        ["AAA","賴氨酸"],["CCC","脯氨酸"],["CAU","組氨酸"],["GAA","穀氨酸"]];
+      var cd=pick(codons);
+      return makeQ("mRNA 密碼子 "+cd[0]+" 編碼邊種氨基酸？",cd[1],
+        othersOf(codons.map(function(x){return x[1]}),cd[1],3),
+        cd[0]+" 編碼"+cd[1]+"。","dna","翻譯與密碼子");
+    }
+    if(type==="pedigree"){
+      var pd=pick([
+        ["隱性遺傳病：父母都係帶因者（Aa × Aa），子女患病機會係？","25%",["0%","50%","75%"],"Aa×Aa 子女 aa 佔 25%。"],
+        ["隱性遺傳病：父親患病（aa）、母親正常純合（AA），子女係？","全部係帶因者但唔發病",["全部患病","一半患病","全部正常純合"],"aa×AA 子女全部 Aa，係帶因者。"],
+        ["顯性遺傳病：父母一方係雜合患者（Aa）、另一方正常（aa），子女患病機會係？","50%",["25%","75%","100%"],"Aa×aa 子女 Aa 佔 50%。"],
+        ["紅綠色盲係 X 連鎖隱性遺傳。母親係帶因者、父親正常，兒子患病機會係？","50%",["0%","25%","100%"],"兒子 X 染色體來自母親，一半機會帶致病基因。"]]);
+      return makeQ(pd[0],pd[1],pd[2],pd[3],"dna","系譜與遺傳病");
+    }
+    if(type==="mutation"){
+      var mt=pick([
+        ["DNA 插入或刪除一個鹼基，令之後所有密碼子讀框改變，屬於？","移碼突變",["沉默突變","點突變（同義）","染色體倒位"],"插入／刪除非三倍數鹼基會造成移碼突變。"],
+        ["密碼子改變但編碼嘅氨基酸不變，屬於？","沉默突變",["移碼突變","無義突變","錯義突變"],"氨基酸不變係沉默突變。"],
+        ["密碼子變成終止密碼子，蛋白質提早終止合成，屬於？","無義突變",["沉默突變","錯義突變","移碼突變"],"變成終止密碼子係無義突變。"],
+        ["一個鹼基被另一個取代，氨基酸改變，屬於？","錯義突變",["沉默突變","無義突變","移碼突變"],"氨基酸改變係錯義突變。"]]);
+      return makeQ(mt[0],mt[1],mt[2],mt[3],"dna","基因突變");
+    }
+    var sel=pick([
+      ["抗生素使用後，具抗藥性細菌比例上升，屬於？","天擇（自然選擇）",["遺傳漂變","基因流動","定向突變"],"抗藥性個體存活繁殖，係天擇。"],
+      ["小島族群因隨機事件令某等位基因頻率大幅改變，屬於？","遺傳漂變",["天擇","基因流動","適應輻射"],"小族群隨機效應係遺傳漂變。"],
+      ["個體遷入另一族群並繁殖，帶入新等位基因，屬於？","基因流動",["遺傳漂變","天擇","突變"],"遷移帶入基因係基因流動。"],
+      ["同一祖先物種喺唔同環境演化出多種形態，屬於？","適應輻射",["趨同演化","遺傳漂變","基因流動"],"分化適應唔同生態位係適應輻射。"]]);
+    return makeQ(sel[0],sel[1],sel[2],sel[3],"ecosystem","演化機制");
   }
   if(id==="computer"){
-    type=pick(["bitwise","complexity","subnet","recursion","hexbin"]);
+    type=pick(["bitwise","complexity","subnet","recursion","hexbin"]);TYPE_TAG="computer:"+type;
     if(type==="bitwise"){a=ri(5,60);b=ri(5,60);var op=pick(["AND","OR","XOR"]);
       ans=op==="AND"?(a&b):op==="OR"?(a|b):(a^b);o=numOpts(ans,Math.max(3,Math.abs(ans)*.35+2));
       return makeQ(a+" "+op+" "+b+"（位元運算）嘅結果係？",o.a,o.ds,
@@ -3570,7 +3856,7 @@ function genTertiary(id){
     if(Math.random()<.6){
       var line=pick(MTR_LINES.filter(function(l){return l.st.length>=8}));
       var i1=ri(0,line.st.length-5),i2=i1+ri(3,Math.min(8,line.st.length-1-i1));
-      ans=i2-i1;o=numOpts(ans,2," 個站");
+      ans=i2-i1;o=numOpts(ans,2," 個站");TYPE_TAG="map:stationDistance";
       return makeQ(line.name+"：由「"+line.st[i1]+"」站乘車到「"+line.st[i2]+"」站，要經過幾多個站距？",o.a,o.ds,
         line.st[i1]+" → "+line.st[i2]+" 相隔 "+ans+" 個站距。","train","港鐵站距計算");
     }
@@ -3843,6 +4129,11 @@ var FIL_BANK4=[
 ["產業結構分析應該包括咩？","製作、發行、放映、版權同資金來源",["只睇演員","只睇導演","只睇海報"],"產業鏈要完整分析。"],
 ["影展推廣同商業發行分別係？","影展重口碑認可，商業發行重票房回收",["完全一樣","影展保證票房","商業發行唔使宣傳"],"兩者功能不同。"]
 ];
+function directorEra(name){
+  var ys=FILMS.filter(function(x){return x.director.split("、").indexOf(name)>=0})
+    .map(function(x){return x.y}).sort(function(a,b){return a-b});
+  return ys.length?ys[Math.floor(ys.length/2)]:2000;
+}
 function genFilm(level){
   var fameFilms=FILMS.filter(function(f){return f.fame});
   var pool=level===0?fameFilms:FILMS;
@@ -3852,16 +4143,20 @@ function genFilm(level){
     level===3?["bank","bank","bank","awardWho","awardWhoFilm","bestPicYear","between","earliest","latest","beforeAfter","quoteActor","castFilm"]:
     ["bank","bank","bank","bank","awardWhoFilm","bestPicYear","between","earliest","latest","beforeAfter","year","awardWho","quoteChar"];
   for(var attempt=0;attempt<80;attempt++){
-    var type=pick(types),f=pick(pool);
+    var type=pick(types),f=pick(pool);TYPE_TAG="film:"+type;
     if(type==="bank")return bankQ([FIL_BANK0,FIL_BANK1,FIL_BANK2,FIL_BANK3,FIL_BANK4][level],"film","香港電影 · "+["小學初階","小學進階","初中","高中","大專"][level]);
     if(type==="director"){
-      var dirs=uniq(FILMS.map(function(x){return x.director}));
-      return makeQ("《"+f.title+"》係邊位導演嘅作品？",f.director,othersOf(dirs,f.director,3),
+      var dirs=uniq(FILMS.reduce(function(a,x){return a.concat(x.director.split("、"))},[]))
+        .filter(function(d){return f.director.split("、").indexOf(d)<0})
+        .sort(function(a,b){return Math.abs(directorEra(a)-f.y)-Math.abs(directorEra(b)-f.y)}).slice(0,10);
+      return makeQ("《"+f.title+"》係邊位導演嘅作品？",f.director,sampleN(dirs,3),
         "《"+f.title+"》由"+f.director+"執導。","film","香港電影 · 導演");
     }
     if(type==="directorFilm"){
       var oneDir=pick(f.director.split("、"));
-      var wrongF=sampleN(FILMS,3,function(x){return x.director.split("、").indexOf(oneDir)<0}).map(function(x){return "《"+x.title+"》"});
+      var wrongF=sampleN(FILMS.filter(function(x){return x.director.split("、").indexOf(oneDir)<0})
+        .sort(function(a,b){return Math.abs(a.y-f.y)-Math.abs(b.y-f.y)}).slice(0,12),3)
+        .map(function(x){return "《"+x.title+"》"});
       if(wrongF.length<3)continue;
       return makeQ("以下邊套係"+oneDir+"執導嘅電影？","《"+f.title+"》",wrongF,
         "《"+f.title+"》由"+f.director+"執導。","film","香港電影 · 導演");
@@ -3870,23 +4165,32 @@ function genFilm(level){
       var castPool=level===0?FILM_CAST.filter(function(c){return fameFilms.some(function(x){return x.title===c.film})}):FILM_CAST;
       var c=pick(castPool);
       if(type==="castWho"){
+        var sameFilmActors=uniq(FILM_CAST.filter(function(x){return x.film===c.film&&x.actor!==c.actor})
+          .map(function(x){return x.actor}));
         var actors=uniq(FILM_CAST.map(function(x){return x.actor}));
-        var wrongA=sampleN(actors,3,function(a){
-          return !FILM_CAST.some(function(x){return x.actor===a&&x.role===c.role&&x.film===c.film})});
+        var wrongA=sampleN(sameFilmActors.length>=3?sameFilmActors:actors,3,function(a){
+          return a!==c.actor&&!FILM_CAST.some(function(x){return x.actor===a&&x.role===c.role&&x.film===c.film})});
         if(wrongA.length<3)continue;
         return makeQ("邊位藝人喺《"+c.film+"》入面飾演"+c.role+"？",c.actor,wrongA,
           c.actor+"喺《"+c.film+"》飾演"+c.role+"。","film","香港電影 · 角色");
       }
       if(type==="castRole"){
+        var sameFilmRoles=uniq(FILM_CAST.filter(function(x){return x.film===c.film&&x.role!==c.role})
+          .map(function(x){return x.role}));
         var roles=uniq(FILM_CAST.map(function(x){return x.role}));
-        var wrongR=sampleN(roles,3,function(r){
-          return !FILM_CAST.some(function(x){return x.actor===c.actor&&x.film===c.film&&x.role===r})});
+        var wrongR=sampleN(sameFilmRoles.length>=3?sameFilmRoles:roles,3,function(r){
+          return r!==c.role&&!FILM_CAST.some(function(x){return x.actor===c.actor&&x.film===c.film&&x.role===r})});
         if(wrongR.length<3)continue;
         return makeQ(c.actor+"喺《"+c.film+"》入面飾演邊個角色？",c.role,wrongR,
           c.actor+"喺《"+c.film+"》飾演"+c.role+"。","film","香港電影 · 角色");
       }
-      var filmTitles=uniq(FILMS.map(function(x){return x.title}));
-      var wrongFilm=sampleN(filmTitles,3,function(t){
+      var actorFilms=uniq(FILM_CAST.filter(function(x){return x.actor===c.actor&&x.film!==c.film})
+        .map(function(x){return x.film}));
+      var cYear=(FILMS.filter(function(x){return x.title===c.film})[0]||{}).y||2000;
+      var nearFilms=FILMS.filter(function(x){return x.title!==c.film})
+        .sort(function(a,b){return Math.abs(a.y-cYear)-Math.abs(b.y-cYear)}).slice(0,12)
+        .map(function(x){return x.title});
+      var wrongFilm=sampleN(actorFilms.length>=3?actorFilms:nearFilms,3,function(t){
         return !FILM_CAST.some(function(x){return x.actor===c.actor&&x.role===c.role&&x.film===t})})
         .map(function(t){return "《"+t+"》"});
       if(wrongFilm.length<3)continue;
@@ -3918,7 +4222,9 @@ function genFilm(level){
       var bestPics=FILM_AWARDS.filter(function(a){return !a.winner});
       var bp=pick(bestPics);
       if(type==="bestPic"){
-        var wrongBP=sampleN(bestPics,3,function(a){return a.film!==bp.film}).map(function(a){return "《"+a.film+"》"});
+        var wrongBP=sampleN(bestPics.filter(function(a){return a.film!==bp.film})
+          .sort(function(a,b){return Math.abs(a.y-bp.y)-Math.abs(b.y-bp.y)}).slice(0,8),3)
+          .map(function(a){return "《"+a.film+"》"});
         if(wrongBP.length<3)continue;
         return makeQ(bp.y+"年香港電影金像獎最佳電影係邊一套？","《"+bp.film+"》",wrongBP,
           "《"+bp.film+"》攞到"+bp.y+"年香港電影金像獎最佳電影。","celebration","香港電影 · 獎項");
@@ -3954,7 +4260,7 @@ function genFilm(level){
         "《"+f.title+"》於"+f.y+"年上映，即"+decadeOf(f.y)+"。","film","香港電影");
     }
     if(type==="earliest"||type==="latest"){
-      var four=level>=3?closeFour(FILMS.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(FILMS,4);
+      var four=level>=2?closeFour(FILMS.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(FILMS,4);
       if(uniq(four.map(function(x){return x.y})).length<4)continue;
       var sorted=four.slice().sort(function(a,b){return a.y-b.y});
       var ans=type==="latest"?sorted[3]:sorted[0];
@@ -3964,7 +4270,7 @@ function genFilm(level){
     }
     if(type==="beforeAfter"){
       var before=Math.random()<.5;
-      var mgap=level>=4?0:1,fspan=level>=4?8:level>=3?12:100000;
+      var mgap=level>=4?0:1,fspan=level>=4?8:level===3?12:level===2?20:100000;
       var cp=FILMS.filter(function(x){return (before?x.y<f.y-mgap:x.y>f.y+mgap)&&Math.abs(x.y-f.y)<=fspan});
       var wp=FILMS.filter(function(x){return (before?x.y>f.y+mgap:x.y<f.y-mgap)&&Math.abs(x.y-f.y)<=fspan});
       if(!cp.length||wp.length<3){
@@ -3980,44 +4286,46 @@ function genFilm(level){
     if(type==="between"){
       var f2=pick(FILMS),diff=Math.abs(f.y-f2.y);
       if(diff<3||f2===f)continue;
-      if(level>=3&&diff>(level>=4?10:15))continue;
+      if(level>=2&&diff>(level>=4?10:level===3?15:25))continue;
       return makeQ("《"+f.title+"》同《"+f2.title+"》上映時間相隔幾多年？",diff+" 年",
         uniq(level>=4?[diff+1,Math.max(1,diff-1),diff+2]:[diff+2,Math.max(1,diff-2),diff+5]).filter(function(x){return x!==diff}).map(function(x){return x+" 年"}),
         "《"+f.title+"》於"+f.y+"年上映，《"+f2.title+"》於"+f2.y+"年上映，相隔"+diff+"年。","timeline","香港電影");
     }
   }
-  var ff=pick(fameFilms);
+  var ff=pick(fameFilms);TYPE_TAG="film:director";
   return makeQ("《"+ff.title+"》係邊位導演嘅作品？",ff.director,
-    othersOf(uniq(FILMS.map(function(x){return x.director})),ff.director,3),
+    sampleN(uniq(FILMS.reduce(function(a,x){return a.concat(x.director.split("、"))},[]))
+      .filter(function(d){return ff.director.split("、").indexOf(d)<0})
+      .sort(function(a,b){return Math.abs(directorEra(a)-ff.y)-Math.abs(directorEra(b)-ff.y)}).slice(0,10),3),
     "《"+ff.title+"》由"+ff.director+"執導。","film","香港電影 · 導演");
 }
 
 /* ---- 大專英文：學術與專業英語 ---- */
 var ENG_BANK4=[
-["邊句用咗名詞化（nominalisation），最學術？","The implementation of the policy reduced costs.",["They implemented the policy and costs fell.","Implementing stuff made it cheaper.","Costs fell because they did it."],"implementation 係名詞化，學術寫作常見。"],
+["邊句用咗名詞化（nominalisation），最學術？","The implementation of the policy reduced costs.",["The policy was implemented and costs fell.","Implementing the policy made costs fall.","Costs fell after they implemented the policy."],"implementation 係名詞化，學術寫作常見。"],
 ["邊個轉述動詞表示「主張」？","contend",["refute","substantiate","ignore"],"contend = 主張。"],
 ["邊個轉述動詞表示「反駁」？","refute",["contend","support","describe"],"refute = 反駁。"],
 ["邊個轉述動詞表示「以證據證實」？","substantiate",["claim without evidence","guess","deny"],"substantiate = 證實。"],
 ["學術寫作避免邊種講法？","A lot of people think it's really good.",["Previous studies suggest a positive effect.","Evidence indicates a significant association.","The findings are consistent with earlier research."],"a lot of / really 太口語。"],
-["Given-new 資訊結構係指？","先講已知資訊，再引入新資訊",["先講結論再講標題","每句都新資訊","唔用代詞"],"given-new 令篇章連貫。"],
-["文獻綜述嘅目的係？","梳理已有研究，指出共識、爭議同研究空白",["抄錄所有文獻","只寫自己意見","介紹作者生平"],"綜述要整合評述。"],
-["執行摘要應該包括？","背景、方法、主要發現同建議",["全部原始數據","所有引用原文","作者日記"],"摘要精簡完整。"],
-["研究樣本只訪問大學生，結論推論到全港市民，問題係？","樣本偏誤／代表性不足",["樣本太大","數據太準","圖表太靚"],"大學生唔代表全港市民。"],
-["「Correlation does not imply causation」意思係？","相關唔等於因果",["相關必然因果","冇相關就冇因果證明一切","因果唔重要"],"相關不等於因果。"],
-["邊句引用最規範？","Smith (2020) argues that sleep affects memory.",["Someone said sleep is good.","I read somewhere about sleep.","Sleep affects memory, trust me."],"作者加年份係規範引用。"],
-["學術 hedging 例子係？","The results may indicate a trend.",["The results prove everything.","Obviously everyone agrees.","This is definitely the only truth."],"may indicate 係 hedging。"],
-["邊句語域最適合商業提案？","We propose a phased rollout to minimise risk.",["Let's just try it and see, lol.","Buy it now or regret forever!","Our thing is super cool."],"提案要專業可行。"],
+["Given-new 資訊結構係指？","先講已知資訊，再引入新資訊",["先講新資訊，再交代已知背景","每句重複完整主語，唔用代詞","將最重要嘅新資訊放喺句首"],"given-new 令篇章連貫。"],
+["文獻綜述嘅目的係？","梳理已有研究，指出共識、爭議同研究空白",["按年份逐篇摘要，唔作比較","只引用支持自己論點嘅研究","介紹研究方法嘅歷史發展"],"綜述要整合評述。"],
+["執行摘要應該包括？","背景、方法、主要發現同建議",["詳細方法步驟同統計公式","全部受訪者嘅逐字記錄","完整文獻綜述同參考書目"],"摘要精簡完整。"],
+["研究樣本只訪問大學生，結論推論到全港市民，問題係？","樣本偏誤／代表性不足",["隨機誤差過大","測量工具效度不足","回應率過高"],"大學生唔代表全港市民。"],
+["「Correlation does not imply causation」意思係？","相關唔等於因果",["相關強度可以決定因果方向","冇相關就證明冇因果關係","因果關係必然產生強相關"],"相關不等於因果。"],
+["邊句引用最規範？","Smith (2020) argues that sleep affects memory.",["Smith said that sleep affects memory.","Sleep affects memory (Smith).","According to research, sleep affects memory."],"作者加年份係規範引用。"],
+["學術 hedging 例子係？","The results may indicate a trend.",["The results clearly demonstrate a trend.","The results confirm the trend beyond doubt.","The results show a definite trend."],"may indicate 係 hedging。"],
+["邊句語域最適合商業提案？","We propose a phased rollout to minimise risk.",["Let's roll it out in phases to keep risks low.","We'll launch it step by step so nothing goes wrong.","Phase it in gradually and risks should stay manageable."],"提案要專業可行。"],
 ["「ambiguous」嘅意思係？","含糊不清的",["一絲不苟的","不可避免的","大量的"],"ambiguous = 含糊不清。"],
 ["「meticulous」嘅意思係？","一絲不苟的",["含糊的","初步的","同時的"],"meticulous = 一絲不苟。"],
 ["「inevitable」嘅意思係？","不可避免的",["著名的","精密的","當代的"],"inevitable = 不可避免。"],
-["批判性書評應該包括？","概述、分析、評價理據同推薦對象",["只講好唔好睇","抄封面","作者八卦"],"書評要評論有據。"],
-["邊句避免模糊指代？","This policy reduced waiting times by 20%.",["This reduced it a lot.","That thing helped them.","It was better somehow."],"清楚指明 policy 同幅度。"],
-["跨文化商務溝通最重要留意咩？","語氣、禮貌規範同文化差異",["只用俚語","越直接越好唔理感受","唔使稱呼"],"跨文化要顧禮貌差異。"],
-["研究計劃通常包括？","研究問題、文獻、方法、時間表",["結果先行","作者自傳","廣告口號"],"計劃完整可行。"],
-["邊個係學術核心詞彙？","significant",["awesome","stuff","gonna"],"significant 係學術詞。"],
+["批判性書評應該包括？","概述、分析、評價理據同推薦對象",["內容概述同作者生平介紹","文筆分析同銷量表現","同類作品比較同改編電影介紹"],"書評要評論有據。"],
+["邊句避免模糊指代？","This policy reduced waiting times by 20%.",["The policy reduced them significantly.","This measure improved the situation considerably.","It reduced waiting times by a large margin."],"清楚指明 policy 同幅度。"],
+["跨文化商務溝通最重要留意咩？","語氣、禮貌規範同文化差異",["用詞準確同文法正確","會議議程同時間管理","產品價格同交貨安排"],"跨文化要顧禮貌差異。"],
+["研究計劃通常包括？","研究問題、文獻、方法、時間表",["研究背景、作者資歷同預算","預期結果、發表計劃同宣傳安排","文獻回顧、團隊分工同會議記錄"],"計劃完整可行。"],
+["邊個係學術核心詞彙？","significant",["big","thing","get"],"significant 係學術詞。"],
 ["「preliminary findings」意思係？","初步研究結果",["最終結論","錯誤數據","廣告宣傳"],"preliminary = 初步的。"],
-["評估論證有效性時，要檢查咩？","前提、證據同推論是否成立",["字數","字體","作者名氣"],"論證重前提證據推論。"],
-["邊句係嚴謹限定講法？","Within this sample, the effect was significant.",["Everyone always benefits.","This proves it for all people forever.","No exceptions exist."],"限定樣本範圍更嚴謹。"]
+["評估論證有效性時，要檢查咩？","前提、證據同推論是否成立",["引用數量、期刊排名同發表年份","論點新穎程度同寫作風格","樣本大小、測量方法同統計顯著性"],"論證重前提證據推論。"],
+["邊句係嚴謹限定講法？","Within this sample, the effect was significant.",["The effect was significant for all participants in every setting.","Within this sample, the effect will always be significant.","The effect was significant, so it applies to everyone."],"限定樣本範圍更嚴謹。"]
 ];
 /* ---- 中文科（新增）：小學初階至大專五級 ---- */
 var CHI_BANK0=[
@@ -4048,7 +4356,7 @@ var CHI_BANK0=[
 ["「我鍾意蘋果、香蕉___橙。」空格用邊個標點？","和／同",["？","！","："],"列舉最後一項前用「和」。"],
 ["「太好了___」表示興奮，句末用邊個標點？","！",["。","？","、"],"感嘆句用感嘆號「！」。"],
 ["邊句係疑問句？","你去邊度？",["我去學校。","太好啦！","佢好高。"],"「你去邊度？」係疑問句。"],
-["邊句寫得最完整？","小明喺公園踢足球。",["小明足球。","喺公園踢。","足球小明公園。"],"完整句子要有誰、在哪裡、做什麼。"],
+["邊句寫得最完整？","小明喺公園踢足球。",["小明同足球喺公園。","喺公園入面踢足球。","小明喺公園入面。"],"完整句子要有誰、在哪裡、做什麼。"],
 ["通告：「明天上午九時，禮堂舉行歌唱比賽。」比賽喺邊度舉行？","禮堂",["課室","操場","圖書館"],"通告明講禮堂舉行。"],
 ["對話：媽媽話「今晚七時食飯。」幾點食飯？","晚上七時",["上午七時","下午三時","晚上九時"],"今晚七時食飯。"],
 ["兒歌入面「小星星」通常形容星星點？","一閃一閃",["好大好大","好熱好熱","好吵好吵"],"小星星一閃一閃亮晶晶。"],
@@ -4077,7 +4385,7 @@ var CHI_BANK1=[
 ["段意係指咩？","一段文字嘅主要意思",["第一個字","標點符號","作者名字"],"段意係段落大意。"],
 ["「他」喺「小明跌倒了，他哭了」入面指邊個？","小明",["地下","眼淚","老師"],"他指返小明。"],
 ["書信開頭通常寫咩？","稱呼",["署名","日期","祝頌語"],"書信先寫稱呼。"],
-["便條最重要要寫清楚咩？","邊個、咩事、幾時",["天氣","顏色","歌詞"],"便條要交代人物、事情、時間。"],
+["便條最重要要寫清楚咩？","邊個、咩事、幾時",["收信人、日期同祝頌語","事情經過、原因同結果","地點、人物同活動名稱"],"便條要交代人物、事情、時間。"],
 ["「勤力」嘅反義詞係？","懶惰",["努力","聰明","安靜"],"勤力同懶惰相反。"],
 ["「仔細」嘅近義詞係？","認真",["粗心","快速","大聲"],"仔細同認真意思相近。"],
 ["邊個成語形容做事好專心？","全神貫注",["三心兩意","馬馬虎虎","左顧右盼"],"全神貫注形容專心。"],
@@ -4111,9 +4419,9 @@ var CHI_BANK2=[
 ["插敘係指咩？","敘事中插入相關回憶／補充",["倒轉結局","刪走中段","只寫開頭"],"插敘係插入補充。"],
 ["散文《背影》作者係？","朱自清",["魯迅","老舍","冰心"],"《背影》係朱自清作品。"],
 ["《朝花夕拾》作者係？","魯迅",["朱自清","巴金","茅盾"],"《朝花夕拾》係魯迅散文集。"],
-["議論文三要素係？","論點、論據、論證",["人物、時間、地點","開頭、歌詞、結尾","顏色、聲音、味道"],"議論文重論點論據論證。"],
-["演講辭開頭通常要做咩？","稱呼聽眾並引入主題",["直接署名","寫日期","列參考書目"],"演講先稱呼聽眾。"],
-["啟事最重要交代咩？","咩事、幾時、邊度、聯絡方法",["作者心情","故事情節","修辭手法"],"啟事要資訊清楚。"],
+["議論文三要素係？","論點、論據、論證",["論點、例子、結論","背景、分析、建議","問題、原因、解決方法"],"議論文重論點論據論證。"],
+["演講辭開頭通常要做咩？","稱呼聽眾並引入主題",["介紹自己背景同演講經驗","提出結論同呼籲行動","講述故事引起聽眾興趣"],"演講先稱呼聽眾。"],
+["啟事最重要交代咩？","咩事、幾時、邊度、聯絡方法",["主辦機構、活動名稱同參加資格","日期、時間、地點同費用","聯絡方法、報名方式同截止日期"],"啟事要資訊清楚。"],
 ["「對比」修辭嘅作用係？","突出差異，強調特點",["令句子變長","增加標點","避免重複"],"對比突出差異。"],
 ["「襯托」係指咩？","用次要事物突出主要事物",["兩樣嘢一樣重要","刪走主角","只寫背景"],"襯托以次襯主。"],
 ["中心思想係指咩？","文章主要想表達嘅思想感情",["第一段第一句","最長嗰句","作者年齡"],"中心思想係全文主旨。"],
@@ -4141,47 +4449,47 @@ var CHI_BANK3=[
 ["道家核心思想包括？","道法自然、無為",["仁義禮智","法治刑罰","名分等級"],"道家重自然無為。"],
 ["論證方法「舉例論證」係指？","用具體事例證明論點",["用比喻講道理","正反對比","引用名言"],"舉例用事例作論據。"],
 ["「比喻論證」係指？","用比喻闡明道理",["列數字","講故事娛樂","引用法律"],"比喻論證以喻明理。"],
-["綜合寫作「受眾意識」係指？","按讀者身份調整內容語氣",["寫得越長越好","用最多成語","只寫自己感受"],"要顧及受眾需要。"],
-["建議書通常要包括咩？","問題、建議、理據、預期成效",["故事情節","人物對話","詩歌韻腳"],"建議書要可行有理據。"],
-["社論嘅主要功能係？","就社會議題表達立場",["報道天氣","刊登廣告","連載小說"],"社論表態議政。"],
+["綜合寫作「受眾意識」係指？","按讀者身份調整內容語氣",["用詞越正式越好，唔理讀者程度","內容要全面，唔可以刪減任何資料","按自己熟悉嘅方式寫，讀者自然會明"],"要顧及受眾需要。"],
+["建議書通常要包括咩？","問題、建議、理據、預期成效",["問題背景、受影響人數同現行措施","建議內容、推行時間表同負責部門","理據、參考例子同預期困難"],"建議書要可行有理據。"],
+["社論嘅主要功能係？","就社會議題表達立場",["報道政府公布嘅政策內容","整理讀者來信同民意調查","介紹社會議題嘅背景資料"],"社論表態議政。"],
 ["「潛台詞」係指咩？","說話背後未明言嘅意思",["字面意思","標點符號","作者姓名"],"潛台詞係言外之意。"],
-["邊句語氣最得體，適合投訴信？","盼貴公司跟進並回覆，謝謝。",["你哋搞咩呀！","快啲賠錢啦！","唔理就死梗。"],"投訴信要堅定而禮貌。"],
+["邊句語氣最得體，適合投訴信？","盼貴公司跟進並回覆，謝謝。",["請貴公司盡快處理，否則我會投訴到底。","希望貴公司可以跟進一下，唔該。","貴公司必須立即賠償，並公開道歉。"],"投訴信要堅定而禮貌。"],
 ["《論仁、論孝、論君子》出自？","《論語》",["《孟子》","《大學》","《中庸》"],"孔子言論見《論語》。"],
 ["「己所不欲，勿施於人」反映？","儒家恕道",["道家無為","法家重罰","兵家策略"],"孔子恕道。"],
 ["文言文「兵」可以解作？","武器／軍隊",["士兵飲食","兵器店","戰爭遊戲"],"兵可指武器或軍隊。"],
 ["跨文本整合最重要做咩？","比較多份材料，歸納共同／不同觀點",["抄最長嗰份","只睇標題","刪走數據"],"綜合要整合比較。"]
 ];
 var CHI_BANK4=[
-["邊句最適合學術論文？","本研究旨在探討社交媒體對青少年睡眠質素的影響。",["我覺得玩手機好傷眼㗎。","大家唔好玩咁多手機啦！","手機真係好正。"],"學術語體要客觀精準。"],
-["邊句最適合政府公函？","敬請貴機構於本月三十日前回覆。",["快啲覆我啦唔該。","你哋記得覆呀。","唔覆就唔好怪我。"],"公函要正式得體。"],
+["邊句最適合學術論文？","本研究旨在探討社交媒體對青少年睡眠質素的影響。",["本研究覺得社交媒體對青少年睡眠有影響。","社交媒體對青少年睡眠嘅影響值得大家關注。","本文將會講下社交媒體點影響青少年瞓覺。"],"學術語體要客觀精準。"],
+["邊句最適合政府公函？","敬請貴機構於本月三十日前回覆。",["請貴機構盡快回覆，唔好遲。","希望貴機構可以喺限期前覆返我哋。","貴機構必須喺本月三十日前回覆，否則後果自負。"],"公函要正式得體。"],
 ["「歐化中文」常見問題係？","句子過長、被動濫用、代詞冗贅",["用繁體字","用標點","分段寫"],"歐化中文受英文句法影響過深。"],
 ["邊句有冗詞問題？","進行一個討論的動作",["討論問題","開會討論","深入討論"],"「進行一個……動作」係冗詞。"],
-["「滑坡謬誤」係指？","假設一小步必然導致極端後果",["引用權威","偷換概念","訴諸情感"],"滑坡係誇大連鎖後果。"],
-["「訴諸權威」謬誤係指？","只因權威人士講就當真理",["用數據證明","比較研究","引用原文"],"權威唔等於證據。"],
-["「偷換概念」係指？","論證中暗中改變詞語含義",["用比喻","舉例子","分段論述"],"偷換概念令論證失效。"],
-["「稻草人謬誤」係指？","歪曲對方觀點再攻擊",["攻擊人身","訴諸憐憫","循環論證"],"稻草人係打假靶。"],
-["文獻綜述嘅主要目的係？","梳理已有研究，指出共識、爭議與研究空白",["抄錄所有文獻","只寫自己意見","介紹作者生平"],"綜述要整合評述文獻。"],
-["執行摘要應該包括？","背景、方法、主要發現、建議",["全部原始數據","所有引用原文","作者日記"],"摘要要精簡完整。"],
-["學術引註嘅作用係？","交代出處，方便查證，避免抄襲",["令文章變長","顯示識好多字","代替論證"],"引註重學術誠信。"],
-["邊種講法最客觀？","數據顯示，兩組之間存在顯著差異。",["明眼人都知邊組好啲。","結果勁到爆。","唔使睇都知啦。"],"客觀表述靠數據。"],
-["商業企劃書最重要講清咩？","市場、產品、營運、財務與風險",["作者夢想","公司口號","員工花名"],"企劃要可行可評估。"],
-["專業書評應該包括？","內容概述、分析評價、理據與推薦對象",["只講好唔好睇","抄封面文字","作者八卦"],"書評要評論有據。"],
+["「滑坡謬誤」係指？","假設一小步必然導致極端後果",["用權威人士嘅說話代替證據","暗中改變詞語含義","用情緒煽動代替理據"],"滑坡係誇大連鎖後果。"],
+["「訴諸權威」謬誤係指？","只因權威人士講就當真理",["假設一小步必然導致極端後果","歪曲對方觀點再攻擊","用結論本身證明結論"],"權威唔等於證據。"],
+["「偷換概念」係指？","論證中暗中改變詞語含義",["因為未被證明為假就當係真","攻擊提出者而非論點本身","用情緒煽動代替理據"],"偷換概念令論證失效。"],
+["「稻草人謬誤」係指？","歪曲對方觀點再攻擊",["暗中改變詞語含義","假設一小步必然導致極端後果","只因權威人士講就當真理"],"稻草人係打假靶。"],
+["文獻綜述嘅主要目的係？","梳理已有研究，指出共識、爭議與研究空白",["按年份逐篇摘要，唔作比較","只引用支持自己論點嘅研究","介紹研究方法嘅歷史發展"],"綜述要整合評述文獻。"],
+["執行摘要應該包括？","背景、方法、主要發現、建議",["詳細方法步驟同統計公式","全部受訪者嘅逐字記錄","完整文獻綜述同參考書目"],"摘要要精簡完整。"],
+["學術引註嘅作用係？","交代出處，方便查證，避免抄襲",["列出參考資料，顯示閱讀量","標示引文位置，令版面更整齊","引用專家結論，代替自己分析"],"引註重學術誠信。"],
+["邊種講法最客觀？","數據顯示，兩組之間存在顯著差異。",["結果明顯顯示邊組表現較好。","兩組差異好大，值得留意。","數據證明咗我哋嘅睇法係啱嘅。"],"客觀表述靠數據。"],
+["商業企劃書最重要講清咩？","市場、產品、營運、財務與風險",["市場分析、品牌定位同推廣計劃","產品設計、生產流程同售後服務","團隊架構、辦公室選址同招聘計劃"],"企劃要可行可評估。"],
+["專業書評應該包括？","內容概述、分析評價、理據與推薦對象",["內容概述同作者生平介紹","文筆分析同銷量表現","同類作品比較同改編電影介紹"],"書評要評論有據。"],
 ["正式公函「此致」後面通常寫？","收信人／機構名稱",["自己花名","天氣","歌詞"],"此致後寫收函者。"],
-["批判閱讀政策文件時，先要問咩？","目標、理據、影響對象與執行方式",["字體靚唔靚","頁數多唔多","邊個打字"],"批判閱讀重理據影響。"],
-["「樣本偏誤」係指？","樣本不能代表整體，結論失真",["樣本太靚","數據太多","圖表太細"],"樣本偏誤影響推論。"],
-["邊句避免口語雜糅？","該措施有助提升市民的參與度。",["呢個措施幫到市民參與多啲。","咁樣市民會玩多啲。","大家一齊嚟啦。"],"書面語要規範。"],
-["「精準動詞」例子邊個最好？","分析數據",["搞數據","整數據","弄數據"],"分析比搞／整精準。"],
+["批判閱讀政策文件時，先要問咩？","目標、理據、影響對象與執行方式",["發布日期、負責部門同文件編號","政策名稱、宣傳口號同受眾反應","執行時間表、預算總額同宣傳方式"],"批判閱讀重理據影響。"],
+["「樣本偏誤」係指？","樣本不能代表整體，結論失真",["樣本數量太少，誤差較大","測量工具唔準確，數據有偏差","回應率太低，結果唔穩定"],"樣本偏誤影響推論。"],
+["邊句避免口語雜糅？","該措施有助提升市民的參與度。",["該措施令市民參與得更多。","呢項措施有助提升市民參與度。","措施推出後，市民參與明顯增加咗。"],"書面語要規範。"],
+["邊個動詞最精準咁表達「深入研究數據背後嘅規律」？","分析數據",["處理數據","整理數據","收集數據"],"分析指深入研究規律，比處理／整理／收集更精準。"],
 ["論點有層次係指？","由淺入深，逐層推進並回應反駁",["重複同一句","越多字越好","只講例子"],"層次同反駁處理重要。"],
-["比較兩種理論時，應該做咩？","指出各自假設、證據與局限",["只揀自己鍾意嗰個","邊個出名揀邊個","唔睇原文"],"比較要公平有據。"],
-["「訴諸情感」謬誤係指？","用情緒煽動代替理據",["用統計","用邏輯","用定義"],"情感唔等於證據。"],
-["學術寫作避免「我覺得」嘅原因係？","主觀感受唔係證據，要用理據支持",["字數太多","唔夠口語","冇標點"],"學術重證據。"],
-["邊個係商業／政府文體特點？","格式規範、措辭嚴謹、責任清晰",["自由抒情","大量俚語","隨意省略主語"],"公文重規範嚴謹。"],
+["比較兩種理論時，應該做咩？","指出各自假設、證據與局限",["比較邊個理論提出得早、引用得多","比較兩者用詞同寫作風格","比較邊個理論更符合常識同直覺"],"比較要公平有據。"],
+["「訴諸情感」謬誤係指？","用情緒煽動代替理據",["只因權威人士講就當真理","暗中改變詞語含義","用結論本身證明結論"],"情感唔等於證據。"],
+["學術寫作避免「我覺得」嘅原因係？","主觀感受唔係證據，要用理據支持",["第一人稱唔符合所有期刊格式","感受難以量化，唔方便比較","讀者會質疑作者嘅專業資格"],"學術重證據。"],
+["邊個係商業／政府文體特點？","格式規範、措辭嚴謹、責任清晰",["格式靈活、措辭親切、責任由收件人承擔","用詞嚴謹、內容保密、唔可以公開引用","格式規範、語氣強硬、必須即時執行"],"公文重規範嚴謹。"],
 ["「一致文體」係指？","全篇語域、格式、引用方式統一",["每段換風格","中英夾雜隨意","標點亂用"],"文體要一致。"],
-["研究計劃通常包括？","研究問題、文獻、方法、時間表與預期貢獻",["結果先行","作者自傳","廣告口號"],"計劃要完整可行。"],
-["邊句係客觀限定講法？","在現有樣本範圍內，結果顯示……",["所有人都必然……","永遠都係咁。","冇例外。"],"限定範圍更嚴謹。"],
-["文化評論寫作要避免咩？","未睇作品就下結論",["引用作品細節","交代背景","提出觀點"],"評論要建基於作品。"],
-["「邏輯謬誤」會令論證點？","即使前提真，結論亦未必成立",["更可信","更學術","更長"],"謬誤破壞推論。"],
-["正式電郵主旨應該點寫？","清楚交代事項，如「申請延期提交報告」",["你好","急！！！","（無主旨）"],"主旨要清楚。"]
+["研究計劃通常包括？","研究問題、文獻、方法、時間表與預期貢獻",["研究背景、作者資歷同預算","預期結果、發表計劃同宣傳安排","文獻回顧、團隊分工同會議記錄"],"計劃要完整可行。"],
+["邊句係客觀限定講法？","在現有樣本範圍內，結果顯示……",["在現有樣本範圍內，結果必然適用於所有人。","結果顯示，呢個現象喺任何情況下都成立。","樣本結果證明，結論冇任何例外。"],"限定範圍更嚴謹。"],
+["文化評論寫作要避免咩？","未睇作品就下結論",["只介紹劇情，唔作任何評價","用個人喜好代替分析理據","引用大量評論，唔提出自己觀點"],"評論要建基於作品。"],
+["「邏輯謬誤」會令論證點？","即使前提真，結論亦未必成立",["結論必然係假嘅","前提必然係假嘅","論證篇幅會變得更長"],"謬誤破壞推論。"],
+["正式電郵主旨應該點寫？","清楚交代事項，如「申請延期提交報告」",["延期申請","有關報告提交日期","請求協助處理報告"],"主旨要清楚。"]
 ];
 /* ---- 題庫擴充：中文各級＋大專英文 ---- */
 CHI_BANK0.push(
@@ -4230,8 +4538,8 @@ CHI_BANK1.push(
 ["「她的笑容像陽光一樣溫暖」用咗邊種修辭？","比喻",["擬人","反問","設問"],"笑容像陽光係比喻。"],
 ["寓言《守株待兔》嘅寓意係？","唔努力只等好運，唔會有收穫",["兔仔跑得快","種田好辛苦","樹樁好有用"],"守株待兔唔勞而獲唔可行。"],
 ["寓言《掩耳盜鈴》嘅寓意係？","自欺欺人冇用",["偷嘢要小心","鈴聲好吵","耳朵要保護"],"掩耳盜鈴自欺欺人。"],
-["記敘文六要素包括？","時間、地點、人物、起因、經過、結果",["顏色、聲音、味道、形狀、大小、重量","標題、作者、頁數、字數、標點、段落","開頭、歌詞、副歌、橋段、尾奏、結尾"],"記敘六要素。"],
-["書信結尾通常寫咩？","祝頌語、署名同日期",["稱呼","標題","目錄"],"結尾寫祝頌署名日期。"],
+["記敘文六要素包括？","時間、地點、人物、起因、經過、結果",["時間、地點、人物、事件、感受、結論","起因、經過、結果、人物、對話、描寫","標題、開頭、發展、高潮、結局、感想"],"記敘六要素。"],
+["書信結尾通常寫咩？","祝頌語、署名同日期",["祝頌語同稱呼","署名同稱呼","日期同標題"],"結尾寫祝頌署名日期。"],
 ["「馬虎」嘅近義詞係？","隨便／不認真",["認真","仔細","專心"],"馬虎即不認真。"]
 );
 CHI_BANK2.push(
@@ -4268,27 +4576,27 @@ CHI_BANK3.push(
 ["正反立論係指？","從正反兩面論證，全面有說服力",["只講正面","只講反面","唔講理據"],"正反立論全面。"],
 ["對比論證係指？","用相反事物對照突出論點",["用比喻","用數字","用故事"],"對比突出論點。"],
 ["專題文章寫作要先做咩？","搜集資料、訂立角度、組織結構",["即刻寫結論","抄一篇範文","只寫感受"],"專題先搜集組織。"],
-["評論文章同新聞報道最大分別係？","評論表立場，報道重事實",["評論唔使事實","報道表立場","冇分別"],"評論報道功能不同。"],
-["「語氣得體」係指？","按場合受眾用合適措辭",["越客氣越好冇訴求","越強硬越好","用最多成語"],"得體要合場合。"],
-["小說節錄分析人物，要留意咩？","言行、心理、與他人關係同環境烘托",["作者年齡","頁數","字體"],"人物分析多元。"],
-["深度散文常見特點係？","借景抒情、哲理反思",["只講笑話","只列數據","只寫對白"],"散文重抒情哲理。"],
+["評論文章同新聞報道最大分別係？","評論表立場，報道重事實",["評論篇幅較長，報道篇幅較短","評論用第一人稱，報道用第三人稱","評論只刊登喺報紙，報道只喺電視"],"評論報道功能不同。"],
+["「語氣得體」係指？","按場合受眾用合適措辭",["用詞越正式就越得體","語氣要溫和，唔可以提出要求","按自己身份寫，唔使理場合"],"得體要合場合。"],
+["小說節錄分析人物，要留意咩？","言行、心理、與他人關係同環境烘托",["情節發展、敘事角度同結局安排","時代背景、社會環境同文化氛圍","對話內容、心理活動同外貌描寫"],"人物分析多元。"],
+["深度散文常見特點係？","借景抒情、哲理反思",["記敘事件、交代人物同抒發感情","說明事理、列舉例子同歸納結論","描寫景物、營造氣氛同刻畫人物"],"散文重抒情哲理。"],
 ["文言詞「走」同現代漢語「走」分別係？","古義跑，今義行走",["完全一樣","古義坐，今義跑","古義食，今義飲"],"古今異義。"],
-["史傳文學特點係？","以人物傳記記歷史，兼具文學性",["純虛構小說","只列年表","只寫詩歌"],"史傳記人記事。"],
-["諸子散文特點係？","說理為主，善用比喻寓言",["只記戰爭","只寫情書","只列法律"],"諸子重說理。"],
-["遊記寫作重點係？","記遊覽見聞，抒發感受哲理",["只列路線","只寫票價","只寫天氣"],"遊記情景交融。"],
-["書序係指？","為書籍寫嘅序言，交代緣起內容",["書信地址","目錄","版權頁"],"書序交代緣起。"]
+["史傳文學特點係？","以人物傳記記歷史，兼具文學性",["以編年方式逐年記錄大事","以對話形式討論治國道理","以遊覽見聞抒發個人感受"],"史傳記人記事。"],
+["諸子散文特點係？","說理為主，善用比喻寓言",["記錄君王言行同朝廷大事","描寫山水景物同旅途見聞","講述神話傳說同民間故事"],"諸子重說理。"],
+["遊記寫作重點係？","記遊覽見聞，抒發感受哲理",["只記遊覽路線同景點名稱","以景物描寫為主，唔加入個人感受","介紹景點歷史同旅遊資訊為主"],"遊記情景交融。"],
+["書序係指？","為書籍寫嘅序言，交代緣起內容",["書信嘅地址同收信人資料","書籍嘅目錄同章節安排","作者嘅生平同其他作品介紹"],"書序交代緣起。"]
 );
 CHI_BANK4.push(
-["「循環論證」謬誤係指？","用結論本身證明結論",["引用數據","比較研究","定義概念"],"循環論證原地打轉。"],
-["「訴諸無知」謬誤係指？","因為未被證明為假，就當係真",["用證據證明","承認未知","提出假設"],"訴諸無知非證據。"],
-["「人身攻擊」謬誤係指？","攻擊提出者而非論點本身",["反駁論據","指出數據錯誤","比較理論"],"人身攻擊離題。"],
+["「循環論證」謬誤係指？","用結論本身證明結論",["歪曲對方觀點再攻擊","用情緒煽動代替理據","因為未被證明為假就當係真"],"循環論證原地打轉。"],
+["「訴諸無知」謬誤係指？","因為未被證明為假，就當係真",["用結論本身證明結論","攻擊提出者而非論點本身","暗中改變詞語含義"],"訴諸無知非證據。"],
+["「人身攻擊」謬誤係指？","攻擊提出者而非論點本身",["歪曲對方觀點再攻擊","只因權威人士講就當真理","假設一小步必然導致極端後果"],"人身攻擊離題。"],
 ["學術論文摘要通常唔應該包括？","未喺正文出現嘅新結論",["研究問題","方法","主要結果"],"摘要唔加新結論。"],
-["引用格式一致嘅重要性係？","方便查證，顯示學術規範",["令文章變長","顯示識字多","代替論證"],"引註要規範一致。"],
-["政策評估要睇咩？","目標達成、成本效益、副作用同公平性",["口號好唔好聽","官員名氣","文件頁數"],"政策評估多元。"],
-["邊句最適合正式公函結尾？","如有查詢，請與本署聯絡。",["有咩打俾我啦。","唔明就問啦。","就咁啦拜拜。"],"公函結尾正式。"],
+["引用格式一致嘅重要性係？","方便查證，顯示學術規範",["方便讀者快速閱讀全文","統一版面，令文章更美觀","顯示作者閱讀量同研究深度"],"引註要規範一致。"],
+["政策評估要睇咩？","目標達成、成本效益、副作用同公平性",["公眾滿意度、媒體報道同宣傳成效","執行進度、部門協調同文件紀錄","預算使用率、參加人數同活動場次"],"政策評估多元。"],
+["邊句最適合正式公函結尾？","如有查詢，請與本署聯絡。",["如有查詢，歡迎隨時搵我哋。","有問題嘅話，請打電話嚟問。","查詢請聯絡本署，唔該晒。"],"公函結尾正式。"],
 ["「冗詞」例子係？","作出一個決定嘅行動",["決定","作出決定","下決定"],"冗詞令句子臃腫。"],
-["批判閱讀要分辨咩？","事實、意見同推論",["字體、顏色、頁數","作者、編輯、印刷","標題、目錄、索引"],"分辨事實意見。"],
-["理論比較要交代咩？","假設、證據、解釋力同局限",["邊個出名","邊個寫得長","邊個用詞深"],"比較重假設證據。"]
+["批判閱讀要分辨咩？","事實、意見同推論",["背景、方法同結果","作者、讀者同出版者","標題、段落同標點"],"分辨事實意見。"],
+["理論比較要交代咩？","假設、證據、解釋力同局限",["提出年份、作者背景同引用次數","適用範圍、研究方法同數據來源","作者資歷、期刊排名同發表年份"],"比較重假設證據。"]
 );
 ENG_BANK4.push(
 ["「substantial」嘅意思係？","大量的／實質的",["含糊的","初步的","著名的"],"substantial = 大量／實質。"],
@@ -4297,29 +4605,261 @@ ENG_BANK4.push(
 ["「sophisticated」嘅意思係？","精密的／老練的",["大量的","著名的","根本的"],"sophisticated = 精密老練。"],
 ["「fundamental」嘅意思係？","根本的",["當代的","含糊的","初步的"],"fundamental = 根本的。"],
 ["「contemporary」嘅意思係？","當代的",["古代的","不可避免的","大量的"],"contemporary = 當代的。"],
-["邊句最適合學術寫作？","The data were analysed using regression models.",["We crunched the numbers somehow.","Numbers were looked at a bit.","I think the numbers are fine."],"學術寫作交代方法。"],
+["邊句最適合學術寫作？","The data were analysed using regression models.",["The data was analysed using regression models.","We analysed the data with regression models.","Regression models were used to look at the data."],"學術寫作交代方法。"],
 ["「in contrast」喺學術篇章嘅功能係？","表示對比",["舉例","總結","因果"],"in contrast 表對比。"],
 ["「consequently」嘅功能係？","表示結果",["對比","舉例","讓步"],"consequently 表結果。"],
 ["「nevertheless」嘅功能係？","讓步轉折（儘管如此）",["因果","舉例","並列"],"nevertheless 讓步轉折。"]
 );
+/* ---- 中文科程序題型：反問、配對、情境判斷，唔再淨係題庫直問 ---- */
+var CHI_MEASURE=rows(
+"魚|條\n貓|隻\n狗|隻\n鳥|隻\n鉛筆|支\n書|本\n車|輛\n花|朵\n紙|張\n星星|顆\n"+
+"樹|棵\n衣服|件\n鞋|對\n眼鏡|副\n鑰匙|把\n椅子|張\n桌子|張\n床|張\n房間|間\n學校|所\n"+
+"電影|場\n比賽|場\n山|座\n橋|座\n門|扇\n頭髮|根\n蘋果|個\n褲|條\n傘|把\n刀|把"
+).map(function(r){return {noun:r[0],m:r[1]}});
+var CHI_MEASURE_POOL=["條","隻","支","座","本","輛","朵","張","顆","根","扇","把","件","個","名","位","雙","對","副","套","間","所","場","陣","棵"];
+var CHI_MEASURE_ALT={"花":["支"],"車":["部","架"],"魚":["尾"],"書":["冊"],"紙":["頁"],"星星":["粒"],"蘋果":["隻"]};
+function measureDistractors(noun,ans){
+  var alt=CHI_MEASURE_ALT[noun]||[];
+  return sampleN(CHI_MEASURE_POOL,3,function(x){return x!==ans&&alt.indexOf(x)<0});
+}
+var CHI_STROKES=rows(
+"人|2\n大|3\n山|3\n口|3\n土|3\n天|4\n日|4\n月|4\n水|4\n木|4\n手|4\n心|4\n火|4\n"+
+"田|5\n目|5\n耳|6\n足|7\n金|8\n雨|8\n風|9\n香|9\n馬|10\n書|10\n鳥|11\n魚|11\n國|11\n港|12\n愛|13\n學|16\n龍|16"
+).map(function(r){return {ch:r[0],n:Number(r[1])}});
+var CHI_RADICALS=rows(
+"打|扌|手嘅動作\n河|氵|水\n樹|木|樹木／木材\n說|言|說話\n跑|足|腳嘅動作\n眼|目|眼睛\n"+
+"想|心|心情／思想\n燈|火|火／光\n地|土|土地\n銀|金|金屬\n媽|女|女性\n筆|竹|竹／文具\n"+
+"草|艹|草本植物\n蟲|虫|昆蟲\n鳥|鳥|鳥類\n魚|魚|魚類\n馬|馬|馬匹\n車|車|車輛\n"+
+"門|門|門戶\n雨|雨|天氣\n衣|衤|衣服\n飯|飠|食物\n貝|貝|錢財\n石|石|石頭\n"+
+"刀|刂|刀具\n弓|弓|弓箭\n力|力|力量\n頁|頁|頭部\n見|見|看見\n行|行|行走"
+).map(function(r){return {ch:r[0],rad:r[1],meaning:r[2]}});
+var CHI_IDIOMS=["一舉兩得","半途而廢","守株待兔","畫蛇添足","亡羊補牢","掩耳盜鈴","井底之蛙","雪中送炭",
+"錦上添花","對牛彈琴","狐假虎威","拔苗助長","全神貫注","高朋滿座","三心兩意","馬馬虎虎",
+"左顧右盼","門可羅雀","形單影隻","孤家寡人","破釜沉舟","臥薪嘗膽","胸有成竹","聞雞起舞",
+"三顧茅廬","負荊請罪","完璧歸趙","信口開河","言之有物","一言九鼎","出口成章","勤能補拙"];
+var CHI_RHETORIC={
+"比喻":["月亮像一隻小船","她的笑容像陽光一樣溫暖","時間像流水一樣匆匆","書本是知識的鑰匙"],
+"擬人":["小草向我點頭","風兒輕輕唱歌","太陽公公露出笑臉","星星眨著眼睛"],
+"排比":["我愛藍天，我愛大海，我愛高山","春天來了，花開了，鳥叫了，人笑了","他跑得快，他跳得高，他游得遠"],
+"誇張":["他的聲音大得連天都震動","這本書我看了一百遍","餓得可以吃下一頭牛","他的力氣大得可以舉起一座山"],
+"反問":["難道你唔明白嗎？","這麼簡單的道理，誰會不懂？","他這樣做，怎能算是朋友？"],
+"設問":["咩係幸福？幸福就係家人平安。","什麼是勇氣？勇氣是面對困難不退縮。","為什麼要讀書？讀書可以增廣見聞。"]};
+var CHI_CONNECTIVES=rows(
+"不但……而且……|遞進關係\n雖然……但是……|轉折關係\n因為……所以……|因果關係\n如果……就……|假設關係\n"+
+"只要……就……|條件關係\n一邊……一邊……|並列關係\n即使……也……|讓步關係\n無論……都……|條件關係\n"+
+"不僅……還……|遞進關係\n儘管……還是……|轉折關係"
+).map(function(r){return {pair:r[0],rel:r[1]}});
+var CHI_CLASSICAL=rows(
+"走|跑\n去|離開\n顧|回頭看\n謝|道歉／辭謝\n兵|武器／軍隊\n獄|案件／監獄\n目|眼睛\n首|頭\n"+
+"足|腳\n衣|衣服\n言|說話\n曰|說\n謂|叫做／對……說\n之|代詞（指所學等）\n者|……的人\n乎|疑問／感嘆語氣詞"
+).map(function(r){return {w:r[0],meaning:r[1]}});
+var CHI_WORKS=rows(
+"背影|朱自清\n荷塘月色|朱自清\n朝花夕拾|魯迅\n吶喊|魯迅\n駱駝祥子|老舍\n茶館|老舍\n"+
+"家|巴金\n繁星|冰心\n子夜|茅盾\n春蠶|茅盾\n圍城|錢鍾書\n邊城|沈從文\n雷雨|曹禺\n日出|曹禺"
+).map(function(r){return {title:r[0],author:r[1]}});
+var CHI_QUOTES=rows(
+"舉頭望明月，低頭思故鄉|《靜夜思》|李白|2\n春眠不覺曉，處處聞啼鳥|《春曉》|孟浩然|2\n"+
+"白日依山盡，黃河入海流|《登鸛雀樓》|王之渙|2\n欲窮千里目，更上一層樓|《登鸛雀樓》|王之渙|2\n"+
+"飛流直下三千尺，疑是銀河落九天|《望廬山瀑布》|李白|2\n會當凌絕頂，一覽眾山小|《望嶽》|杜甫|2\n"+
+"國破山河在，城春草木深|《春望》|杜甫|2\n海內存知己，天涯若比鄰|《送杜少府之任蜀州》|王勃|2\n"+
+"兩個黃鸝鳴翠柳，一行白鷺上青天|《絕句》|杜甫|2\n朝辭白帝彩雲間，千里江陵一日還|《早發白帝城》|李白|2\n"+
+"己所不欲，勿施於人|《論語》|孔子|3\n先天下之憂而憂，後天下之樂而樂|《岳陽樓記》|范仲淹|3\n"+
+"捨生而取義者也|《孟子》|孟子|3\n生於憂患，死於安樂|《孟子》|孟子|3\n"+
+"青，取之於藍，而青於藍|《勸學》|荀子|3\n師者，所以傳道、受業、解惑也|《師說》|韓愈|3\n"+
+"天行健，君子以自強不息|《周易》|《周易》|3\n路漫漫其修遠兮，吾將上下而求索|《離騷》|屈原|3\n"+
+"不以物喜，不以己悲|《岳陽樓記》|范仲淹|3\n山重水複疑無路，柳暗花明又一村|《遊山西村》|陸游|3"
+).map(function(r){return {line:r[0],source:r[1],author:r[2],min:Number(r[3])}});
+var CHI_THINKERS=rows(
+"孔子|仁、禮、恕道\n孟子|仁政、民貴君輕\n老子|道法自然、無為而治\n莊子|逍遙、齊物\n"+
+"荀子|隆禮重法、勸學積累\n韓非子|法治、嚴刑峻法\n墨子|兼愛、非攻\n孫子|知己知彼、百戰不殆"
+).map(function(r){return {name:r[0],claim:r[1]}});
+var CHI_FALLACY_SCENES=rows(
+"如果容許學生遲到五分鐘，下一步就會冇人準時，最後學校紀律全面崩潰。|滑坡謬誤\n"+
+"呢位諾貝爾獎得主話呢隻藥有效，所以一定有效，唔使睇臨床數據。|訴諸權威\n"+
+"對方主張適度監管，佢就反駁話全面禁止所有活動係唔合理嘅。|稻草人謬誤\n"+
+"呢本書係真理，因為書入面寫住自己係真理。|循環論證\n"+
+"冇人證明到外星人唔存在，所以外星人一定存在。|訴諸無知\n"+
+"佢學歷咁低，佢嘅經濟分析唔使睇都知係錯。|人身攻擊\n"+
+"諗下啲受害者幾咁可憐，你仲忍心反對呢個政策？|訴諸情感\n"+
+"佢講嘅「自由」由言論自由偷偷變成做任何事都唔受限制。|偷換概念"
+).map(function(r){return {scene:r[0],fallacy:r[1]}});
+var CHI_REGISTER=rows(
+"向教授申請延期交論文|敬請教授批准延期提交論文，不勝感激。|唔好意思教授，我想遲啲交論文得唔得？;教授，論文可否延期提交？;本人因事未能準時提交論文，敬請見諒。\n"+
+"回覆客戶投訴電郵|感謝您的意見，我們已即時跟進並會於三個工作天內回覆。|多謝你嘅意見，我哋會盡快處理。;收到投訴，我哋會查清楚再覆你。;對於造成不便，我們深感抱歉。\n"+
+"學術論文交代研究限制|本研究樣本僅限於本地大學生，結果未必能推論至其他群體。|今次研究只問咗大學生，結果未必啱所有人。;由於時間有限，本研究未能訪問所有人。;研究對象以大學生為主，結果應該適用於所有市民。\n"+
+"政府公函通知會議改期|原定會議改期舉行，敬請各與會者留意新安排。|會議改咗期，大家記得留意。;會議將會改期，請大家預留時間。;會議改期，唔好去錯地方。"
+).map(function(r){return {occasion:r[0],a:r[1],ds:r[2].split(";")}});
 function genChinese(level){
   var banks=[CHI_BANK0,CHI_BANK1,CHI_BANK2,CHI_BANK3,CHI_BANK4];
   var labels=["中文 · 小學初階","中文 · 小學進階","中文 · 初中","中文 · 高中","中文 · 大專"];
   var arts=["scroll","book","book","scroll","book"];
-  return bankQ(banks[level]||CHI_BANK4,arts[level]||"book",labels[level]||labels[4]);
+  var types=level===0?["bank","bank","measureFill","measureReverse","strokeCompare","strokeSame","radicalChar","radicalMeaning"]:
+    level===1?["bank","bank","idiomFill","rhetoricPick","connectiveRelation","measurePair","strokeCompare"]:
+    level===2?["bank","bank","classicalReverse","workByAuthor","quoteAuthor","idiomFill","rhetoricPick"]:
+    level===3?["bank","bank","quoteSource","quoteAuthor","thoughtMatch","classicalReverse","workByAuthor"]:
+    ["bank","bank","fallacyScene","registerPick","citationJudge"];
+  var type=pick(types);TYPE_TAG="chinese:"+type;
+  var label=labels[level]||labels[4],art=arts[level]||"book";
+  if(type==="bank"){
+    var item=bankQ(banks[level]||CHI_BANK4,art,label);
+    /* 量詞題干擾項即時刷新：唔再永遠係「條、隻、支、座」同一組 */
+    var mm=item.q.match(/一___([^」]+)」/);
+    if(mm&&item.a.length===1&&CHI_MEASURE_POOL.indexOf(item.a)>=0){
+      item.opts=shuffle([item.a].concat(measureDistractors(mm[1],item.a)));
+    }
+    return item;
+  }
+  if(type==="measureFill"){
+    var mf=pick(CHI_MEASURE);
+    return makeQ("「一___"+mf.noun+"」應該填邊個量詞？",mf.m,measureDistractors(mf.noun,mf.m),
+      mf.noun+"用「"+mf.m+"」：一"+mf.m+mf.noun+"。",art,label+" · 量詞");
+  }
+  if(type==="measureReverse"){
+    var mr=pick(CHI_MEASURE);
+    var wrongNouns=sampleN(CHI_MEASURE,3,function(x){return x.m!==mr.m}).map(function(x){return x.noun});
+    return makeQ("以下邊樣嘢通常用「"+mr.m+"」做量詞？",mr.noun,wrongNouns,
+      "一"+mr.m+mr.noun+"，"+mr.noun+"用「"+mr.m+"」做量詞。",art,label+" · 量詞");
+  }
+  if(type==="measurePair"){
+    var mp=pick(CHI_MEASURE);
+    var wrongPairs=sampleN(CHI_MEASURE,3,function(x){return x.noun!==mp.noun}).map(function(x){
+      var wrongM=pick(CHI_MEASURE_POOL.filter(function(m){return m!==x.m&&(CHI_MEASURE_ALT[x.noun]||[]).indexOf(m)<0}));
+      return "一"+wrongM+x.noun;
+    });
+    return makeQ("以下邊組量詞配搭正確？","一"+mp.m+mp.noun,wrongPairs,
+      "正確配搭係「一"+mp.m+mp.noun+"」。",art,label+" · 量詞");
+  }
+  if(type==="strokeCompare"||type==="strokeSame"){
+    var sorted=CHI_STROKES.slice().sort(function(a,b){return a.n-b.n});
+    if(type==="strokeCompare"){
+      for(var t=0;t<40;t++){
+        var start=ri(0,sorted.length-6);
+        var four=sampleN(sorted.slice(start,start+7),4);
+        var maxN=Math.max.apply(null,four.map(function(x){return x.n}));
+        var winners=four.filter(function(x){return x.n===maxN});
+        if(winners.length!==1)continue;
+        return makeQ("以下邊個字筆劃最多？",winners[0].ch,
+          four.filter(function(x){return x!==winners[0]}).map(function(x){return x.ch}),
+          four.map(function(x){return "「"+x.ch+"」"+x.n+"劃"}).join("、")+"，最多係「"+winners[0].ch+"」。",art,label+" · 筆劃");
+      }
+    }else{
+      var base=pick(CHI_STROKES);
+      var same=CHI_STROKES.filter(function(x){return x.ch!==base.ch&&x.n===base.n});
+      var near=CHI_STROKES.filter(function(x){return Math.abs(x.n-base.n)===1||Math.abs(x.n-base.n)===2});
+      if(same.length&&near.length>=3){
+        var ansS=pick(same);
+        return makeQ("以下邊個字同「"+base.ch+"」筆劃數目相同？",ansS.ch,
+          sampleN(near,3).map(function(x){return x.ch}),
+          "「"+base.ch+"」同「"+ansS.ch+"」都係"+base.n+"劃。",art,label+" · 筆劃");
+      }
+    }
+    TYPE_TAG="chinese:bank";return bankQ(banks[level]||CHI_BANK4,art,label);
+  }
+  if(type==="radicalChar"||type==="radicalMeaning"){
+    var rd=pick(CHI_RADICALS);
+    if(type==="radicalChar"){
+      var wrongChars=sampleN(CHI_RADICALS,3,function(x){return x.meaning!==rd.meaning}).map(function(x){return x.ch});
+      return makeQ("以下邊個字嘅部首同「"+rd.meaning+"」有關？",rd.ch,wrongChars,
+        "「"+rd.ch+"」嘅部首係「"+rd.rad+"」，同"+rd.meaning+"有關。",art,label+" · 部首");
+    }
+    var meanings=uniq(CHI_RADICALS.map(function(x){return x.meaning}));
+    return makeQ("「"+rd.ch+"」字嘅部首「"+rd.rad+"」同咩有關？",rd.meaning,othersOf(meanings,rd.meaning,3),
+      "「"+rd.rad+"」同"+rd.meaning+"有關，如「"+rd.ch+"」字。",art,label+" · 部首");
+  }
+  if(type==="idiomFill"){
+    var idiom=pick(CHI_IDIOMS),pos=pick([1,2,3]);
+    var masked=idiom.slice(0,pos)+"___"+idiom.slice(pos+1);
+    var wrongChars2=uniq(sampleN(CHI_IDIOMS,8,function(x){return x!==idiom})
+      .map(function(x){return x[pos]})).filter(function(c){
+        return c!==idiom[pos]&&CHI_IDIOMS.indexOf(idiom.slice(0,pos)+c+idiom.slice(pos+1))<0}).slice(0,3);
+    if(wrongChars2.length<3){TYPE_TAG="chinese:bank";return bankQ(banks[level]||CHI_BANK4,art,label)}
+    return makeQ("成語填空：「"+masked+"」空格應該填邊個字？",idiom[pos],wrongChars2,
+      "正確成語係「"+idiom+"」。",art,label+" · 成語");
+  }
+  if(type==="rhetoricPick"){
+    var cats=Object.keys(CHI_RHETORIC),cat=pick(cats);
+    var correctS=pick(CHI_RHETORIC[cat]);
+    var wrongS=sampleN(cats,3,function(c){return c!==cat}).map(function(c){return pick(CHI_RHETORIC[c])});
+    return makeQ("以下邊句用咗「"+cat+"」修辭？",correctS,wrongS,
+      "「"+correctS+"」用咗"+cat+"修辭。",art,label+" · 修辭");
+  }
+  if(type==="connectiveRelation"){
+    var cn=pick(CHI_CONNECTIVES);
+    var rels=uniq(CHI_CONNECTIVES.map(function(x){return x.rel}));
+    return makeQ("關聯詞「"+cn.pair+"」表示咩關係？",cn.rel,othersOf(rels,cn.rel,3),
+      "「"+cn.pair+"」表示"+cn.rel+"。",art,label+" · 關聯詞");
+  }
+  if(type==="classicalReverse"){
+    var cw=pick(CHI_CLASSICAL);
+    var wrongW=sampleN(CHI_CLASSICAL,3,function(x){return x.w!==cw.w}).map(function(x){return x.w});
+    return makeQ("文言文入面，邊個字解作「"+cw.meaning+"」？",cw.w,wrongW,
+      "文言文「"+cw.w+"」解作"+cw.meaning+"。",art,label+" · 文言文");
+  }
+  if(type==="workByAuthor"){
+    var wk=pick(CHI_WORKS);
+    var wrongWorks=sampleN(CHI_WORKS,3,function(x){return x.author!==wk.author})
+      .map(function(x){return "《"+x.title+"》"});
+    return makeQ("以下邊部係"+wk.author+"嘅作品？","《"+wk.title+"》",wrongWorks,
+      "《"+wk.title+"》係"+wk.author+"嘅作品。",art,label+" · 現代文學");
+  }
+  if(type==="quoteAuthor"||type==="quoteSource"){
+    var qpool=CHI_QUOTES.filter(function(x){return x.min<=level});
+    var qt=pick(qpool);
+    if(type==="quoteSource"){
+      var sources=uniq(qpool.map(function(x){return x.source}));
+      return makeQ("名句「"+qt.line+"」出自邊部作品？",qt.source,othersOf(sources,qt.source,3),
+        "呢句出自"+qt.author+"嘅"+qt.source+"。",art,label+" · 名句");
+    }
+    var wrongLines=sampleN(qpool,3,function(x){return x.author!==qt.author}).map(function(x){return x.line});
+    if(wrongLines.length<3){TYPE_TAG="chinese:bank";return bankQ(banks[level]||CHI_BANK4,art,label)}
+    return makeQ("以下邊句名句出自"+qt.author+"？",qt.line,wrongLines,
+      "「"+qt.line+"」出自"+qt.author+"嘅"+qt.source+"。",art,label+" · 名句");
+  }
+  if(type==="thoughtMatch"){
+    var th=pick(CHI_THINKERS);
+    if(Math.random()<.5){
+      var names=CHI_THINKERS.map(function(x){return x.name});
+      return makeQ("邊位思想家主張「"+th.claim+"」？",th.name,othersOf(names,th.name,3),
+        th.name+"主張"+th.claim+"。",art,label+" · 諸子思想");
+    }
+    var claims=CHI_THINKERS.map(function(x){return x.claim});
+    return makeQ(th.name+"嘅核心主張係？",th.claim,othersOf(claims,th.claim,3),
+      th.name+"主張"+th.claim+"。",art,label+" · 諸子思想");
+  }
+  if(type==="fallacyScene"){
+    var fs=pick(CHI_FALLACY_SCENES);
+    var fallacies=uniq(CHI_FALLACY_SCENES.map(function(x){return x.fallacy}));
+    return makeQ("「"+fs.scene+"」呢種論證犯咗邊種邏輯謬誤？",fs.fallacy,othersOf(fallacies,fs.fallacy,3),
+      "呢個例子係"+fs.fallacy+"。",art,label+" · 邏輯謬誤");
+  }
+  if(type==="citationJudge"){
+    var cj=pick([
+      ["論文引用網上文章嘅段落，但冇註明出處，屬於？","抄襲／學術不誠實",["合理引用","二次創作","公共領域使用"],"引用必須註明出處，否則屬抄襲。"],
+      ["將他人研究結果改寫成自己嘅文字，並註明出處，屬於？","規範轉述（paraphrase）",["抄襲","自我抄襲","偽造數據"],"改寫加引註係規範轉述。"],
+      ["研究數據唔符合假設，研究者刪走不利數據先發表，屬於？","選擇性報告／數據操縱",["合理篩選","數據清洗","同行評審"],"刪走不利數據係數據操縱。"],
+      ["引用自己已發表論文嘅內容但冇說明，屬於？","自我抄襲",["合理引用","文獻綜述","二次分析"],"重用自己已發表內容亦要說明，否則屬自我抄襲。"]]);
+    return makeQ(cj[0],cj[1],cj[2],cj[3],art,label+" · 學術誠信");
+  }
+  if(type==="registerPick"){
+    var rg=pick(CHI_REGISTER);
+    return makeQ(rg.occasion+"，邊句最得體？",rg.a,rg.ds,
+      "最得體嘅講法係：「"+rg.a+"」",art,label+" · 語域文體");
+  }
+  TYPE_TAG="chinese:bank";
+  return bankQ(banks[level]||CHI_BANK4,art,label);
 }
 /* ================= 十四科 ================= */
 var GAMES=[
 {id:"hkhist",name:"香港歷史",cat:"香港",odds:6.0,diff:5,icon:"港",color:"#d90429",type:"quiz",count:"1,500+",hot:1,chance:"小學至大專程度",desc:"開埠、日佔、回歸：人物、條約、制度、原因影響，唔止考年份。",gen:function(l){return eventQuestion(HK_EVENTS,l,"harbour","香港歷史",HK_FACTS)}},
 {id:"hkmusic",name:"香港樂壇歷史",cat:"香港",odds:6.0,diff:5,icon:"樂",color:"#ff2e88",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"按程度分級：小學識歌手金曲、初中樂壇歷史同詞曲編監、高中粵語協音同社會語境、大專產業同文化研究。",gen:genMusic},
-{id:"hkmap",name:"香港地圖",cat:"香港",odds:6.0,diff:5,icon:"圖",color:"#00b8a9",type:"quiz",count:"2,500+",hot:1,chance:"小學至大專程度",desc:"十八區地標、港鐵下一站、轉車站同方位，行勻全港唔使開地圖。",gen:genMap},
+{id:"hkmap",name:"香港地圖",cat:"香港",odds:6.0,diff:5,icon:"圖",color:"#00b8a9",type:"quiz",count:"2,500+",hot:1,chance:"小學至大專程度",desc:"十八區地標、鄰近地區、港鐵站序、轉車規劃同方位，選項全部係相近地區同附近車站，唔靠排除法。",gen:genMap},
 {id:"hkfilm",name:"香港電影",cat:"香港",odds:6.0,diff:5,icon:"影",color:"#e84393",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"按程度分級：小學識角色巨星、初中港片史同視聽語言、高中類型美學同作者論、大專產業理論同跨文化研究。",gen:genFilm},
 {id:"worldhist",name:"世界歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"世",color:"#3867d6",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"奧運、工業革命、兩次大戰、登月：人物、制度、導火線同影響。",gen:function(l){return eventQuestion(WORLD_EVENTS,l,"globe","世界歷史",WORLD_FACTS)}},
 {id:"chinahist",name:"中國歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"中",color:"#e84118",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"夏商周到改革開放：朝代、制度、改革、戰爭同科技文化。",gen:function(l){return eventQuestion(CHINA_EVENTS,l,"palace","中國歷史",CHINA_FACTS)}},
 {id:"figures",name:"歷史人物功績",cat:"歷史人物",odds:6.0,diff:5,icon:"人",color:"#8854d0",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"孔子、牛頓、居里夫人、袁隆平……邊位做過咩功績，邊位出生得早。",gen:genFigures},
 {id:"math",name:"數學",cat:"語文數學",odds:6.0,diff:5,icon:"數",color:"#f7b731",type:"quiz",count:"10,000+",hot:1,chance:"小學至大專程度",desc:"按課程分級：小學運算度量、初中代數幾何概率、高中函數圓排列組合同 M1/M2、大專微積分線代統計。",gen:genMath},
 {id:"english",name:"英文",cat:"語文數學",odds:6.0,diff:5,icon:"英",color:"#2d98da",type:"quiz",count:"3,000+",chance:"小學至大專程度",desc:"按課程分級：小學詞彙文法、初中時態被動條件句、高中倒裝分詞同語氣推斷、大專學術英語。",gen:genEnglish},
-{id:"chinese",name:"中文",cat:"語文數學",odds:6.0,diff:5,icon:"文",color:"#c0392b",type:"quiz",count:"230+",hot:1,chance:"小學至大專程度",desc:"新科目：量詞成語修辭、文言文、現代文分析，去到大專學術中文同邏輯謬誤。",gen:genChinese},
+{id:"chinese",name:"中文",cat:"語文數學",odds:6.0,diff:5,icon:"文",color:"#c0392b",type:"quiz",count:"1,000+",hot:1,chance:"小學至大專程度",desc:"量詞配對、成語填空、修辭反問、文言文、名句出處，去到大專學術中文、語域同邏輯謬誤情境。",gen:genChinese},
 {id:"physics",name:"物理",cat:"科學科技",odds:6.0,diff:5,icon:"物",color:"#6c5ce7",type:"quiz",count:"3,000+",chance:"小學至大專程度",desc:"速度、電路、波動、力學、能量同半衰期，大專程度加圓周運動同電容器。",gen:genPhysics},
 {id:"biology",name:"生物",cat:"科學科技",odds:6.0,diff:5,icon:"生",color:"#20bf6b",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"動物分類、人體器官、細胞、食物鏈、遺傳概率同 DNA 轉錄。",gen:genBiology},
 {id:"chemistry",name:"化學",cat:"科學科技",odds:6.0,diff:5,icon:"化",color:"#fa8231",type:"quiz",count:"1,500+",chance:"小學至大專程度",desc:"元素符號、化合物、酸鹼 pH 計算、氧化數、電子排佈同摩爾計算。",gen:genChemistry},
@@ -4347,33 +4887,96 @@ function questionEntities(item){
   return uniq(found);
 }
 function normQ(q){return q.replace(/[\s，。？！、：；「」『』《》（）()·…—-]/g,"").toLowerCase()}
+/* 題型簽名：將題幹入面嘅主角（歌名／地名／人名／數字／英文詞）抹走，
+   剩低嘅句式就係題型。同一科10題入面，同一題型盡量只出一次，
+   唔再10條有4、5條都係同一種問法。 */
+var TYPE_STRIP=null;
+function typeStripNames(){
+  if(TYPE_STRIP)return TYPE_STRIP;
+  var names=[];
+  DISTRICTS.forEach(function(d){names.push(d.name)});
+  LANDMARKS.forEach(function(x){names.push(x.name)});
+  MTR_LINES.forEach(function(l){names.push(l.name);l.st.forEach(function(st){names.push(st)})});
+  FIGURES.forEach(function(f){names.push(f.name);names.push(f.origin);names.push(f.field)});
+  SONGS.forEach(function(x){names.push(x.title);names.push(x.singer)});
+  FILMS.forEach(function(x){names.push(x.title);x.director.split("、").forEach(function(d){names.push(d)})});
+  GROUPS.forEach(function(g){names.push(g.name);g.members.forEach(function(m){names.push(m)})});
+  LYRICISTS.forEach(function(x){names.push(x.lyricist);names.push(x.title);names.push(x.singer)});
+  FILM_CAST.forEach(function(c){names.push(c.actor);names.push(c.role);names.push(c.film)});
+  HK_EVENTS.concat(WORLD_EVENTS,CHINA_EVENTS).forEach(function(e){names.push(e.t);if(e.place)names.push(e.place)});
+  TYPE_STRIP=uniq(names).filter(function(n){return n&&n.length>=2}).sort(function(a,b){return b.length-a.length});
+  return TYPE_STRIP;
+}
+var TYPE_STRIP_RE=null;
+function questionSignature(q){
+  var s=q.replace(/「[^」]*」/g,"「」").replace(/《[^》]*》/g,"《》").replace(/"[^"]*"/g,'""');
+  if(!TYPE_STRIP_RE){
+    TYPE_STRIP_RE=new RegExp(typeStripNames().map(function(n){
+      return n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|"),"g");
+  }
+  return s.replace(TYPE_STRIP_RE,"·")
+    .replace(/[0-9]+(\.[0-9]+)?/g,"#").replace(/[A-Za-z]+/g,"W");
+}
+function questionTypeKey(item){
+  var t=item.type||"";
+  /* 程序生成題型用標籤分型；題庫題（bank／fact）再用句式簽名細分，
+     例如中文量詞、筆劃、成語意思各自算一種題型 */
+  if(t&&!/:(bank|fact)$/.test(t))return t;
+  return t+"|"+questionSignature(item.q);
+}
 function getQuestion(game,level){
   if(!usedQuestions[game.id])usedQuestions[game.id]={};
   var used=usedQuestions[game.id];
   var inSession=typeof session!=="undefined"&&session&&!session.completed;
   var isSessionGame=inSession&&session.gameId===game.id;
   if(isSessionGame&&!session.seen){session.seen={};session.seenQ={}}
+  if(isSessionGame&&!session.typeCounts)session.typeCounts={};
+  function drawOne(){
+    return level>=4?(genTertiary(game.id)||game.gen(level)):game.gen(level);
+  }
+  function acceptable(item){
+    var key=item.q+"|"+item.opts.slice().sort().join("/")+"|"+item.a;
+    if(used[key])return null;
+    if(inSession&&session.seen){
+      if(session.seenQ[normQ(item.q)])return null;
+      var ents=questionEntities(item);
+      for(var j=0;j<ents.length;j++){if(session.seen[ents[j]])return null}
+      item._ents=ents;
+    }
+    item._key=key;
+    return item;
+  }
   for(var round=0;round<2;round++){
-    for(var i=0;i<500;i++){
-      var item=level>=4?(genTertiary(game.id)||game.gen(level)):game.gen(level);
-      var key=item.q+"|"+item.opts.slice().sort().join("/")+"|"+item.a;
-      if(used[key])continue;
-      if(inSession&&session.seen){
-        if(session.seenQ[normQ(item.q)])continue;
-        var ents=questionEntities(item),clash=false;
-        for(var j=0;j<ents.length;j++){if(session.seen[ents[j]]){clash=true;break}}
-        if(clash)continue;
-        if(isSessionGame){
-          session.seenQ[normQ(item.q)]=1;
-          ents.forEach(function(e){session.seen[e]=1});
-        }
+    /* 本科10題：生成一批候選，揀今輪出得最少嘅題型（同分就隨機），
+       同一題型要等其他題型都出過先會再出現 */
+    var batch=isSessionGame?64:1,best=null,bestScore=1e9,tried=0;
+    for(var i=0;i<500&&tried<batch;i++){
+      var item=acceptable(drawOne());
+      if(!item)continue;
+      tried++;
+      var score=0;
+      if(isSessionGame){
+        var tk=questionTypeKey(item);
+        item._tk=tk;
+        score=(session.typeCounts[tk]||0)*100+Math.random();
+        if(score<1){best=item;break} /* 未出過嘅題型，即刻用 */
       }
-      used[key]=1;item.usedCount=Object.keys(used).length;return item;
+      if(score<bestScore){bestScore=score;best=item}
+    }
+    if(best){
+      used[best._key]=1;best.usedCount=Object.keys(used).length;
+      if(isSessionGame){
+        session.seenQ[normQ(best.q)]=1;
+        (best._ents||[]).forEach(function(e){session.seen[e]=1});
+        session.typeCounts[best._tk]=(session.typeCounts[best._tk]||0)+1;
+      }
+      delete best._key;delete best._ents;delete best._tk;
+      return best;
     }
     /* 全局題庫抽到接近用盡：重置全局紀錄，但本科10題嘅不重複紀錄保留 */
     usedQuestions[game.id]={};used=usedQuestions[game.id];
   }
-  var last=level>=4?(genTertiary(game.id)||game.gen(level)):game.gen(level);last.usedCount=Object.keys(used).length;return last;
+  var last=drawOne();last.usedCount=Object.keys(used).length;return last;
 }
 
 /* ================= 狀態 ================= */
