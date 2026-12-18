@@ -966,17 +966,145 @@ var GROUPS=rows(
 "農夫|1|陸永,鄭詩君\nShine|1|徐天佑,黃又南\nat17|0|盧凱彤,林二汶\nRaidas|1|黃耀光,陳德彰\n"+
 "太極樂隊|0|雷有輝,雷有曜,鄧建明,劉賢德,盛旦華,唐奕聰,朱翰博\n溫拿樂隊|1|譚詠麟,鍾鎮濤,彭健新,葉智強,陳友"
 ).map(function(r){return {name:r[0],countOk:r[1]==="1",members:r[2].split(",")}});
+/* ---- 音樂科課程分級題庫 ---- */
+var MUS_BANK0=[
+["《海闊天空》係邊隊樂隊嘅代表作？","Beyond",["草蜢","Twins","Dear Jane"],"Beyond《海闊天空》家喻戶曉。"],
+["《半斤八兩》係邊位歌手嘅經典歌？","許冠傑",["張國榮","陳奕迅","姜濤"],"許冠傑《半斤八兩》講打工仔心聲。"],
+["《富士山下》係邊位歌手唱嘅？","陳奕迅",["容祖兒","羅文","許冠傑"],"陳奕迅《富士山下》。"],
+["《我的驕傲》係邊位歌手唱嘅？","容祖兒",["梅艷芳","陳慧嫻","謝安琪"],"容祖兒《我的驕傲》。"],
+["MIRROR 係邊種組合？","男子組合（男團）",["女子組合","搖滾樂隊","合唱團"],"MIRROR 係香港男子組合。"],
+["《恭喜恭喜》通常喺邊個節日聽到？","農曆新年",["聖誕節","中秋節","端午節"],"《恭喜恭喜》係賀年歌。"],
+["《獅子山下》最主要傳達咩精神？","努力奮鬥、同舟共濟",["傷心失戀","恐怖驚嚇","搞笑玩樂"],"《獅子山下》講香港人奮鬥精神。"],
+["《海闊天空》俾人咩感覺？","熱血勵志",["溫馨搖籃曲","悲傷哭泣","恐怖陰森"],"《海闊天空》熱血勵志。"],
+["一首歌速度好快、節奏強勁，通常俾人咩感覺？","興奮有活力",["想瞓覺","好傷心","好安靜"],"快歌多數令人興奮。"],
+["4/4 拍係指每一小節有幾多拍？","4 拍",["2 拍","3 拍","8 拍"],"4/4 即每小節四拍。"],
+["2/4 拍係指每一小節有幾多拍？","2 拍",["4 拍","6 拍","1 拍"],"2/4 即每小節兩拍。"],
+["邊首係畢業／勵志金曲常見主題？","珍惜友誼、追尋夢想",["煮飯方法","天氣預報","交通規則"],"畢業歌多講友誼同夢想。"],
+["《真的愛你》主要歌頌邊位？","母親",["父親節禮物","老師","朋友"],"《真的愛你》歌頌母愛。"],
+["張國榮嘅代表作包括邊首？","《Monica》",["《富士山下》","《海闊天空》","《我的驕傲》"],"《Monica》係張國榮代表作。"],
+["羅文以邊類歌曲聞名？","電視劇主題曲／中氣十足嘅演唱",["饒舌","電子舞曲","兒歌合唱"],"羅文唱過好多電視主題曲。"],
+["兒歌通常有咩特點？","旋律簡單、歌詞易記",["歌詞好長好深","冇旋律","只用英文"],"兒歌簡單易唱。"],
+["邊個係 MIRROR 成員？","姜濤",["張國榮","許冠傑","羅文"],"姜濤係 MIRROR 成員。"],
+["《蒙著嘴說愛你》係邊位歌手唱嘅？","姜濤",["盧瀚霆","呂爵安","陳卓賢"],"姜濤《蒙著嘴說愛你》。"],
+["聽副歌揀歌名：副歌係全首歌邊部分？","最易記、最突出嘅部分",["最開頭冇歌詞部分","最尾淡出部分","間奏獨奏部分"],"副歌通常最突出易記。"],
+["溫馨嘅歌通常速度點？","較慢、柔和",["極快、吵鬧","冇節奏","只用鼓聲"],"溫馨歌多慢而柔和。"]
+];
+var MUS_BANK1=[
+["一首流行曲最開頭、未入歌詞嘅部分叫咩？","前奏（Intro）",["副歌（Chorus）","橋段（Bridge）","尾奏（Outro）"],"Intro 係前奏。"],
+["主歌嘅英文係？","Verse",["Chorus","Bridge","Outro"],"Verse 係主歌。"],
+["副歌嘅英文係？","Chorus",["Verse","Intro","Bridge"],"Chorus 係副歌。"],
+["連接主歌同副歌、推高情緒嘅部分叫？","導歌（Pre-Chorus）",["尾奏","前奏","獨白"],"Pre-Chorus 係導歌。"],
+["副歌之後出現、帶出變化嘅段落叫？","橋段（Bridge）",["前奏","主歌","標題"],"Bridge 係橋段。"],
+["歌曲最後淡出／結束部分叫？","尾奏（Outro）",["前奏","導歌","副歌"],"Outro 係尾奏。"],
+["Beyond 係邊種組合？","搖滾樂隊",["女子組合","男團偶像","合唱團"],"Beyond 係搖滾樂隊。"],
+["Twins 係邊種組合？","女子組合",["搖滾樂隊","男團","管弦樂團"],"Twins 係女子組合。"],
+["草蜢係邊種組合？","男子組合／唱跳組合",["女子組合","管弦樂團","兒歌合唱團"],"草蜢係男子唱跳組合。"],
+["Dear Jane 同 Supper Moment 都係咩？","香港樂隊",["女子組合","電視台","頒獎禮"],"兩者都係香港樂隊。"],
+["「叱咤樂壇流行榜頒獎典禮」由邊間電台主辦？","商業電台",["香港電台","無綫電視","新城電台"],"叱咤由商台主辦。"],
+["「十大中文金曲」由邊間機構主辦？","香港電台",["商業電台","無綫電視","唱片公司聯會"],"十大中文金曲由港台主辦。"],
+["《天梯》主要講咩主題？","愛情／相守",["環保","交通","煮食"],"《天梯》講相守愛情。"],
+["填金句：「原諒我這一生不羈放縱愛___」","自由",["金錢","名利","安靜"],"《海闊天空》歌詞：愛自由。"],
+["填金句：「誰能憑愛意要富士山___」","私有",["搬走","融化","升高"],"《富士山下》歌詞：要富士山私有。"],
+["邊種樂器靠撥弦、聲音溫暖，常見於民謠？","木結他",["爵士鼓","電結他","小號"],"木結他聲音溫暖。"],
+["邊種樂器插電後聲音可以好勁、好扭曲？","電結他",["木結他","鋼琴","小提琴"],"電結他可加效果器。"],
+["流行曲入面負責穩定節拍嘅通常係？","爵士鼓",["弦樂","鋼琴獨奏","口琴"],"鼓負責節拍。"],
+["弦樂喺流行曲入面常俾人咩感覺？","抒情、宏大",["搞笑","恐怖","機械"],"弦樂令歌曲抒情宏大。"],
+["鋼琴喺抒情歌入面通常擔當咩角色？","伴奏／旋律鋪墊",["只打節拍","只做音效","冇作用"],"鋼琴常作伴奏鋪墊。"],
+["一首歌主題係「追夢」，副歌最可能出現邊類字眼？","堅持、理想、未來",["放棄、瞓覺、忘記","煮飯、買餸","塞車、遲到"],"追夢歌講堅持理想。"],
+["邊隊係香港代表性樂隊？","Beyond",["Twins","COLLAR","ERROR"],"Beyond 係代表性樂隊。"],
+["歌曲結構一般次序係？","前奏→主歌→導歌→副歌",["副歌→前奏→尾奏→主歌","尾奏→橋段→前奏","主歌→尾奏→前奏"],"一般由前奏入主歌再到副歌。"],
+["頒獎禮「至尊歌曲大獎」係邊個頒獎禮嘅獎項？","叱咤樂壇流行榜頒獎典禮",["十大中文金曲","金像獎","金馬獎"],"至尊歌曲係叱咤獎項。"]
+];
+var MUS_BANK2=[
+["70年代粵語流行曲普及，邊位歌手貢獻好大？","許冠傑",["姜濤","林家謙","陳卓賢"],"許冠傑推動粵語流行曲。"],
+["80年代香港樂壇黃金時代，邊啲係代表歌手？","譚詠麟、張國榮、梅艷芳",["MIRROR、COLLAR","Dear Jane、Supper Moment","林家謙、湯令山"],"80年代代表係譚張梅等。"],
+["80年代好多香港流行曲改編自邊度嘅歌？","日本",["韓國偶像團","印度","巴西"],"當年日本改編歌潮盛行。"],
+["90年代「四大天王」係指邊四位？","張學友、劉德華、黎明、郭富城",["譚詠麟、張國榮、梅艷芳、陳百強","陳奕迅、古巨基、謝霆鋒、容祖兒","姜濤、盧瀚霆、呂爵安、陳卓賢"],"四大天王係張劉黎郭。"],
+["2000年代 K 歌文化興起，邊位歌手情歌影響好大？","陳奕迅",["許冠傑","羅文","溫拿樂隊"],"陳奕迅情歌影響深遠。"],
+["2010年代末至2020年代，邊種現象明顯？","獨立音樂同串流平台興起",["黑膠完全消失冇人聽歌","電視主題曲壟斷","卡式帶回歸主流"],"串流同獨立音樂興起。"],
+["作曲人負責咩？","創作旋律",["填寫歌詞","安排樂器編排","統籌錄音製作"],"作曲負責旋律。"],
+["填詞人負責咩？","撰寫歌詞",["創作旋律","混音","設計唱片封面"],"填詞負責歌詞。"],
+["編曲人負責咩？","安排樂器、和聲與整體編排",["只寫歌詞","只唱歌","只賣唱片"],"編曲安排樂器編排。"],
+["監製負責咩？","統籌歌曲製作方向與質素",["只填詞","只跳舞","只設計海報"],"監製統籌製作。"],
+["林夕主要係邊個崗位嘅代表人物？","填詞人",["作曲人","編曲人","鼓手"],"林夕係著名填詞人。"],
+["黃偉文主要係邊個崗位嘅代表人物？","填詞人",["作曲人","監製兼鼓手","唱片店老闆"],"黃偉文係填詞人。"],
+["顧嘉煇主要係邊個崗位嘅代表人物？","作曲人",["填詞人","歌手偶像","編舞"],"顧嘉煇係作曲家。"],
+["黃霑喺樂壇以咩聞名？","填詞（亦有作曲）",["跳唱偶像","鼓手","唱片零售"],"黃霑係著名填詞人。"],
+["Ballad 係指邊種曲風？","抒情慢歌",["饒舌","電子舞曲","重金屬"],"Ballad 係抒情歌。"],
+["Hip-Hop 嘅特點係？","饒舌（rap）同強勁節拍",["弦樂慢歌","冇節拍清唱","歌劇唱腔"],"Hip-Hop 重 rap 同節拍。"],
+["R&B 嘅特點係？","節奏藍調、轉音同律動感",["純管弦樂","民謠木結他","軍樂步操"],"R&B 重律動轉音。"],
+["歌詞「忘掉種過的花」用咗咩修辭意象？","比喻（以花喻過去感情）",["排比","反問","誇張到冇可能"],"以花比喻過去。"],
+["歌詞押韻嘅作用係？","令歌詞易記、順口、有音樂感",["令歌詞變長","避免旋律","增加標點"],"押韻令歌詞順口易記。"],
+["電視劇主題曲喺70至80年代有咩作用？","令粵語歌深入家庭觀眾",["取代所有唱片","令歌手唔使出碟","只播廣告"],"主題曲推廣粵語歌。"],
+["90年代原創歌運動想推動咩？","本地原創作品，減少改編歌",["全部改編外國歌","取消頒獎禮","只唱英文歌"],"原創運動推動本地創作。"],
+["新世代男團／女團興起同咩有關？","選秀節目、社交媒體同串流平台",["黑膠唱片","電台派台壟斷","卡拉OK版稅"],"選秀同社交媒體推動新世代。"],
+["邊位係標誌性編曲／監製人物？","雷頌德",["林夕","黃偉文","鄭國江"],"雷頌德係編曲監製。"],
+["Edward Chan 喺樂壇主要崗位係？","作曲／編曲／監製",["填詞人","偶像歌手","舞者"],"Edward Chan 係音樂製作人。"]
+];
+var MUS_BANK3=[
+["廣東話有「九聲六調」，填詞時最重要配合咩？","字音聲調同旋律高低（協音）",["歌詞字數越少越好","全部用英文","唔理聲調"],"粵語填詞要協音。"],
+["「倒字／拗音」係指咩？","歌詞聲調同旋律唔夾，聽落似另一隻字",["歌詞倒轉寫","歌手唱錯名","旋律太高"],"倒字係聲調唔夾。"],
+["0243 填詞概念主要用嚟做咩？","標示粵語聲調音高，幫助協音填詞",["計算唱片銷量","編排舞蹈","設計封面"],"0243 幫填詞協音。"],
+["《獅子山下》反映邊種香港社會精神？","基層奮鬥、同舟共濟",["移民離別","都市孤獨","消費主義"],"獅子山精神講奮鬥。"],
+["《囍帖街》借一條街嘅變遷講咩？","舊區重建、回憶消逝與放下",["結婚擺酒流程","交通擠塞","買樓投資"],"囍帖街講變遷放下。"],
+["《海闊天空》喺社會語境入面常被點理解？","追求自由、堅持理想",["慶祝新年","歌頌母愛","講失戀"],"海闊天空講自由理想。"],
+["轉調（Key Change）喺歌曲入面通常有咩作用？","推高情緒，令尾段更有力量",["令歌變短","避免副歌","減少樂器"],"轉調推高情緒。"],
+["Dynamics（動態起伏）係指咩？","音量強弱變化",["歌詞字數","拍子速度","唱片銷量"],"Dynamics 係強弱變化。"],
+["和音（Harmony）嘅作用係？","豐富人聲層次，襯托主旋律",["取代主唱","只打節拍","刪走歌詞"],"和音豐富層次。"],
+["假音（Falsetto）常俾人咩感覺？","輕柔、脆弱或夢幻",["粗獷大叫","機械冷漠","搞笑"],"假音輕柔夢幻。"],
+["Ad-libs 係指咩？","主唱即興加入嘅裝飾唱腔／叫喊",["預先寫好嘅主歌","樂器獨奏","歌詞翻譯"],"Ad-libs 係即興裝飾。"],
+["電影主題曲嘅敘事功能係？","呼應劇情主題，強化情感記憶",["只賣廣告","取代對白","交代演員名單"],"主題曲呼應劇情。"],
+["Cantopop 受 J-Pop 影響嘅例子係？","80年代改編日本流行曲",["全部用韓文填詞","取消粵語歌詞","只用電子音樂"],"當年改編日文歌盛行。"],
+["K-Pop 對近年香港樂壇嘅影響包括？","偶像團體、舞蹈同粉絲文化",["黑膠復興","電視主題曲壟斷","取消串流"],"K-Pop 影響偶像文化。"],
+["分析編曲層次時，應該留意咩？","樂器進入次序、動態同情緒推進",["歌手衣著","唱片封面顏色","歌詞字數"],"編曲重層次推進。"],
+["邊句改詞最能避免倒字？","揀聲調同旋律音高相配嘅字",["揀最難寫嘅字","全部用入聲字","唔理意思亂填"],"協音要聲調相配。"],
+["都市孤獨感喺廣東歌入面常見意象係？","夜街、霓虹、獨自回家",["農田、牛羊","海灘派對","校園運動會"],"夜街霓虹象徵都市孤獨。"],
+["移民潮時期嘅廣東歌常探討咩？","離別、身份認同、去留抉擇",["煮食技巧","天氣變化","運動比賽"],"移民歌講去留身份。"],
+["比較《獅子山下》同《囍帖街》，共通點係？","都以香港地方／意象寄託集體情感",["都係兒歌","都係英文歌","都冇歌詞"],"兩者都寄託香港情感。"],
+["製作人用「靜默／留白」喺副歌前有咩作用？","製造期待，令副歌爆發更強",["令歌冇聲","刪走主歌","避免高音"],"留白製造期待。"],
+["粵語歌詞要協音，原因係？","粵語聲調會影響字義，唔夾會聽錯字",["粵語冇聲調","旋律冇高低","歌詞唔重要"],"聲調影響字義。"],
+["邊種分析屬於社會語境分析？","探討歌曲點回應移民潮同身份認同",["數歌詞有幾多字","量度音量","睇封面顏色"],"社會語境重時代回應。"],
+["假音同真音轉換得好，可以做到咩？","表達情緒轉折同脆弱感",["令歌變快","刪走副歌","增加銷量保證"],"聲線轉換表情。"],
+["電影插曲同主題曲分別係？","插曲喺片中出現，主題曲代表全片主題",["完全一樣冇分別","插曲冇歌詞","主題曲只喺片尾名單"],"插曲同主題曲功能不同。"]
+];
+var MUS_BANK4=[
+["實體唱片年代，歌手收入主要來自？","唱片銷量同版稅",["串流點擊分潤","社交媒體打賞","演算法推薦"],"實體年代靠銷量版稅。"],
+["卡拉OK版稅係指咩？","卡拉OK場所播放歌曲要付嘅授權費",["歌手唱K費用","買咪費用","包廂租金"],"播放歌曲要授權。"],
+["電台「派台」係指咩？","唱片公司將新歌送電台播放宣傳",["派歌手去電台打工","電台賣唱片","聽眾點唱收費"],"派台係宣傳新歌。"],
+["串流平台分潤模式特點係？","按播放次數／比例分配收入",["賣一隻碟分一次","只靠演唱會","冇收入"],"串流按播放分潤。"],
+["演算法推薦對音樂生態嘅影響係？","影響曝光，熱門歌更容易被推介",["完全公平冇偏差","取消歌手","令歌詞消失"],"演算法影響曝光。"],
+["演唱會經濟學入面，門票以外重要收入包括？","周邊商品、贊助同直播／錄影授權",["唱片印刷","電台派台費","卡拉OK版稅"],"演唱會有多元收入。"],
+["80年代混音常見嘅 Reverb 俾人咩感覺？","空間感大、懷舊氛圍",["完全乾聲","機械壓縮","冇高音"],"Reverb 製造空間感。"],
+["「Loudness War」係指咩？","製作上競逐音量更大，犧牲動態",["歌手鬥大聲唱現場","音響器材比賽","歌詞鬥長"],"Loudness War 犧牲動態。"],
+["類比錄音質感通常被形容為？","溫暖、自然嘅飽和感",["冰冷數碼","完全無噪","機械合成"],"類比音色溫暖。"],
+["電子合成器音色喺現代流行曲嘅作用係？","創造新音色同節奏質感",["取代所有歌詞","令歌冇旋律","只做封面"],"合成器創造新質感。"],
+["《富士山下》同《愛情轉移》嘅關係係？","同曲異詞（粵語／國語版本）",["同一首歌冇改過","完全唔同旋律","翻唱英文歌"],"兩者同曲異詞。"],
+["《明年今日》同《十年》嘅關係係？","同曲異詞（粵語／國語版本）",["唔同作曲人亂撞","同一歌詞","兒歌改編"],"明年今日／十年同曲。"],
+["歌詞「互文性」係指咩？","作品之間互相呼應、引用或對話",["歌詞押韻","旋律重複","封面相似"],"互文係文本對話。"],
+["填詞人「三部曲」設計嘅作用係？","以多首歌串連主題，深化母題",["賣多三隻碟","令歌變長三倍","取消副歌"],"三部曲深化主題。"],
+["「廣東歌已死」論述爭議核心係？","點定義廣東歌嘅興衰同標準",["廣東歌有冇歌詞","歌手識唔識唱","唱片顏色"],"爭議在定義標準。"],
+["語言政策點影響廣東歌市場？","影響粵語使用空間同受眾規模",["決定旋律高低","決定鼓聲大小","冇任何影響"],"語言政策影響市場。"],
+["市場規模限制對香港音樂嘅影響係？","粵語受眾相對細，製作預算受限",["令歌手自動成名","取消版權","令歌詞變英文"],"市場細限制預算。"],
+["獨立廠牌（Indie）點重塑本地音樂生態？","降低門檻，令多元風格有發表渠道",["壟斷所有電台","取消串流","只做偶像團"],"Indie 增加多元渠道。"],
+["分析填詞人個人母題，應該做咩？","比較多首作品入面重複出現嘅意象同主題",["只睇一首歌標題","數銷量","睇歌手衣著"],"母題要跨作品比較。"],
+["佛道意象喺廣東歌詞入面常表達咩？","放下、無常、超脫",["消費主義","交通規則","煮食方法"],"佛道意象講放下無常。"],
+["經紀公司喺偶像產業嘅角色係？","培訓、包裝、宣傳同安排工作",["只賣唱片","只寫歌詞","只做混音"],"經紀負責包裝宣傳。"],
+["串流年代「派台」重要性下降，原因係？","聽眾轉向平台點播同社交媒體發現新歌",["電台消失晒","歌手唔出新歌","歌詞冇人睇"],"發現新歌渠道改變。"],
+["混音美學分析應該留意咩？","人聲位置、空間感、動態同音色平衡",["歌手年齡","封面字體","歌詞字數"],"混音重平衡空間。"],
+["文化評論探討「復興」時，要先界定咩？","咩指標先算復興（銷量、曝光、創作多元等）",["歌手髮型","唱片顏色","演唱會場地"],"先界定指標。"]
+];
 function genMusic(level){
   var singers=uniq(SONGS.map(function(s){return s.singer}));
   var pool=level===0?SONGS.filter(function(s){return s.fame}):SONGS;
-  var types=level===0?["singer","songBy","lyrics","groupMember","singer","lyrics"]:
-    level===1?["singer","songBy","lyrics","groupMember","groupCount","decade","lyricsSinger"]:
-    level===2?["lyrics","lyricist","award","groupMember","groupOf","year","beforeAfter","singer","lyricistSong"]:
-    level===3?["lyricist","award","awardYear","lyrics","between","earliest","latest","beforeAfter","groupOf","lyricistSong"]:
-    ["lyricist","awardYear","award","between","earliest","latest","beforeAfter","year","lyrics","lyricistSong"];
+  var types=level===0?["bank","bank","singer","songBy","lyrics","groupMember","singer"]:
+    level===1?["bank","bank","singer","songBy","lyrics","groupMember","groupCount","decade","lyricsSinger"]:
+    level===2?["bank","bank","lyrics","lyricist","award","groupMember","groupOf","year","beforeAfter","lyricistSong"]:
+    level===3?["bank","bank","bank","lyricist","award","awardYear","lyrics","between","earliest","latest","beforeAfter","groupOf","lyricistSong"]:
+    ["bank","bank","bank","bank","lyricist","awardYear","award","between","earliest","latest","beforeAfter","year","lyrics","lyricistSong"];
   for(var attempt=0;attempt<80;attempt++){
     var type=pick(types),s=pick(pool);
     var art=pick(["vinyl","stage","mic"]);
+    if(type==="bank")return bankQ([MUS_BANK0,MUS_BANK1,MUS_BANK2,MUS_BANK3,MUS_BANK4][level],art,"香港流行音樂 · "+["小學初階","小學進階","初中","高中","大專"][level]);
     if(type==="singer"){
       return makeQ("《"+s.title+"》係邊位歌手／組合嘅作品？",s.singer,othersOf(singers,s.singer,3),
         "《"+s.title+"》係"+s.singer+"嘅作品。",art,"香港流行音樂");
@@ -1431,11 +1559,107 @@ function numOpts(ans,spread,unit,dec){
   return {a:fmt(ans),ds:ds};
 }
 function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a}
+/* 數學分級：高中（level 3）只出 HKDSE 必修及明確標示嘅 M1／M2；
+   大專（level 4）只出多變量微積分、線性代數、統計推論、離散數學，唔再同高中共用題型 */
 function genMath(level){
-  var types=level===0?["addsub","mul","compare","shape","money","place","evenodd","time"]:
-    level===1?["bigops","fraction","decimal","percent","area","perimeter","factor","average","ratio","angle"]:
-    level===2?["algebra","pyth","prob","percentChange","sequence","polygon","coord","volume","indices","simul"]:
-    ["quadratic","function","trig","log","seqSum","slope","stats","prob2","surd","circle"];
+  if(level>=4)return genMathTertiary();
+  var q=genMathCore(level);
+  if(level===3&&q.artLabel&&q.artLabel.indexOf("M1")<0&&q.artLabel.indexOf("M2")<0&&q.artLabel.indexOf("HKDSE")<0)
+    q.artLabel+="（HKDSE 必修）";
+  return q;
+}
+function genMathTertiary(){
+  var type=pick(["partial","gradient","doubleInt","ode","taylor","convergence",
+    "eigen","linTrans","rankSpace","svd",
+    "pdf","clt","confint","hypothesis","regression","biglaw",
+    "logic","graph","setRelation","shortest"]);
+  var a,b,c,d,ans,o;
+  if(type==="partial"){a=ri(2,5);b=ri(2,5);var px=ri(1,3),py=ri(1,3);ans=2*a*px+b*py;o=numOpts(ans,Math.max(4,ans/3));
+    return makeQ("若 f(x,y) = "+a+"x² + "+b+"xy，∂f/∂x 喺 ("+px+", "+py+") 嘅值係？",o.a,o.ds,
+      "∂f/∂x = "+(2*a)+"x + "+b+"y，代入 ("+px+", "+py+") 得 "+ans+"。","chart","大專 · 多變量微積分（偏導數）");}
+  if(type==="gradient"){
+    return makeQ("函數梯度（gradient）∇f 嘅方向代表咩？","函數上升最快嘅方向",
+      ["函數下降最快嘅方向","函數值為零嘅方向","等高線嘅切線方向"],"梯度指向函數上升最快方向，同等高線垂直。","coord","大專 · 多變量微積分（梯度）");}
+  if(type==="doubleInt"){a=pick([2,3,4]);b=pick([2,3,5]);ans=a*a*b;o=numOpts(ans,Math.max(4,ans/3));
+    return makeQ("二重積分 ∫∫_D "+b+" dA，D 係邊長 "+a+" 嘅正方形區域，值係？",o.a,o.ds,
+      "常數 "+b+" 乘以區域面積 "+a+"² = "+ans+"。","chart","大專 · 多變量微積分（二重積分）");}
+  if(type==="ode"){a=pick([2,3,5]);
+    return makeQ("常微分方程 dy/dx = "+a+"y 嘅通解係？","y = Ce^("+a+"x)",
+      ["y = "+a+"x + C","y = Ce^(x/"+a+")","y = x^"+a+" + C"],"dy/y = "+a+"dx，積分得 y = Ce^("+a+"x)。","chart","大專 · 常微分方程");}
+  if(type==="taylor"){
+    var tay=pick([["e^x","1 + x + x²/2! + x³/3! + …"],["sin x","x − x³/3! + x⁵/5! − …"],["cos x","1 − x²/2! + x⁴/4! − …"]]);
+    return makeQ(tay[0]+" 嘅泰勒（麥克勞林）級數展開係？",tay[1],
+      othersOf(["1 + x + x²/2! + x³/3! + …","x − x³/3! + x⁵/5! − …","1 − x²/2! + x⁴/4! − …","x + x² + x³ + …"],tay[1],3),
+      tay[0]+" = "+tay[1]+"。","chart","大專 · 泰勒級數");}
+  if(type==="convergence"){
+    var cv=pick([["級數 Σ 1/n（調和級數）","發散"],["級數 Σ 1/n²","收斂"],["級數 Σ (1/2)ⁿ","收斂"],["級數 Σ n","發散"]]);
+    return makeQ(cv[0]+" 係收斂定發散？",cv[1],
+      othersOf(["收斂","發散","收斂到 0","無法判斷"],cv[1],3),
+      cv[0]+" "+cv[1]+"。","chart","大專 · 級數收斂性");}
+  if(type==="eigen"){a=ri(2,6);d=ri(2,6);if(a===d)return genMathTertiary();
+    return makeQ("對角矩陣 [[ "+a+", 0 ], [ 0, "+d+" ]] 嘅特徵值（eigenvalues）係？",a+" 同 "+d,
+      ["0 同 0",String(a+d)+" 同 "+String(a*d),String(a-d)+" 同 "+String(d-a)],
+      "對角矩陣嘅特徵值就係對角元素 "+a+" 同 "+d+"。","chart","大專 · 線性代數（特徵值）");}
+  if(type==="linTrans"){
+    return makeQ("線性變換 T 必須滿足邊個條件？","T(u+v) = T(u)+T(v) 且 T(cu) = cT(u)",
+      ["T(u+v) = T(u)·T(v)","T(cu) = T(u)+c","T(0) ≠ 0"],"線性變換要保持加法同純量乘法。","coord","大專 · 線性代數（線性變換）");}
+  if(type==="rankSpace"){
+    var rk=pick([["R³ 入面一組線性獨立向量最多有幾多個？","3 個"],
+      ["若矩陣嘅秩（rank）等於未知數數目，齊次方程 Ax = 0 嘅解係？","只有零解"],
+      ["向量空間嘅基（basis）必須係？","線性獨立而且可以張成全空間"]]);
+    var rkDs=rk[1]==="3 個"?["2 個","4 個","無限多個"]:
+      rk[1]==="只有零解"?["無限多個解","恰好兩個解","冇解"]:
+      ["只需要線性獨立","只需要張成全空間","必須互相平行"];
+    return makeQ(rk[0],rk[1],rkDs,"正確答案係："+rk[1]+"。","coord","大專 · 線性代數（向量空間）");}
+  if(type==="svd"){
+    return makeQ("奇異值分解（SVD）主要用途包括？","數據壓縮、降維同推薦系統",
+      ["解一元一次方程","量度三角形角度","計算圓面積"],"SVD 用於壓縮同降維。","chart","大專 · 線性代數（矩陣分解）");}
+  if(type==="pdf"){a=pick([2,4,5,10]);ans="1/"+a;
+    return makeQ("均勻分佈 U(0, "+a+") 嘅概率密度函數 f(x)（0 ≤ x ≤ "+a+"）係？",ans,
+      uniq(["1",""+a,"1/"+(a*a)]).filter(function(x){return x!==ans}),
+      "均勻分佈密度 = 1/(b−a) = 1/"+a+"。","chart","大專 · 統計推論（概率密度）");}
+  if(type==="clt"){
+    return makeQ("中心極限定理講咩？","樣本平均數嘅分佈隨樣本增大趨向正態分佈",
+      ["所有原始數據必然係正態分佈","樣本越大平均數越偏離母體平均","概率必然等於 0.5"],"中心極限定理講樣本平均趨向正態。","chart","大專 · 統計推論（中心極限定理）");}
+  if(type==="confint"){
+    return makeQ("95% 信賴區間嘅正確理解係？","用同一方法重複抽樣，約 95% 嘅區間會包含真參數",
+      ["真參數有 95% 概率喺呢個固定區間入面隨機移動","95% 嘅數據喺區間入面","誤差必然係 5%"],"信賴區間講方法嘅覆蓋率。","chart","大專 · 統計推論（信賴區間）");}
+  if(type==="hypothesis"){
+    var ht=pick([["比較兩組平均數有冇顯著差異","t 檢定"],["檢驗分類數據同預期頻數是否吻合","卡方檢定"],["比較三組或以上平均數","ANOVA（方差分析）"]]);
+    return makeQ("邊種統計檢定適合："+ht[0]+"？",ht[1],
+      othersOf(["t 檢定","卡方檢定","ANOVA（方差分析）","迴歸分析"],ht[1],3),
+      ht[0]+"適合用"+ht[1]+"。","chart","大專 · 統計推論（假設檢定）");}
+  if(type==="regression"){a=pick([2,3,4]);b=ri(1,9);
+    return makeQ("迴歸線 y = "+a+"x + "+b+"，斜率 "+a+" 嘅意思係？","x 每增加 1，y 嘅預測值增加 "+a,
+      ["x 每增加 1，y 減少 "+a,"y 必然等於 "+b,"相關係數等於 "+a],
+      "斜率表示 x 增加 1 時 y 預測值嘅變化。","chart","大專 · 統計推論（迴歸分析）");}
+  if(type==="biglaw"){
+    return makeQ("大數定律講咩？","試驗次數越多，樣本平均越接近期望值",
+      ["輸得多下一次必然贏返","概率會逐局自動平衡","樣本越細估計越準"],"大數定律講長期平均趨近期望值。","chart","大專 · 統計推論（大數定律）");}
+  if(type==="logic"){
+    return makeQ("命題「若 P 則 Q」嘅逆否命題係？","若非 Q 則非 P",
+      ["若 Q 則 P","若非 P 則非 Q","P 且 Q"],"逆否命題同原命題邏輯等價。","balance","大專 · 離散數學（命題邏輯）");}
+  if(type==="graph"){
+    var gn=pick([5,6,7,8,10]);ans=gn-1;o=numOpts(ans,2," 條邊");
+    return makeQ("一棵有 "+gn+" 個頂點嘅樹（tree）有幾多條邊？",o.a,o.ds,
+      "樹嘅邊數 = 頂點數 − 1 = "+gn+" − 1 = "+ans+"。","network","大專 · 離散數學（圖論）");}
+  if(type==="setRelation"){
+    var sr=pick([["集合 A = {1,2,3}，B = {3,4}，A ∩ B 係？","{3}",["{1,2,3,4}","{1,2}","{4}"],"交集係共同元素 {3}。"],
+      ["關係 R 係等價關係，必須同時具備邊三種性質？","自反性、對稱性、傳遞性",["自反性、反對稱性、傳遞性","對稱性、反對稱性、自反性","只有傳遞性"],"等價關係要自反、對稱、傳遞。"]]);
+    return makeQ(sr[0],sr[1],sr[2],sr[3],"balance","大專 · 離散數學（集合與關係）");}
+  /* shortest：圖論最短路徑 */
+  a=ri(2,6);b=ri(2,6);c=ri(5,9);var via=a+b;ans=Math.min(via,c);o=numOpts(ans,2);
+  if(via===c)return genMathTertiary();
+  return makeQ("由 A 去 C：直接路程 "+c+"，經 B 就係 A→B "+a+" 加 B→C "+b+"。最短路徑長度係？",o.a,o.ds,
+    "直接 "+c+"，經 B 共 "+a+"+"+b+" = "+via+"，最短係 "+ans+"。","network","大專 · 離散數學（最短路徑）");
+}
+function genMathCore(level){
+  var types=level===0?["addsub","mul","compare","shape","money","place","evenodd","time","readnum","seqstep","fracpart","measure","solid","direction","chartread"]:
+    level===1?["bigops","fraction","decimal","percent","area","perimeter","factor","average","ratio","angle","hcflcm","fracops","decpct","speed","eqintro","traparea","cuboid","circum","timegap","angleclass","symmetry","dir8","piechart"]:
+    level===2?["algebra","pyth","prob","percentChange","sequence","polygon","coord","volume","indices","simul","negnum","sigfig","negindex","factorise","ineq","interest","parallel","similar","trigRatio","vol2","stats2"]:
+    level===3?["quadratic","quadgraph","function","log","logLaw","expEq","seqSum","geomseq","variation","linprog","circlethm","circeq","trig3d","dispersion","permcomb","condprob",
+     "binom","derivapp","integralapp","normal","poisson","binomdist",
+     "induction","matrixdet","vectordot","vectorcross","limitM2"]:[]; /* level 4 由 genMath 轉去 genMathTertiary，唔入呢度 */
   var type=pick(types),a,b,c,d,ans,o;
   if(type==="addsub"){
     a=ri(12,98);b=ri(11,89);
@@ -1636,9 +1860,11 @@ function genMath(level){
     return makeQ("解方程："+eq,ans,dsq,"因式分解得 (x"+(r1>=0?"−"+r1:"+"+(-r1))+")(x"+(r2>=0?"−"+r2:"+"+(-r2))+") = 0，所以 "+ans+"。","chart","二次方程");
   }
   if(type==="function"){
-    a=ri(2,6);b=ri(-9,9);var xv=ri(-5,8);ans=a*xv*xv+b;o=numOpts(ans,Math.max(6,Math.abs(ans)*.25));
-    return makeQ("若 f(x) = "+a+"x² "+(b>=0?"+ "+b:"− "+(-b))+"，f("+xv+") = ?",o.a,o.ds,
-      "f("+xv+") = "+a+"×("+xv+")²"+(b>=0?"+"+b:"−"+(-b))+" = "+ans+"。","chart","函數");
+    a=ri(2,5);var hv=ri(-6,6),kv=ri(-8,8);if(hv===0)return genMath(level);
+    ans="("+hv+", "+kv+")";
+    return makeQ("二次函數 f(x) = "+a+"(x "+(hv>=0?"− "+hv:"+ "+(-hv))+")² "+(kv>=0?"+ "+kv:"− "+(-kv))+" 圖像嘅頂點坐標係？",ans,
+      uniq(["("+(-hv)+", "+kv+")","("+hv+", "+(-kv)+")","("+kv+", "+hv+")"]).filter(function(x){return x!==ans}),
+      "頂點式 f(x) = a(x−h)²+k 嘅頂點係 (h, k) = "+ans+"。","chart","二次函數圖像");
   }
   if(type==="trig"){
     var table=[[0,"0","1","0"],[30,"1/2","√3/2","1/√3"],[45,"√2/2","√2/2","1"],[60,"√3/2","1/2","√3"],[90,"1","0","無定義"]];
@@ -1699,6 +1925,322 @@ function genMath(level){
     return makeQ("圓形半徑 "+r+" cm，周長約係？（π ≈ 3.14）",o.a,o.ds,
       "周長 = 2πr ≈ 2×3.14×"+r+" = "+ans+" cm。","shape","圓周長",{shape:"circle",r:r});
   }
+  if(type==="readnum"){
+    a=ri(1000,9999);
+    if(Math.random()<.5){var pos2=pick([0,1,2,3]),names2=["個位","十位","百位","千位"],digit2=String(a)[3-pos2];
+      return makeQ("數字 "+a+" 嘅"+names2[pos2]+"係邊個數字？",digit2,othersOf(["0","1","2","3","4","5","6","7","8","9"],digit2,3),
+        a+" 嘅"+names2[pos2]+"係 "+digit2+"。","numberline","位值（萬以內）");}
+    var nums2=uniq([ri(1000,9999),ri(1000,9999),ri(1000,9999),ri(1000,9999)]);
+    while(nums2.length<4)nums2=uniq(nums2.concat([ri(1000,9999)]));
+    var big2=Math.random()<.5;ans=big2?Math.max.apply(null,nums2):Math.min.apply(null,nums2);
+    return makeQ("以下邊個數最"+(big2?"大":"細")+"？",String(ans),nums2.filter(function(x){return x!==ans}).map(String),
+      "最"+(big2?"大":"細")+"係 "+ans+"。","numberline","比較大小（萬以內）");
+  }
+  if(type==="seqstep"){
+    var step=pick([2,3,5,10]),start=ri(1,20);ans=start+step*4;o=numOpts(ans,step*2);
+    return makeQ("數列 "+start+"、"+(start+step)+"、"+(start+step*2)+"、"+(start+step*3)+"、___，空格係？",o.a,o.ds,
+      "每次加 "+step+"，下一個係 "+ans+"。","numberline","數列規律");
+  }
+  if(type==="fracpart"){
+    var den2=pick([2,4]),whole=den2*pick([4,6,8,10,12]);ans=whole/den2;o=numOpts(ans,Math.max(2,ans/2));
+    return makeQ(whole+" 嘅 1/"+den2+" 係幾多？",o.a,o.ds,whole+" ÷ "+den2+" = "+ans+"。","fraction","分數初步",{num:1,den:den2});
+  }
+  if(type==="measure"){
+    var mk=pick([["cm","m",100],["m","km",1000],["g","kg",1000],["mL","L",1000]]);
+    a=pick([2,3,4,5,6,8]);ans=a*mk[2];o=numOpts(ans,mk[2]);
+    return makeQ(a+" "+mk[1]+" = 幾多 "+mk[0]+"？",o.a,o.ds,"1 "+mk[1]+" = "+mk[2]+" "+mk[0]+"，所以 "+a+" "+mk[1]+" = "+ans+" "+mk[0]+"。","numberline","度量換算");
+  }
+  if(type==="solid"){
+    var solids=[["球體","冇平面，表面彎曲"],["圓柱體","有兩個圓形底面"],["圓錐體","有一個圓形底面同一個尖頂"],["長方體","有六個長方形面"]];
+    var so=pick(solids);
+    return makeQ("邊種立體圖形「"+so[1]+"」？",so[0],othersOf(solids.map(function(x){return x[0]}),so[0],3),
+      so[0]+"："+so[1]+"。","shape","立體圖形");
+  }
+  if(type==="direction"||type==="dir8"){
+    var dirs=type==="direction"?["東","南","西","北"]:["東","東南","南","西南","西","西北","北","東北"];
+    var di=ri(0,dirs.length-1),turn=pick([1,2,3]);ans=dirs[(di+turn)%dirs.length];
+    var turnName=turn===1?"順時針轉 90°":turn===2?"轉 180°":"逆時針轉 90°";
+    if(type==="dir8"&&turn!==2)turnName=turn===1?"順時針轉 45°":"逆時針轉 45°";
+    return makeQ("面向"+dirs[di]+"方，"+turnName+"後面向邊方？",ans,othersOf(dirs,ans,3),
+      "面向"+dirs[di]+"，"+turnName+"後面向"+ans+"。","compass","方向");
+  }
+  if(type==="chartread"){
+    a=ri(2,9);b=ri(2,9);if(a===b)return genMath(level);
+    var items=pick([["蘋果","香蕉"],["紅花","黃花"],["男生","女生"]]);
+    ans=Math.max(a,b);o=numOpts(ans,2);
+    return makeQ("象形圖：一格代表 1 個。"+items[0]+"有 "+a+" 格，"+items[1]+"有 "+b+" 格，較多嗰種有幾多個？",o.a,o.ds,
+      items[0]+" "+a+" 個，"+items[1]+" "+b+" 個，較多係 "+ans+" 個。","chart","象形圖");
+  }
+  if(type==="hcflcm"){
+    var pairs=[[12,18,6,36],[8,12,4,24],[15,20,5,60],[9,12,3,36],[10,15,5,30],[6,8,2,24]];
+    var pr=pick(pairs),wantH=Math.random()<.5;ans=wantH?pr[2]:pr[3];o=numOpts(ans,Math.max(2,ans/3));
+    return makeQ(pr[0]+" 同 "+pr[1]+" 嘅"+(wantH?"最大公因數（HCF）":"最小公倍數（LCM）")+"係？",o.a,o.ds,
+      pr[0]+" 同 "+pr[1]+" 嘅 HCF 係 "+pr[2]+"，LCM 係 "+pr[3]+"。","numberline","HCF／LCM");
+  }
+  if(type==="fracops"){
+    var fd=pick([4,6,8,12]),fn1=ri(1,fd-2),fn2=ri(1,fd-fn1-1),fsum=fn1+fn2,gf=gcd(fsum,fd);
+    ans=(fsum/gf)+"/"+(fd/gf);
+    var dsfo=uniq([(fsum+1)+"/"+fd,fsum+"/"+(fd+2),(fn1*fn2)+"/"+fd]).filter(function(x){return x!==ans});
+    return makeQ(fn1+"/"+fd+" + "+fn2+"/"+fd+" = ?",ans,dsfo.slice(0,3),
+      "同分母相加：("+fn1+"+"+fn2+")/"+fd+" = "+fsum+"/"+fd+" = "+ans+"。","fraction","分數加法",{num:fsum,den:fd});
+  }
+  if(type==="decpct"){
+    var dp=pick([[0.25,"25%"],[0.5,"50%"],[0.75,"75%"],[0.2,"20%"],[0.4,"40%"],[0.1,"10%"],[0.8,"80%"]]);
+    if(Math.random()<.5)return makeQ("小數 "+dp[0]+" 換成百分數係？",dp[1],othersOf(["10%","20%","25%","40%","50%","75%","80%"],dp[1],3),
+      dp[0]+" × 100% = "+dp[1]+"。","chart","小數與百分數");
+    return makeQ("百分數 "+dp[1]+" 換成小數係？",String(dp[0]),othersOf(["0.1","0.2","0.25","0.4","0.5","0.75","0.8"],String(dp[0]),3),
+      dp[1]+" = "+dp[0]+"。","chart","小數與百分數");
+  }
+  if(type==="speed"){
+    var sp=pick([5,10,20,40,50,60]),tm=pick([2,3,4,5]);ans=sp*tm;o=numOpts(ans,sp);
+    if(Math.random()<.5)return makeQ("速率 "+sp+" km/h，行 "+tm+" 小時，距離係？",o.a,o.ds,
+      "距離 = 速率 × 時間 = "+sp+" × "+tm+" = "+ans+" km。","chart","速率");
+    o=numOpts(sp,Math.max(5,sp/4));
+    return makeQ("行 "+ans+" km 用 "+tm+" 小時，平均速率係？",o.a,o.ds,
+      "速率 = 距離 ÷ 時間 = "+ans+" ÷ "+tm+" = "+sp+" km/h。","chart","速率");
+  }
+  if(type==="eqintro"){
+    var ex=ri(2,20),ea=ri(2,9);ans=ex;o=numOpts(ans,3);
+    return makeQ("若 x + "+ea+" = "+(ex+ea)+"，x = ?",o.a,o.ds,"x = "+(ex+ea)+" − "+ea+" = "+ex+"。","balance","簡易方程");
+  }
+  if(type==="traparea"){
+    a=pick([4,6,8,10]);b=pick([6,8,10,12]);c=pick([2,4,5]);ans=(a+b)*c/2;o=numOpts(ans,Math.max(4,ans/4)," cm²");
+    return makeQ("梯形上底 "+a+" cm、下底 "+b+" cm、高 "+c+" cm，面積係？",o.a,o.ds,
+      "面積 = (上底+下底)×高÷2 = ("+a+"+"+b+")×"+c+"÷2 = "+ans+" cm²。","shape","梯形面積",{shape:"polygon",n:4});
+  }
+  if(type==="cuboid"){
+    a=ri(2,12);b=ri(2,10);c=ri(2,9);ans=a*b*c;o=numOpts(ans,Math.max(10,ans/4)," cm³");
+    return makeQ("長方體長 "+a+" cm、闊 "+b+" cm、高 "+c+" cm，體積係？",o.a,o.ds,
+      "體積 = 長×闊×高 = "+a+"×"+b+"×"+c+" = "+ans+" cm³。","shape","長方體體積",{shape:"cube",w:a,h:b});
+  }
+  if(type==="circum"){
+    var cr=pick([7,10,14,20]);ans=Math.round(2*3.14*cr*10)/10;o=numOpts(ans,Math.max(6,ans/4)," cm",1);
+    return makeQ("圓形半徑 "+cr+" cm，周長約係？（π ≈ 3.14）",o.a,o.ds,
+      "周長 = 2πr ≈ 2×3.14×"+cr+" = "+ans+" cm。","shape","圓周長",{shape:"circle",r:cr});
+  }
+  if(type==="timegap"){
+    a=ri(1,10);b=pick([0,15,30]);c=pick([1,2,3]);d=pick([0,15,30,45]);
+    ans=c*60+d-b;if(ans<=0)return genMath(level);o=numOpts(ans,15," 分鐘");
+    return makeQ("由 "+a+":"+(b<10?"0":"")+b+" 到 "+(a+c)+":"+(d<10?"0":"")+d+"，相隔幾多分鐘？",o.a,o.ds,
+      "相隔 "+ans+" 分鐘。","clock","時間間隔");
+  }
+  if(type==="angleclass"){
+    var ang=pick([[30,"鋭角"],[45,"鋭角"],[90,"直角"],[120,"鈍角"],[150,"鈍角"],[180,"平角"]]);
+    return makeQ(ang[0]+"° 係邊種角？",ang[1],othersOf(["鋭角","直角","鈍角","平角"],ang[1],3),
+      ang[0]+"° 係"+ang[1]+"。","shape","角的分類",{shape:"triangle"});
+  }
+  if(type==="symmetry"){
+    var sym=pick([["正方形","4 條"],["長方形（非正方形）","2 條"],["等邊三角形","3 條"],["圓形","無限多條"]]);
+    return makeQ(sym[0]+"有幾多條對稱軸？",sym[1],othersOf(["2 條","3 條","4 條","無限多條"],sym[1],3),
+      sym[0]+"有"+sym[1]+"對稱軸。","shape","對稱軸",{shape:"polygon",n:4});
+  }
+  if(type==="piechart"){
+    var pc=pick([25,50,75,20,40]);ans=360*pc/100;o=numOpts(ans,36,"°");
+    return makeQ("圓形圖入面，佔 "+pc+"% 嘅扇形圓心角係幾多度？",o.a,o.ds,
+      "360° × "+pc+"% = "+ans+"°。","chart","圓形圖");
+  }
+  if(type==="negnum"){
+    a=ri(-15,-2);b=ri(2,15);ans=a+b;o=numOpts(ans,4);
+    if(Math.random()<.5)return makeQ("("+a+") + "+b+" = ?",o.a,o.ds,"("+a+") + "+b+" = "+ans+"。","numberline","負數運算");
+    ans=a-b;o=numOpts(Math.abs(ans),4);var negAns=ans;
+    return makeQ("("+a+") − "+b+" = ?",String(negAns),uniq([String(negAns+4),String(negAns-4),String(-negAns)]).filter(function(x){return x!==String(negAns)}),
+      "("+a+") − "+b+" = "+negAns+"。","numberline","負數運算");
+  }
+  if(type==="sigfig"){
+    var sf=pick([["0.00450","3 個"],["3.050","4 個"],["2.70","3 個"],["0.070","2 個"],["4500（準確至百位）","2 個"]]);
+    return makeQ("數字 "+sf[0]+" 有幾多個有效數字？",sf[1],othersOf(["1 個","2 個","3 個","4 個","5 個"],sf[1],3),
+      sf[0]+" 有"+sf[1]+"有效數字。","numberline","有效數字");
+  }
+  if(type==="negindex"){
+    a=pick([2,3,5,10]);var ne=pick([1,2]);ans="1/"+Math.pow(a,ne);
+    return makeQ(a+"^−"+ne+" = ?",ans,uniq([String(Math.pow(a,ne)),"−"+Math.pow(a,ne),"1/"+a]).filter(function(x){return x!==ans}),
+      a+"^−"+ne+" = 1/"+a+"^"+ne+" = "+ans+"。","numberline","負指數");
+  }
+  if(type==="factorise"){
+    var fx=ri(2,9),fy=ri(2,9);if(fx===fy)return genMath(level);
+    ans="(x + "+fx+")(x + "+fy+")";
+    return makeQ("因式分解 x² + "+(fx+fy)+"x + "+(fx*fy)+" = ?",ans,
+      ["(x + "+(fx+1)+")(x + "+fy+")","(x − "+fx+")(x − "+fy+")","(x + "+fx*fy+")(x + 1)"],
+      "兩個數相加 "+(fx+fy)+"、相乘 "+(fx*fy)+"，即 "+fx+" 同 "+fy+"，所以 "+ans+"。","balance","因式分解");
+  }
+  if(type==="ineq"){
+    a=ri(2,6);b=ri(1,10);var ix=ri(2,12);ans="x > "+ix;
+    return makeQ("解不等式："+a+"x + "+b+" > "+(a*ix+b)+"，答案係？",ans,
+      ["x < "+ix,"x > "+(ix+2),"x < "+(ix+2)],
+      a+"x > "+(a*ix)+"，x > "+ix+"。","balance","不等式");
+  }
+  if(type==="interest"){
+    var principal=pick([1000,2000,5000,10000]),rate=pick([2,4,5,10]),yrs=pick([1,2,3]);
+    ans=principal*rate*yrs/100;o=numOpts(ans,Math.max(20,ans/4)," 元");
+    return makeQ("本金 "+principal+" 元，年利率 "+rate+"%，單利息計 "+yrs+" 年，利息係？",o.a,o.ds,
+      "單利息 = "+principal+" × "+rate+"% × "+yrs+" = "+ans+" 元。","money","單利息");
+  }
+  if(type==="parallel"){
+    a=ri(30,140);ans=180-a;o=numOpts(ans,15,"°");
+    return makeQ("兩條平行線被截線所截，同旁內角其中一隻係 "+a+"°，另一隻係？",o.a,o.ds,
+      "同旁內角互補：180° − "+a+"° = "+ans+"°。","shape","平行線角度",{shape:"polygon",n:4});
+  }
+  if(type==="similar"){
+    var ratio=pick([2,3,4]),side=ri(3,12);ans=side*ratio;o=numOpts(ans,side," cm");
+    return makeQ("兩個相似三角形邊長比 1 : "+ratio+"，細三角形一邊長 "+side+" cm，大三角形對應邊長係？",o.a,o.ds,
+      side+" × "+ratio+" = "+ans+" cm。","shape","相似三角形",{shape:"triangle"});
+  }
+  if(type==="trigRatio"){
+    var tri=pick([[3,4,5],[6,8,10],[5,12,13]]),fn2=pick(["sin","cos","tan"]);
+    ans=fn2==="sin"?tri[0]+"/"+tri[2]:fn2==="cos"?tri[1]+"/"+tri[2]:tri[0]+"/"+tri[1];
+    var dsTr=uniq([tri[1]+"/"+tri[2],tri[0]+"/"+tri[2],tri[0]+"/"+tri[1],tri[1]+"/"+tri[0]]).filter(function(x){return x!==ans});
+    return makeQ("直角三角形對邊 "+tri[0]+"、鄰邊 "+tri[1]+"、斜邊 "+tri[2]+"，"+fn2+" θ = ?",ans,dsTr.slice(0,3),
+      fn2+" θ = "+ans+"（對邊 "+tri[0]+"、鄰邊 "+tri[1]+"、斜邊 "+tri[2]+"）。","shape","三角比",{shape:"triangle"});
+  }
+  if(type==="vol2"){
+    var vr=pick([3,5,7,10]),vh=pick([4,5,10]);
+    if(Math.random()<.5){ans=Math.round(3.14*vr*vr*vh*10)/10;o=numOpts(ans,Math.max(20,ans/4)," cm³",1);
+      return makeQ("圓柱體半徑 "+vr+" cm、高 "+vh+" cm，體積約係？（π ≈ 3.14）",o.a,o.ds,
+        "體積 = πr²h ≈ 3.14×"+vr+"²×"+vh+" = "+ans+" cm³。","shape","圓柱體積",{shape:"cube"});}
+    ans=Math.round(3.14*vr*vr*vh/3*10)/10;o=numOpts(ans,Math.max(10,ans/4)," cm³",1);
+    return makeQ("圓錐體半徑 "+vr+" cm、高 "+vh+" cm，體積約係？（π ≈ 3.14）",o.a,o.ds,
+      "體積 = (1/3)πr²h ≈ (1/3)×3.14×"+vr+"²×"+vh+" = "+ans+" cm³。","shape","圓錐體積",{shape:"triangle"});
+  }
+  if(type==="stats2"){
+    var vals3=[ri(1,9),ri(1,9),ri(1,9),ri(1,9),ri(1,9)];
+    var modeV=vals3[0];vals3[1]=modeV;vals3[2]=modeV;
+    var shuffled3=shuffle(vals3);
+    return makeQ("數據 "+shuffled3.join("、")+" 嘅眾數係？",String(modeV),
+      othersOf(uniq(shuffled3.map(String).concat(["0","10","11"])),String(modeV),3),
+      modeV+" 出現最多次，係眾數。","chart","眾數");
+  }
+  if(type==="quadgraph"){
+    var qr1=ri(-6,6),qr2=ri(-6,6);if(qr1===qr2)return genMath(level);
+    if(Math.random()<.5){ans=qr1+qr2;o=numOpts(ans,3);
+      return makeQ("二次方程 x² − "+(qr1+qr2)+"x + "+(qr1*qr2)+" = 0 兩根之和係？",o.a,o.ds,
+        "兩根係 "+qr1+" 同 "+qr2+"，和 = "+ans+"。","chart","二次方程根與係數");}
+    var disc=(qr1-qr2)*(qr1-qr2);ans=disc;o=numOpts(ans,Math.max(4,ans/3));
+    return makeQ("二次方程 x² − "+(qr1+qr2)+"x + "+(qr1*qr2)+" = 0 嘅判別式 Δ 係？",o.a,o.ds,
+      "Δ = b²−4ac = "+((qr1+qr2)*(qr1+qr2))+" − 4×"+(qr1*qr2)+" = "+disc+" > 0，有兩個不同實根。","chart","判別式");
+  }
+  if(type==="variation"){
+    var vk=pick([2,3,4,5]),vx=pick([2,3,4,6]);
+    if(Math.random()<.5){ans=vk*vx;o=numOpts(ans,vk);
+      return makeQ("y 正變於 x，比例常數 k = "+vk+"，當 x = "+vx+"，y = ?",o.a,o.ds,
+        "y = kx = "+vk+"×"+vx+" = "+ans+"。","chart","正變");}
+    ans=vk*12/vx;if(ans!==Math.round(ans))return genMath(level);o=numOpts(ans,Math.max(2,ans/3));
+    return makeQ("y 反變於 x，當 x = 12 時 y = "+vk+"，當 x = "+vx+" 時 y = ?",o.a,o.ds,
+      "xy = 常數 = 12×"+vk+" = "+(12*vk)+"，y = "+(12*vk)+"÷"+vx+" = "+ans+"。","chart","反變");
+  }
+  if(type==="geomseq"){
+    var ga=pick([2,3,5]),gr=pick([2,3]),gn=pick([4,5,6]);ans=ga*Math.pow(gr,gn-1);o=numOpts(ans,Math.max(6,ans/3));
+    return makeQ("等比數列首項 "+ga+"、公比 "+gr+"，第 "+gn+" 項係？",o.a,o.ds,
+      "第 n 項 = "+ga+"×"+gr+"^(n−1)，第 "+gn+" 項 = "+ans+"。","numberline","等比數列");
+  }
+  if(type==="linprog"){
+    return makeQ("線性規劃入面，目標函數嘅最大值通常出現喺邊度？","可行域嘅頂點（角點）",
+      ["可行域中心","任意一點","座標原點必然"], "線性規劃最優值喺可行域頂點出現。","coord","線性規劃");
+  }
+  if(type==="circlethm"){
+    a=pick([40,50,60,70,80,100,120]);ans=a/2;o=numOpts(ans,10,"°");
+    return makeQ("圓心角係 "+a+"°，同弧所對嘅圓周角係？",o.a,o.ds,
+      "圓周角 = 圓心角一半 = "+a+"°÷2 = "+ans+"°。","shape","圓的性質",{shape:"circle"});
+  }
+  if(type==="circeq"){
+    var cx0=ri(-5,5),cy0=ri(-5,5),cr2=pick([3,4,5,6]);
+    ans="("+cx0+", "+cy0+")，半徑 "+cr2;
+    return makeQ("圓方程 (x "+(cx0>=0?"− "+cx0:"+ "+(-cx0))+")² + (y "+(cy0>=0?"− "+cy0:"+ "+(-cy0))+")² = "+(cr2*cr2)+" 嘅圓心同半徑係？",ans,
+      ["("+(-cx0)+", "+(-cy0)+")，半徑 "+cr2,"("+cx0+", "+cy0+")，半徑 "+(cr2*cr2),"("+cy0+", "+cx0+")，半徑 "+cr2],
+      "圓心 ("+cx0+", "+cy0+")，半徑 √"+(cr2*cr2)+" = "+cr2+"。","coord","圓的方程");
+  }
+  if(type==="dispersion"){
+    var dv=[ri(1,4),ri(5,8),ri(9,12),ri(13,16),ri(17,20),ri(21,25),ri(26,32)];
+    ans=dv[5]-dv[1];o=numOpts(ans,4);
+    return makeQ("數據 "+dv.join("、")+" 嘅四分位數間距（IQR）係？",o.a,o.ds,
+      "下四分位數 Q1 = "+dv[1]+"，上四分位數 Q3 = "+dv[5]+"，IQR = "+dv[5]+" − "+dv[1]+" = "+ans+"。","chart","離差（四分位數間距）");
+  }
+  if(type==="permcomb"){
+    var pn=pick([5,6,7,8]);
+    if(Math.random()<.5){ans=pn*(pn-1);o=numOpts(ans,pn*2);
+      return makeQ("由 "+pn+" 人入面選正、副隊長各一（次序重要），有幾多種選法？",o.a,o.ds,
+        "P("+pn+",2) = "+pn+"×"+(pn-1)+" = "+ans+"。","chart","排列");}
+    ans=pn*(pn-1)/2;o=numOpts(ans,pn);
+    return makeQ("由 "+pn+" 人入面選 2 人組成小組（次序不重要），有幾多種選法？",o.a,o.ds,
+      "C("+pn+",2) = "+pn+"×"+(pn-1)+"÷2 = "+ans+"。","chart","組合");
+  }
+  if(type==="condprob"){
+    var cp2=pick([["擲一粒骰，已知點數係偶數，點數係 6 嘅概率係？","1/3",["1/6","1/2","2/3"],"偶數有 2、4、6 三種，其中 6 佔 1/3。"],
+      ["袋中有 3 紅 2 藍球，不放回抽兩次。已知第一次抽到紅球，第二次都抽到紅球嘅概率係？","1/2",["3/5","2/5","3/10"],"第一次抽走紅球後剩 2 紅 2 藍，概率 2/4 = 1/2。"]]);
+    return makeQ(cp2[0],cp2[1],cp2[2],cp2[3],"fraction","條件概率",{num:1,den:3});
+  }
+  if(type==="binom"){
+    var bn=pick([4,5,6]);ans=bn*(bn-1)/2;o=numOpts(ans,bn);
+    return makeQ("(1 + x)^"+bn+" 展開式入面 x² 嘅係數係？",o.a,o.ds,
+      "x² 係數 = C("+bn+",2) = "+ans+"。","chart","二項展開式（M1）");
+  }
+  if(type==="derivapp"){
+    a=ri(2,5);var dx0=ri(1,4);ans=2*a*dx0;o=numOpts(ans,Math.max(3,ans/3));
+    return makeQ("曲線 y = "+a+"x² 喺 x = "+dx0+" 嘅切線斜率係？",o.a,o.ds,
+      "dy/dx = "+(2*a)+"x，代入 x="+dx0+" 得 "+ans+"。","chart","導數應用（M1）");
+  }
+  if(type==="matrixdet"){
+    a=ri(1,6);b=ri(1,5);c=ri(1,5);d=ri(1,6);ans=a*d-b*c;o=numOpts(ans,Math.max(3,Math.abs(ans)/2+2));
+    return makeQ("矩陣 [[ "+a+", "+b+" ], [ "+c+", "+d+" ]] 嘅行列式係？",o.a,o.ds,
+      "行列式 = "+a+"×"+d+" − "+b+"×"+c+" = "+ans+"。","chart","矩陣（M2）");
+  }
+  if(type==="vectordot"){
+    a=ri(1,5);b=ri(1,5);c=ri(1,5);d=ri(1,5);ans=a*c+b*d;o=numOpts(ans,Math.max(4,ans/3));
+    return makeQ("向量 ("+a+", "+b+") 同 ("+c+", "+d+") 嘅點積係？",o.a,o.ds,
+      "點積 = "+a+"×"+c+" + "+b+"×"+d+" = "+ans+"。","coord","向量（M2）");
+  }
+  if(type==="normal"){
+    return makeQ("正態分佈入面，約幾多百分比數據喺平均數 ±1 個標準差之內？","約 68%",
+      ["約 50%","約 95%","約 99.7%"],"正態分佈 ±1σ 約佔 68%，±2σ 約 95%。","chart","正態分佈（M1）");
+  }
+  if(type==="poisson"){
+    return makeQ("泊松分佈最適合描述邊種情況？","固定時間內隨機事件發生次數",
+      ["連續量度身高","擲骰點數必然結果","兩組平均數比較"],"泊松分佈描述單位時間事件次數。","chart","泊松分佈（M1）");
+  }
+  if(type==="logLaw"){
+    var lb=pick([2,3,10]),lm=ri(2,4),ln=ri(1,3);ans=lm+ln;o=numOpts(ans,1);
+    return makeQ("log"+(lb===10?"":"_"+lb)+" "+Math.pow(lb,lm)+" + log"+(lb===10?"":"_"+lb)+" "+Math.pow(lb,ln)+" = ?",o.a,o.ds,
+      "兩項分別係 "+lm+" 同 "+ln+"，和 = "+ans+"（對數定律 log M + log N = log MN）。","chart","對數定律");
+  }
+  if(type==="expEq"){
+    var eb=pick([2,3,5]),ee=ri(3,6);ans=ee;o=numOpts(ans,1);
+    return makeQ("解指數方程："+eb+"^x = "+Math.pow(eb,ee)+"，x = ?",o.a,o.ds,
+      Math.pow(eb,ee)+" = "+eb+"^"+ee+"，所以 x = "+ee+"。","chart","指數方程");
+  }
+  if(type==="trig3d"){
+    var ta=pick([2,3,4,5]);ans=ta+"√3";
+    return makeQ("邊長 "+ta+" cm 嘅正方體，空間對角線（由一角去對面角）長係？",ans+" cm",
+      uniq([ta+"√2 cm",String(ta*2)+" cm",ta+"√5 cm"]).filter(function(x){return x!==ans+" cm"}),
+      "空間對角線 = √(a²+a²+a²) = a√3 = "+ans+" cm。","shape","三維空間三角學",{shape:"cube"});
+  }
+  if(type==="integralapp"){
+    var ia=pick([2,3,4,5]);ans=ia*ia;o=numOpts(ans,Math.max(3,ans/3));
+    return makeQ("曲線 y = 2x 同 x 軸之間，由 x = 0 到 x = "+ia+" 圍成嘅面積係？（用積分）",o.a,o.ds,
+      "面積 = ∫₀^"+ia+" 2x dx = [x²]₀^"+ia+" = "+ans+"。","chart","積分應用（M1）");
+  }
+  if(type==="binomdist"){
+    var bdn=pick([10,20,50,100]),bdp=pick([[0.5,"0.5"],[0.2,"0.2"],[0.4,"0.4"]]);
+    ans=bdn*bdp[0];o=numOpts(ans,Math.max(2,ans/3));
+    return makeQ("X 服從二項分佈 B("+bdn+", "+bdp[1]+")，期望值 E(X) 係？",o.a,o.ds,
+      "E(X) = np = "+bdn+" × "+bdp[1]+" = "+ans+"。","chart","二項分佈（M1）");
+  }
+  if(type==="induction"){
+    var ind=pick([["用數學歸納法證明 1+2+…+n = n(n+1)/2，第一步要驗證邊個情況？","n = 1 時成立",["n = 0 時唔成立","所有 n 同時成立","n 趨向無限時成立"],"歸納法先驗證起始情況 n = 1。"],
+      ["數學歸納法嘅歸納步驟係假設 P(k) 成立，再證明咩？","P(k+1) 成立",["P(k−1) 成立","P(1) 成立","所有 P(n) 唔成立"],"假設 P(k) 推導 P(k+1)。"]]);
+    return makeQ(ind[0],ind[1],ind[2],ind[3],"balance","數學歸納法（M2）");
+  }
+  if(type==="vectorcross"){
+    a=ri(2,5);b=ri(2,5);ans="(0, 0, "+(a*b)+")";
+    return makeQ("向量 ("+a+", 0, 0) 同 (0, "+b+", 0) 嘅叉積係？",ans,
+      ["(0, 0, "+(a+b)+")","("+a*b+", 0, 0)","(0, "+(a*b)+", 0)"],
+      "x 軸方向叉 y 軸方向得 z 軸方向，大小 "+a+"×"+b+" = "+(a*b)+"，所以 "+ans+"。","coord","向量叉積（M2）");
+  }
+  if(type==="limitM2"){
+    var la=pick([2,3,4,6]),lc=pick([1,2,3]),lb2=ri(1,9),lg=gcd(la,lc);
+    ans=(la/lg)+"/"+(lc/lg);if(lc/lg===1)ans=String(la/lg);
+    return makeQ("lim (x→∞) ("+la+"x² + "+lb2+"x) / ("+lc+"x² + 1) = ?",ans,
+      uniq([String(la),String(lc),lb2+"/"+lc,"0"]).filter(function(v){return v!==ans}).slice(0,3),
+      "x→∞ 時只睇最高次項係數比："+la+"/"+lc+" = "+ans+"。","chart","極限（M2）");
+  }
   return genMath(0);
 }
 /* ---- 英文 ---- */
@@ -1734,31 +2276,203 @@ var ADV_VOCAB=rows(
 "controversy|爭議|abstract\nexpenditure|開支|abstract\nlegislation|法例|abstract\nconsequence|後果|abstract\nphenomenon|現象|abstract\ncircumstance|情況／環境|abstract\n"+
 "negotiate|談判|action\ncontribute|貢獻／促成|action\ndemonstrate|展示／證明|action\nillustrate|說明／闡明|action\nparticipate|參與|action\nconcentrate|專注|action\n"+
 "significant|重要的／顯著的|desc\nappropriate|適當的|desc\naccurate|準確的|desc\nefficient|有效率的|desc\nreluctant|不情願的|desc\nenthusiastic|熱衷的|desc\n"+
-"perspective|角度／觀點|abstract\ncharacteristic|特徵|abstract\nrequirement|要求|abstract\nachievement|成就|abstract\nopportunity|機會|abstract\nresponsibility|責任|abstract"
+"perspective|角度／觀點|abstract\ncharacteristic|特徵|abstract\nrequirement|要求|abstract\nachievement|成就|abstract\ncorrelation|相關性|abstract\nvalidity|效度|abstract"
 ).map(function(r){return {w:r[0],zh:r[1],cat:r[2]}});
 var ADV_SYNONYMS=rows("significant|important\naccurate|precise\nreluctant|unwilling\nenthusiastic|eager\ncontribute|donate\nnegotiate|bargain\nconsequence|result\nphenomenon|occurrence\nappropriate|suitable\nefficient|effective");
 var ADV_ANTONYMS=rows("significant|insignificant\naccurate|inaccurate\nreluctant|willing\nenthusiastic|indifferent\nappropriate|inappropriate\nefficient|inefficient\nancient|modern\ngenerous|selfish\nbrave|cowardly\nvictory|defeat");
+/* 英文分級詞彙：初中只用抽象概念／科技／校園／文化／社會議題詞；
+   大專只用學術核心詞。基礎詞唔會再出現喺初中以上嘅生字題 */
+var ENG_JUNIOR=rows(
+"abstract|抽象的\ntechnology|科技\nculture|文化\nsociety|社會\nenvironment|環境\ngovernment|政府\n"+
+"community|社區\nidentity|身份認同\ntradition|傳統\ngeneration|世代\nattitude|態度\nbehaviour|行為\n"+
+"influence|影響\nopportunity|機會\nchallenge|挑戰\nexperience|經驗\ninformation|資訊\neducation|教育\n"+
+"development|發展\nrelationship|關係\nresponsibility|責任\nknowledge|知識\nfreedom|自由\ncourage|勇氣\n"+
+"mystery|謎團\njourney|旅程\nadventure|冒險\ntreasure|寶藏\nsuccess|成功\nfailure|失敗\n"+
+"discover|發現\nachieve|達成\nimprove|改善\nprotect|保護\ncompare|比較\nprepare|準備\n"+
+"ancient|古代的\nmodern|現代的\nfamous|著名的\npopular|受歡迎的\ndangerous|危險的\nnecessary|必要的\n"+
+"generous|慷慨的\nhonest|誠實的\ncurious|好奇的\nordinary|普通的\ndifferent|不同的\nvolcano|火山"
+).map(function(r){return {w:r[0],zh:r[1],cat:"abstract"}});
+var ENG_ACADEMIC_EXTRA=rows(
+"ambiguous|含糊不清的\nmeticulous|一絲不苟的\ninevitable|不可避免的\nsubstantial|大量的／實質的\n"+
+"controversial|具爭議性的\npreliminary|初步的\nsimultaneous|同時發生的\nprominent|著名的／突出的\n"+
+"sophisticated|精密的／老練的\nfundamental|根本的\ncontemporary|當代的\nmethodology|研究方法\n"+
+"hypothesis|假設\nframework|框架\nparadigm|範式\ndiscourse|論述\nempirical|實證的\ntheoretical|理論的"
+).map(function(r){return {w:r[0],zh:r[1],cat:"abstract"}});
+/* 小學進階同義／反義：拎走 big、happy、hot 等初階詞 */
+var ENG_SYN1=rows("brave|bold\nclever|smart\nquiet|silent\nnoisy|loud\nrich|wealthy\npoor|needy\nancient|old\nmodern|new\nbeautiful|pretty\nimportant|significant");
+var ENG_ANT1=rows("ancient|modern\nbrave|cowardly\ngenerous|selfish\npolite|rude\nvictory|defeat\narrive|depart\naccept|refuse\nincrease|decrease\npublic|private\nsuccess|failure");
+/* ---- 英文課程分級題庫（P1–P3／P4–P6／S1–S3／HKDSE） ---- */
+function bankQ(bank,art,label){var it=pick(bank);return makeQ(it[0],it[1],it[2],it[3],art,label)}
+var ENG_BASIC=rows(
+"red|紅色|color\nblue|藍色|color\ngreen|綠色|color\nyellow|黃色|color\nblack|黑色|color\nwhite|白色|color\npink|粉紅色|color\nbrown|啡色|color\n"+
+"Monday|星期一|day\nTuesday|星期二|day\nWednesday|星期三|day\nThursday|星期四|day\nFriday|星期五|day\nSaturday|星期六|day\nSunday|星期日|day\n"+
+"January|一月|month\nFebruary|二月|month\nMarch|三月|month\nApril|四月|month\nMay|五月|month\nJune|六月|month\nJuly|七月|month\nAugust|八月|month\nSeptember|九月|month\nOctober|十月|month\nNovember|十一月|month\nDecember|十二月|month\n"+
+"eye|眼睛|body\near|耳朵|body\nnose|鼻子|body\nmouth|嘴巴|body\nhand|手|body\nfoot|腳|body\nhead|頭|body\nhair|頭髮|body\n"+
+"shirt|恤衫|clothes\ndress|連身裙|clothes\nshoes|鞋|clothes\nhat|帽子|clothes\ncoat|外套|clothes\nsocks|襪子|clothes\n"+
+"ruler|間尺|stationery\neraser|擦膠|stationery\npen|原子筆|stationery\nbag|書包／袋|stationery\n"+
+"twelve|十二|number\ntwenty|二十|number\nthirty|三十|number\nfifty|五十|number\nhundred|一百|number\n"+
+"grandmother|祖母／外祖母|family\ngrandfather|祖父／外祖父|family\ncousin|堂／表兄弟姊妹|family\naunt|姨母／姑母|family\nuncle|叔叔／舅父|family"
+).map(function(r){return {w:r[0],zh:r[1],cat:r[2]}});
+var ENG_BANK0=[
+["What colour is a banana?","yellow",["red","blue","black"],"香蕉係黃色（yellow）。"],
+["「星期三」嘅英文係？","Wednesday",["Tuesday","Thursday","Friday"],"星期三 = Wednesday。"],
+["「十二月」嘅英文係？","December",["November","October","January"],"十二月 = December。"],
+["Which word means「眼睛」?","eye",["ear","nose","mouth"],"eye = 眼睛；ear 耳朵、nose 鼻子、mouth 嘴巴。"],
+["She is my mother's mother. She is my ___.","grandmother",["sister","aunt","cousin"],"媽媽嘅媽媽係 grandmother（祖母／外祖母）。"],
+["I have two ___.（腳，複數）","feet",["foots","feets","footes"],"foot 嘅不規則複數係 feet。"],
+["There are many ___ in the park.（小朋友，複數）","children",["childs","childes","childrens"],"child 嘅不規則複數係 children。"],
+["Tom has ___ umbrella.","an",["a","the a","some a"],"umbrella 以母音開頭，用 an。"],
+["___ sun rises in the east.","The",["A","An","Some"],"獨一無二嘅 sun 前面用 the。"],
+["This is ___ book.（我嘅）","my",["me","I","mine book"],"名詞前面用物主形容詞 my。"],
+["___ name is Amy.（佢，女仔）","Her",["She","Hers","Him"],"name 前面用 Her。"],
+["They ___ happy today.","are",["is","am","be"],"They 後面用 are。"],
+["He ___ a new bike.","has",["have","haves","is have"],"He 後面用 has。"],
+["We ___ two cats at home.","have",["has","haves","is"],"We 後面用 have。"],
+["Mary ___ to school by bus every day.","goes",["go","going","gone"],"Mary 係第三人稱單數，go 要變 goes。"],
+["___ your hands before lunch!（洗）","Wash",["Washes","Washing","To wash"],"祈使句用原形動詞 Wash 開頭。"],
+["___ is your name?","What",["Where","When","How many"],"問名字用 What。"],
+["___ do you live?","Where",["What","Who","How many"],"問地點用 Where。"],
+["___ apples are there?","How many",["How much apples","What many","Who many"],"可數名詞 apples 用 How many。"],
+["___ is that man? He is my father.","Who",["What","Where","When"],"問人物身份用 Who。"],
+["Menu: Rice $20, Noodles $25, Juice $10. How much is rice and juice?","$30",["$35","$25","$45"],"20 + 10 = $30。"],
+["Timetable: English 9:00, Maths 10:00, Music 11:00. What lesson is at 10:00?","Maths",["English","Music","Art"],"10:00 係 Maths。"],
+["Notice: Library opens at 8 a.m. and closes at 6 p.m. When does it close?","6 p.m.",["8 a.m.","6 a.m.","8 p.m."],"告示話下午六時關門。"],
+["揀出正確句子：","I am a student.",["Student I am a.","Am I student a.","A student am I is."],"正確語序：I am a student."],
+["揀出正確句子：","She likes apples.",["Likes she apples.","Apples she likes is.","She apples likes."],"正確語序：She likes apples."],
+["「間尺」嘅英文係？","ruler",["eraser","pencil","bag"],"ruler = 間尺；eraser 擦膠。"],
+["Which one can you wear on your feet?","shoes",["hat","shirt","gloves"],"shoes 著喺腳上。"],
+["「二十」嘅英文係？","twenty",["twelve","two","thirty"],"二十 = twenty；十二係 twelve。"],
+["The cat is ___ the box.（喺入面）","in",["on top of the sky","under yesterday","between Monday"],"喺盒入面用 in。"],
+["I get up ___ seven o'clock.","at",["in","on","to"],"時間點前面用 at。"],
+["My birthday is ___ June.","in",["at","on day","to"],"月份前面用 in。"],
+["We have no school ___ Sunday.","on",["in","at","of"],"星期前面用 on。"]
+];
+var ENG_BANK1=[
+["「天氣」嘅英文係？","weather",["whether","feather","together"],"weather = 天氣。"],
+["A person who teaches students is a ___.","teacher",["doctor","driver","farmer"],"教學生嘅人係 teacher。"],
+["We should protect the ___.（環境）","environment",["envelope","experiment","entertainment"],"environment = 環境。"],
+["Which word means the opposite of happy?","unhappy",["happyful","happily","happiness"],"un- 前綴表示相反：unhappy。"],
+["A person who sings is a ___.","singer",["singful","singly","unsing"],"動詞 sing 加 -er 變成 singer（歌唱者）。"],
+["Be ___!（小心）","careful",["carely","careless of","uncare"],"care + -ful = careful（小心的）。"],
+["She speaks English ___.（流利地）","fluently",["fluent","fluency","unfluent"],"修飾動詞要用副詞 fluently（-ly）。"],
+["Please turn ___ the light.（開燈）","on",["off the dark","up yesterday","in Monday"],"turn on = 開（電器）。"],
+["Look ___! A car is coming!（小心）","out",["in the book","after homework","for yesterday"],"Look out! = 小心！"],
+["I am ___ my homework now.","doing",["do yesterday","does","did tomorrow"],"now 用現在進行式 am doing。"],
+["They ___ football at the moment.","are playing",["plays","played yesterday","play last week"],"at the moment 用現在進行式 are playing。"],
+["We ___ to the beach last Sunday.","went",["go","goes","will go tomorrow"],"last Sunday 用過去式 went。"],
+["She ___ a letter yesterday.","wrote",["writes","write","will write tomorrow"],"yesterday 用過去式 wrote。"],
+["Look at the clouds! It ___ rain.","is going to",["rains yesterday","rained","rain last night"],"有跡象嘅將來用 is going to。"],
+["I ___ help you tomorrow.","will",["helped yesterday","helps","help last week"],"tomorrow 可用 will + 原形。"],
+["I have lived here ___ 2020.","since",["for 2020","from yesterday only","at 2020"],"since + 時間點。"],
+["She has studied English ___ three years.","for",["since three years","at three years","from three"],"for + 一段時間。"],
+["Have you ___ been to Japan?","ever",["never yesterday","already last week","yet tomorrow"],"疑問句問經歷用 ever。"],
+["You ___ wear a uniform at school.（必須）","must",["must to","musts","musted"],"must 後面用原形動詞。"],
+["You ___ eat more vegetables.（應該）","should",["should to","shoulds","shoulded"],"should 後面用原形動詞。"],
+["This bag is ___ than that one.（重）","heavier",["heavy","heaviest","more heavy than"],"than 前面用比較級 heavier。"],
+["Mount Everest is the ___ mountain in the world.","highest",["higher","high","more high"],"the + 最高級 highest。"],
+["I stayed at home ___ I was sick.","because",["although sick","so that yesterday","but because of"],"因為病，所以留喺屋企，用 because。"],
+["___ it was cold, we went swimming.","Although",["Because cold","So","Because of cold"],"雖然凍但仍然去游水，用 Although。"],
+["揀出標點正確嘅句子：","\"I am hungry,\" said Tom.",["\"I am hungry\" said Tom no comma","I am hungry, said Tom\"","\"I am hungry,\" said Tom no full stop"],"直接引語入面要有逗號同引號。"],
+["Passage: Amy lost her umbrella. She looked for it everywhere.「She」指邊個？","Amy",["the umbrella","everywhere","the rain"],"She 指返 Amy。"],
+["Diary: \"Today we planted trees. I felt proud because we helped the earth.\" 作者感覺點？","proud（自豪）",["angry","bored","scared"],"日記明講 felt proud。"],
+["Notice: \"Save water! Turn off the tap.\" 呢張宣傳單張主題係？","節約用水",["節約用電","保護動物","保持安靜"],"Save water 即節約用水。"],
+["Story: Ben helped an old lady cross the road. She smiled and thanked him. 故事教我哋咩？","要幫助別人",["唔好過馬路","要跑得快","唔好同人講嘢"],"Ben 幫婆婆過馬路，係幫助別人。"],
+["「交通」嘅英文係？","transport",["translate","transfer of homework","transparent"],"transport = 交通。"]
+];
+var ENG_BANK2=[
+["Which collocation is correct?","make a decision",["do a decision","make homework only","do a mistake only"],"make a decision 係正確搭配。"],
+["Which collocation is correct?","heavy rain",["strong rain only","big rain only","hard rain only"],"heavy rain 係正確搭配。"],
+["\"It's raining cats and dogs\" means ___.","下大雨",["貓狗從天跌落嚟","動物喺度玩","天氣晴朗"],"呢句成語解作下大雨。"],
+["\"Break the ice\" means ___.","打破僵局／令氣氛輕鬆",["打爛啲冰","整凍飲","冬天游水"],"break the ice 解作打破僵局。"],
+["In \"The bank of the river\", \"bank\" means ___.","河岸",["銀行","錢箱","座位"],"river 嘅 bank 係河岸，一詞多義。"],
+["While I ___ dinner, the phone rang.","was cooking",["cook yesterday","cooks","will cook tomorrow"],"過去進行式 was cooking，俾電話聲打斷。"],
+["By the time we arrived, the film ___.","had started",["starts","will start yesterday","start"],"過去某時間之前已開始，用過去完成式 had started。"],
+["English ___ in many countries.","is spoken",["speaks","spoke yesterday only","is speak"],"被動語態：is + 過去分詞 spoken。"],
+["The letter ___ yesterday.","was written",["writes","is write","write"],"過去被動：was written。"],
+["If you heat ice, it ___.","melts",["would melt yesterday","melted tomorrow","will melted"],"零類條件句講事實：If + 現在式，主句現在式。"],
+["If it rains tomorrow, we ___ at home.","will stay",["would stayed","stays yesterday","stay last week"],"第一類條件句：If + 現在式，will + 原形。"],
+["If I ___ rich, I would travel around the world.","were",["am yesterday","will be","be tomorrow"],"第二類條件句假設：If I were… would…"],
+["The girl ___ won the race is my sister.","who",["which person thing","where","whose book"],"指人嘅關係子句用 who。"],
+["This is the park ___ we play football.","where",["who","which person","whose"],"指地點用 where。"],
+["I enjoy ___.","reading",["to read yesterday","reads","read last week"],"enjoy 後面用動名詞 reading。"],
+["She decided ___ hard.","to study",["studying yesterday only","studies","studied tomorrow"],"decide 後面用不定詞 to study。"],
+["He said, \"I am tired.\" → He said that he ___.","was tired",["is tired yesterday","am tired","will tired"],"轉述句 am → was。"],
+["She asked, \"Where do you live?\" → She asked where I ___.","lived",["live yesterday","lives","will lived"],"轉述疑問句要用陳述語序，live → lived。"],
+["Blog段落開頭講背景、之後俾意見，最後一段通常係咩功能？","總結／呼籲行動",["介紹作者年齡","列出生字表","重複標題"],"結尾段通常總結或呼籲。"],
+["\"The new library is bright and quiet, so students love studying there.\" 作者立場係？","正面／贊成",["反對","中立到冇意見","憤怒"],"bright、quiet、love 都顯示正面立場。"],
+["「科技」嘅英文係？","technology",["technique of cooking","technology of yesterday","technician only"],"technology = 科技。"],
+["Which word is closest in meaning to \"abstract\"?","概念性的／抽象的",["具體的","木造的","大聲的"],"abstract = 抽象的。"],
+["The committee will ___ the problem tomorrow.（討論）","discuss",["discuss about","discussing yesterday","discussed tomorrow"],"discuss 後面直接加受詞，唔加 about。"],
+["Neither Tom nor Mary ___ late today.","is",["are both","were yesterday only","be"],"neither…nor 跟最近主語 Mary，用 is。"],
+["A number of students ___ absent today.","are",["is","was yesterday only","be"],"a number of + 複數名詞用 are。"],
+["The news ___ surprising.","is",["are","were yesterday only","be"],"news 係不可數名詞，用 is。"],
+["She is interested ___ music.","in",["on yesterday","at Monday","of to"],"interested in 係固定配搭。"],
+["He is good ___ maths.","at",["in yesterday","on Monday","for to"],"good at 係固定配搭。"],
+["We look forward ___ you again.","to seeing",["to see yesterday","see","seeing tomorrow only"],"look forward to + 動名詞。"],
+["Despite ___ tired, he finished the work.","being",["he was yesterday","be","been tomorrow"],"Despite 後面接名詞／動名詞 being。"]
+];
+var ENG_BANK3=[
+["Which sentence uses hedging（留有餘地）?","The policy may reduce costs.",["The policy will definitely cut all costs.","Costs always fall.","Everyone agrees completely."],"may 係 hedging，唔講到絕。"],
+["\"Oh great, another traffic jam!\" 呢句語氣係？","諷刺／反語",["真心讚賞","中立報告","命令"],"明讚暗諷，係 irony。"],
+["\"I've told you a million times!\" 呢種修辭係？","誇飾（hyperbole）",["比喻","擬人","排比"],"a million times 係誇大。"],
+["If you had studied harder, you ___ now.","would be more confident",["will be yesterday","would have be","are yesterday"],"混合條件句：過去假設影響現在。"],
+["Had I known earlier, I ___ you.","would have told",["will tell yesterday","tell","would tell yesterday only"],"倒裝條件句 Had I known… would have told。"],
+["Not only ___ the prize, but she also broke the record.","did she win",["she won","won she","she did won"],"Not only 句首要倒裝：did she win。"],
+["Never ___ such a breathtaking view.","have I seen",["I have seen","seen I have","I seen"],"Never 句首要倒裝：have I seen。"],
+["___ the report, the manager made a decision.","Having read",["Read yesterday only","Reads","To reading"],"分詞構句 Having read 表示先完成。"],
+["It was Tom ___ broke the window.","who",["which thing","where","when"],"強調句 It was… who… 強調人物。"],
+["My brother, ___ lives in London, is a doctor.","who",["that only","which person","where"],"非限定關係子句指人用 who，唔用 that。"],
+["The data, together with the charts, ___ convincing.","is",["are","were yesterday only","be"],"主語係 data（此處作整體），together with 唔影響動詞。"],
+["Each of the students ___ a locker.","has",["have","are","were"],"Each of… 用單數 has。"],
+["By next year, she ___ here for ten years.","will have worked",["works yesterday","worked tomorrow","work"],"將來完成式 will have worked。"],
+["Editorial: \"While the scheme is costly, its long-term benefits are undeniable.\" 作者立場係？","承認成本但支持計劃",["完全反對","只講成本","冇立場"],"While 讓步，重點喺後半句支持。"],
+["邊句最適合做長篇文章摘要嘅主旨句？","The article argues that cities must balance growth with green space.",["The article has five paragraphs.","A tree is mentioned on page two.","The author likes parks."],"主旨句要概括全文論點。"],
+["邊句最正式？","I would be grateful if you could reply at your earliest convenience.",["Reply ASAP, thanks.","Hey, write back soon.","You must answer now."],"would be grateful… 係正式書面語。"],
+["\"The results suggest a possible link\" 比 \"prove\" 顯示作者點？","更謹慎，留有餘地",["更肯定","更憤怒","更口語"],"suggest／possible 係學術 hedging。"],
+["Which reporting verb is most neutral?","state",["claim falsely","admit guiltily","boast"],"state 最中性。"],
+["The proposal was rejected ___ its high cost.","due to",["although","despite of","so that"],"due to + 名詞短語表原因。"],
+["___ the evidence, the conclusion remains uncertain.","Despite",["Although","Because","Unless"],"Despite + 名詞短語。"],
+["___ by the results, the team revised its strategy.","Encouraged",["Encouraging results only","Encourage","To encouraging"],"分詞構句 Encouraged by… 表被動原因。"],
+["The harder you work, ___.","the more you achieve",["you achieve more only","the most you achieve","more you achieve"],"the + 比較級，the + 比較級。"],
+["No sooner had we left ___ it started to rain.","than",["when","then","that"],"No sooner… than 固定配搭。"],
+["It is essential that he ___ on time.","be",["is yesterday","was tomorrow","being"],"essential that 後用虛擬語氣 be。"],
+["「顯著的／重要的」學術詞彙係？","significant",["significance of yesterday","signify only","signal"],"significant = 顯著的／重要的。"],
+["「後果」嘅英文係？","consequence",["consequent only","sequence of events only","conscience"],"consequence = 後果。"],
+["Which sentence is grammatically correct?","The committee has reached its decision.",["The committee have reach its decision.","The committee reaching decision.","The committee has reach decision."],"has reached 係正確現在完成式。"],
+["\"The plan is ambitious but achievable.\" 作者語氣係？","審慎樂觀",["完全悲觀","諷刺","憤怒"],"ambitious but achievable 顯示審慎樂觀。"],
+["跨段落核對：第一段話銷量上升，第三段話利潤下跌，最合理解釋係？","成本上升抵銷銷量增長",["銷量必然等於利潤","文章自相矛盾冇得解","利潤同成本無關"],"銷量升但成本升得更快，利潤可以下跌。"],
+["邊個係學術轉折詞，表示「相反」？","nevertheless",["moreover only","for example only","in addition only"],"nevertheless = 然而／儘管如此。"]
+];
 function vocabPool(level){
-  if(level===0)return VOCAB.filter(function(x){return x.w.length<=6&&["food","animal","school","family","nature"].indexOf(x.cat)>=0});
-  if(level===1)return VOCAB.filter(function(x){return x.w.length<=9});
-  if(level===2)return VOCAB.filter(function(x){return x.w.length>=6||x.cat==="abstract"});
-  return ADV_VOCAB.concat(VOCAB.filter(function(x){return x.w.length>=9}));
+  if(level===0)return ENG_BASIC.concat(VOCAB.filter(function(x){return x.w.length<=6&&["food","animal","school","family","nature"].indexOf(x.cat)>=0}));
+  /* 小學進階：情緒／職業地點／天氣自然／抽象入門，唔再用顏色動物等初階詞做生字題 */
+  if(level===1)return VOCAB.filter(function(x){return x.w.length>=5&&["feeling","abstract","desc","action","place","time","nature"].indexOf(x.cat)>=0});
+  if(level===2)return ENG_JUNIOR;
+  /* 高中唔出生字意思題（見 genEnglish 題型），呢度只作後備正式詞彙 */
+  if(level===3)return ADV_VOCAB;
+  return ADV_VOCAB.concat(ENG_ACADEMIC_EXTRA);
 }
 function genEnglish(level){
-  var types=level===0?["meaning","wordFor","spelling","plural"]:
-    level===1?["meaning","wordFor","synonym","antonym","past","comparative","grammar1","spelling","sentence"]:
-    level===2?["synonym","antonym","grammar2","meaning","comparative","past","grammar1","sentence"]:
-    ["grammar3","grammar3","synonym","antonym","meaning","wordFor","spelling"];
+  /* 按課程分級：比較級／最高級同過去式句型只屬小學進階（level 1）；
+     初中（level 2）集中完整時態、被動、條件句、關係子句、間接引語、搭配成語；
+     高中（level 3）只出混合條件句、倒裝、分詞構句、強調句、非限定關係子句、語氣推論，唔出生字題；
+     大專（level 4）只出學術詞彙、名詞化、引用轉述、論證評估 */
+  var types=level===0?["bank","bank","bank","meaning","wordFor","spelling","plural"]:
+    level===1?["bank","bank","bank","meaning","wordFor","synonym","antonym","past","comparative","grammar1","spelling","sentence"]:
+    level===2?["bank","bank","bank","bank","grammar2","grammar2","meaning","wordFor"]:
+    level===3?["bank","bank","bank","bank","grammar3","grammar3","grammar3","grammar3"]:
+    ["bank","bank","bank","bank","meaning","wordFor"];
   var type=pick(types),vpool=vocabPool(level),v=pick(vpool);
+  if(type==="bank")return bankQ([ENG_BANK0,ENG_BANK1,ENG_BANK2,ENG_BANK3,ENG_BANK4][level]||ENG_BANK4,"book","英文 · "+["小學初階","小學進階","初中","高中","大專"][level]);
   var artByCat={food:"food",animal:"animal",school:"school",family:"family",nature:"nature",feeling:"speech",action:"speech",desc:"letters",abstract:"book",place:"building",time:"clock"};
   if(type==="meaning"){
     var ds=sampleN(vpool,3,function(x){return x.zh!==v.zh}).map(function(x){return x.zh});
     return makeQ("英文生字「"+v.w+"」嘅中文意思係？",v.zh,ds,v.w+" = "+v.zh+"。",
-      level===0?artByCat[v.cat]:"book","英文生字");
+      level===0?artByCat[v.cat]:"book",level>=4?"大專 · 學術詞彙":level===2?"英文詞彙 · 初中":"英文生字");
   }
   if(type==="wordFor"){
     var ds2=sampleN(vpool,3,function(x){return x.w!==v.w}).map(function(x){return x.w});
-    return makeQ("「"+v.zh+"」嘅英文係？",v.w,ds2,v.zh+" = "+v.w+"。","letters","英文生字");
+    return makeQ("「"+v.zh+"」嘅英文係？",v.w,ds2,v.zh+" = "+v.w+"。","letters",level>=4?"大專 · 學術詞彙":level===2?"英文詞彙 · 初中":"英文生字");
   }
   if(type==="spelling"){
     var w=v.w;if(w.length<4)return genEnglish(level);
@@ -1777,7 +2491,7 @@ function genEnglish(level){
     return makeQ("動詞「"+p2[0]+"」嘅過去式係？",p2[1],ds5.slice(0,3),p2[0]+" → "+p2[1]+"（過去式）。","book","英文文法");
   }
   if(type==="synonym"||type==="antonym"){
-    var pairBank=level>=3?(type==="synonym"?ADV_SYNONYMS:ADV_ANTONYMS):(type==="synonym"?SYNONYMS:ANTONYMS);
+    var pairBank=type==="synonym"?ENG_SYN1:ENG_ANT1;
     var pair=pick(pairBank);
     var all=uniq(pairBank.reduce(function(a,r){return a.concat(r)},[]));
     return makeQ("邊個字同「"+pair[0]+"」意思最"+(type==="synonym"?"相近（同義詞）":"相反（反義詞）")+"？",
@@ -1844,67 +2558,97 @@ function genEnglish(level){
       "正確疑問詞係 "+qw[1]+"。","speech","英文文法");
   }
   if(type==="grammar2"){
-    var kind2=pick(["past","future","comparativeSent","passive","relative","conditional"]);
-    if(kind2==="past"){
-      var pv=pick(IRREG_PAST);
-      return makeQ("Yesterday, "+name+" ___ to the park.（動詞：go）","went",["go","goes","going"],
-        "Yesterday 表示過去式：go → went。","clock","英文文法");
+    /* 初中：完整時態體系、被動語態、條件句（Zero–Second）、關係子句、動名詞／不定詞、間接引語。
+       比較級／最高級同簡單過去／將來句屬小學進階，唔喺度出現 */
+    var kind2=pick(["pastContinuous","pastPerfect","passive","relative","conditional","gerundInf","reported"]);
+    if(kind2==="pastContinuous"){
+      var pc=pick([["While I ___ dinner, the phone rang.","was cooking",["cook","cooks","will cook"],"過去進行式 was cooking 俾電話聲打斷。"],
+        ["They ___ football when it started to rain.","were playing",["plays","play yesterday","will play tomorrow"],"過去某刻進行中：were playing。"]]);
+      return makeQ(pc[0],pc[1],pc[2],pc[3],"clock","英文文法 · 初中");
     }
-    if(kind2==="future"){
-      var acts2=["visit","help","call","meet","join"];
-      var act2=pick(acts2);
-      return makeQ(name+" ___ us tomorrow.（動詞："+act2+"）","will "+act2,
-        [act2+"s",act2+"ed","is "+act2+" yesterday"],
-        "tomorrow 用將來式 will + 原形動詞。","clock","英文文法");
-    }
-    if(kind2==="comparativeSent"){
-      var adj=pick(COMPARATIVES);
-      return makeQ("This book is ___ than that one.（形容詞："+adj[0]+"）",adj[1],
-        uniq([adj[0],adj[2],"most "+adj[0]]).filter(function(x){return x!==adj[1]}),
-        "than 前面用比較級："+adj[1]+"。","book","英文文法");
+    if(kind2==="pastPerfect"){
+      var pp=pick([["By the time we arrived, the film ___.","had started",["starts","will start","start"],"過去某時間之前已開始：had started。"],
+        ["She ___ her homework before dinner yesterday.","had finished",["finishes","will finish","finish"],"晚飯前已完成：had finished。"]]);
+      return makeQ(pp[0],pp[1],pp[2],pp[3],"clock","英文文法 · 初中");
     }
     if(kind2==="passive"){
-      var items=["letter","cake","house","picture","song"];
-      var item=pick(items);
-      return makeQ("The "+item+" was ___ by "+name+".（動詞：make）","made",["make","makes","making"],
-        "被動語態：was + 過去分詞 made。","book","英文文法");
+      var pv2=pick([["English ___ in many countries.","is spoken",["speaks","is speak","spoke yesterday only"],"被動語態：is + 過去分詞 spoken。"],
+        ["The letter ___ yesterday.","was written",["writes","is write","write"],"過去被動：was written。"],
+        ["The bridge ___ in 1997.","was built",["builds","is build","built yesterday only"],"被動語態：was built。"]]);
+      return makeQ(pv2[0],pv2[1],pv2[2],pv2[3],"book","英文文法 · 初中");
     }
     if(kind2==="relative"){
-      var relCases=[["The boy ___ won the race is my friend.","who"],["The book ___ I bought is interesting.","which"],["This is the school ___ I study.","where"]];
+      var relCases=[["The girl ___ won the race is my sister.","who"],["This is the park ___ we play football.","where"],
+        ["The book ___ I borrowed is about space.","which"],["The man ___ car was stolen called the police.","whose"]];
       var rc=pick(relCases);
-      return makeQ(rc[0],rc[1],othersOf(["who","which","where","when"],rc[1],3),
-        "正確關係詞係 "+rc[1]+"。","book","英文文法");
+      return makeQ(rc[0],rc[1],othersOf(["who","which","where","whose","when"],rc[1],3),
+        "正確關係詞係 "+rc[1]+"。","book","英文文法 · 初中");
     }
-    return makeQ("If it ___ tomorrow, we will stay at home.","rains",["rain","rained","will rain"],
-      "第一類條件句：If + 現在式，主句 will + 原形。","nature","英文文法");
+    if(kind2==="conditional"){
+      var cd=pick([["If you heat ice, it ___.","melts",["would melt yesterday","melted tomorrow","will melted"],"零類條件句講事實：If + 現在式，主句現在式。"],
+        ["If it rains tomorrow, we ___ at home.","will stay",["would stayed","stays yesterday","stay last week"],"第一類條件句：If + 現在式，will + 原形。"],
+        ["If I ___ rich, I would travel around the world.","were",["am yesterday","will be","be tomorrow"],"第二類條件句假設：If I were… would…"]]);
+      return makeQ(cd[0],cd[1],cd[2],cd[3],"nature","英文文法 · 初中");
+    }
+    if(kind2==="gerundInf"){
+      var gi=pick([["I enjoy ___ in my free time.","reading",["to read yesterday","reads","read last week"],"enjoy 後面用動名詞 reading。"],
+        ["She decided ___ harder this term.","to study",["studying yesterday only","studies","studied tomorrow"],"decide 後面用不定詞 to study。"],
+        ["We look forward ___ you again.","to seeing",["to see yesterday","see","seeing tomorrow only"],"look forward to + 動名詞。"]]);
+      return makeQ(gi[0],gi[1],gi[2],gi[3],"speech","英文文法 · 初中");
+    }
+    var rp=pick([["He said, \"I am tired.\" → He said that he ___.","was tired",["is tired yesterday","am tired","will tired"],"轉述句 am → was。"],
+      ["She asked, \"Where do you live?\" → She asked where I ___.","lived",["live yesterday","lives","will lived"],"轉述疑問句用陳述語序，live → lived。"]]);
+    return makeQ(rp[0],rp[1],rp[2],rp[3],"speech","英文文法 · 初中");
   }
-  /* grammar3 高中 */
-  var kind3=pick(["perfect","reported","although","unless","gerund","modalPerfect"]);
-  if(kind3==="perfect"){
-    return makeQ(name+" ___ in Hong Kong since 2015.","has lived",["lives yesterday","lived tomorrow","live"],
-      "since + 時間點用現在完成式 has lived。","clock","英文文法");
+  /* grammar3 高中（HKDSE）：混合條件句、倒裝句、分詞構句、強調句、非限定關係子句、語氣與推論 */
+  var kind3=pick(["mixedCond","inversion","participle","cleft","nonDefining","hedging","tone","inference"]);
+  if(kind3==="mixedCond"){
+    var mc=pick([["If you had studied harder, you ___ now.","would be more confident",["will be yesterday","would have be","are yesterday"],"混合條件句：過去假設影響現在。"],
+      ["If she had saved money last year, she ___ a car now.","could afford",["can afford yesterday","could have afford","affords yesterday"],"過去條件（had saved）配現在結果（could afford now）。"],
+      ["Had I known earlier, I ___ you at once.","would have told",["will tell yesterday","tell","would tell yesterday only"],"倒裝條件句 Had I known… would have told。"]]);
+    return makeQ(mc[0],mc[1],mc[2],mc[3],"book","英文文法 · 高中");
   }
-  if(kind3==="reported"){
-    return makeQ(name+" said, \"I am busy.\" → "+name+" said that ___ busy.","he/she was",["he/she is yesterday","I am","he/she will be yesterday"],
-      "轉述句：am → was，人稱改第三人稱。","speech","英文文法");
+  if(kind3==="inversion"){
+    var iv=pick([["Not only ___ the prize, but she also broke the record.","did she win",["she won","won she","she did won"],"Not only 句首要倒裝：did she win。"],
+      ["Never ___ such a breathtaking view.","have I seen",["I have seen","seen I have","I seen"],"Never 句首要倒裝：have I seen。"],
+      ["No sooner had we left ___ it started to rain.","than",["when","then","that"],"No sooner… than 固定配搭。"],
+      ["Hardly had he sat down ___ the phone rang.","when",["than","then","that"],"Hardly… when 固定配搭。"]]);
+    return makeQ(iv[0],iv[1],iv[2],iv[3],"book","英文文法 · 高中");
   }
-  if(kind3==="although"){
-    return makeQ("___ it was raining, they continued the match.","Although",["Because of","Despite of","So"],
-      "Although + 子句，表示讓步。","nature","英文文法");
+  if(kind3==="participle"){
+    var pt=pick([["___ the report, the manager made a decision.","Having read",["Read yesterday only","Reads","To reading"],"分詞構句 Having read 表示先完成。"],
+      ["___ by the results, the team revised its strategy.","Encouraged",["Encouraging results only","Encourage","To encouraging"],"分詞構句 Encouraged by… 表被動原因。"],
+      ["___ in 1990, the building is now a museum.","Built",["Building it","Build","To build"],"分詞構句 Built in 1990 表被動。"]]);
+    return makeQ(pt[0],pt[1],pt[2],pt[3],"book","英文文法 · 高中");
   }
-  if(kind3==="unless"){
-    return makeQ("You will miss the bus ___ you hurry up.","unless",["if","because","so that"],
-      "unless = if not，除非你加快，否則趕唔切。","clock","英文文法");
+  if(kind3==="cleft"){
+    var cf=pick([["It was Tom ___ broke the window.","who",["which thing","where","when"],"強調句 It was… who… 強調人物。"],
+      ["It was in 1997 ___ Hong Kong returned to China.","that",["which year","where","when year"],"強調句 It was… that… 強調時間。"],
+      ["What the city needs ___ more green space.","is",["are","were yesterday","be"],"What 子句作主語，動詞用 is。"]]);
+    return makeQ(cf[0],cf[1],cf[2],cf[3],"book","英文文法 · 高中");
   }
-  if(kind3==="gerund"){
-    var gacts=["swimming","reading","singing","drawing","cooking"];
-    var gact=pick(gacts),base=gact.replace(/ing$/,"").replace(/mm$/,"m");
-    return makeQ(name+" enjoys ___ in summer.",gact,
-      uniq(["to "+base,base+"s",base+"ed"]).filter(function(x){return x!==gact}),
-      "enjoy 後面用動名詞（-ing）。","speech","英文文法");
+  if(kind3==="nonDefining"){
+    var nd=pick([["My brother, ___ lives in London, is a doctor.","who",["that only","which person","where"],"非限定關係子句指人用 who，唔用 that。"],
+      ["The report, ___ was published last week, attracted wide attention.","which",["what","whose","whom"],"非限定關係子句指物用 which。"],
+      ["Hong Kong, ___ population is over seven million, is a dense city.","whose",["who","which person","where"],"whose 表所屬關係。"]]);
+    return makeQ(nd[0],nd[1],nd[2],nd[3],"book","英文文法 · 高中");
   }
-  return makeQ("You ___ have told me earlier; I could have helped you.","should",["must to","can to","will to"],
-    "should have + 過去分詞，表示本應做而冇做。","speech","英文文法");
+  if(kind3==="hedging"){
+    var hg=pick([["邊句用咗 hedging（留有餘地）？","The policy may reduce costs.",["The policy will definitely cut all costs.","Costs always fall.","Everyone agrees completely."],"may 係 hedging，唔講到絕。"],
+      ["The results suggest a possible link 比 prove 顯示作者點？","更謹慎，留有餘地",["更肯定","更憤怒","更口語"],"suggest／possible 係學術 hedging。"],
+      ["邊句語氣最審慎？","The evidence tends to support this view.",["This proves the view beyond doubt.","Nobody can deny this view.","The view is obviously the only truth."],"tends to 係審慎講法。"]]);
+    return makeQ(hg[0],hg[1],hg[2],hg[3],"book","英文語氣 · 高中");
+  }
+  if(kind3==="tone"){
+    var tn=pick([["Oh great, another traffic jam! 呢句語氣係？","諷刺／反語",["真心讚賞","中立報告","命令"],"明讚暗諷，係 irony。"],
+      ["I've told you a million times! 呢種修辭係？","誇飾（hyperbole）",["比喻","擬人","排比"],"a million times 係誇大。"],
+      ["The plan is ambitious but achievable. 作者語氣係？","審慎樂觀",["完全悲觀","諷刺","憤怒"],"ambitious but achievable 顯示審慎樂觀。"]]);
+    return makeQ(tn[0],tn[1],tn[2],tn[3],"speech","英文語氣 · 高中");
+  }
+  var inf=pick([["Editorial: While the scheme is costly, its long-term benefits are undeniable. 作者立場係？","承認成本但支持計劃",["完全反對","只講成本","冇立場"],"While 讓步，重點喺後半句支持。"],
+    ["第一段話銷量上升，第三段話利潤下跌，最合理解釋係？","成本上升抵銷銷量增長",["銷量必然等於利潤","文章自相矛盾冇得解","利潤同成本無關"],"銷量升但成本升得更快，利潤可以下跌。"],
+    ["邊句最適合做長篇文章摘要嘅主旨句？","The article argues that cities must balance growth with green space.",["The article has five paragraphs.","A tree is mentioned on page two.","The author likes parks."],"主旨句要概括全文論點。"]]);
+  return makeQ(inf[0],inf[1],inf[2],inf[3],"book","英文推論 · 高中");
 }
 
 /* ---- 物理 ---- */
@@ -2727,54 +3471,9 @@ function genChemistry(level){
 /* ---- 大專程度專屬題型（微積分、進階文法、子網、pH、遺傳概率等） ---- */
 function genTertiary(id){
   var a,b,c,d,ans,o,type;
-  if(id==="math"){
-    type=pick(["deriv","integral","det","complex","geo","limit"]);
-    if(type==="deriv"){a=ri(2,6);b=ri(-5,9);c=ri(1,9);var x0=ri(1,4);ans=2*a*x0+b;o=numOpts(ans,Math.max(3,Math.abs(ans)*.3));
-      return makeQ("若 f(x) = "+a+"x² "+(b>=0?"+ "+b:"− "+(-b))+"x + "+c+"，f′("+x0+") = ?",o.a,o.ds,
-        "f′(x) = "+(2*a)+"x "+(b>=0?"+ "+b:"− "+(-b))+"，代入 x="+x0+" 得 "+ans+"。","chart","導數（微分）");}
-    if(type==="integral"){a=pick([2,3,4,5,6]);
-      if(Math.random()<.5){ans=a*a/2;o=numOpts(ans,Math.max(2,ans*.4));
-        return makeQ("∫₀^"+a+" x dx = ?",o.a,o.ds,"∫ x dx = x²/2，由 0 到 "+a+" 得 "+a+"²/2 = "+ans+"。","chart","定積分");}
-      ans=a*a*a;o=numOpts(ans,Math.max(8,ans*.4));
-      return makeQ("∫₀^"+a+" 3x² dx = ?",o.a,o.ds,"∫ 3x² dx = x³，由 0 到 "+a+" 得 "+a+"³ = "+ans+"。","chart","定積分");}
-    if(type==="det"){a=ri(1,6);b=ri(1,5);c=ri(1,5);d=ri(1,6);ans=a*d-b*c;o=numOpts(ans,Math.max(3,Math.abs(ans)*.4+2));
-      return makeQ("矩陣 [[ "+a+", "+b+" ], [ "+c+", "+d+" ]] 嘅行列式（determinant）係？",o.a,o.ds,
-        "行列式 = "+a+"×"+d+" − "+b+"×"+c+" = "+ans+"。","chart","矩陣行列式");}
-    if(type==="complex"){var tr=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[7,24,25]]);ans=tr[2];o=numOpts(ans,3);
-      return makeQ("複數 z = "+tr[0]+" + "+tr[1]+"i 嘅模 |z| 係？",o.a,o.ds,
-        "|z| = √("+tr[0]+"² + "+tr[1]+"²) = √"+(tr[0]*tr[0]+tr[1]*tr[1])+" = "+ans+"。","coord","複數");}
-    if(type==="geo"){a=ri(1,5);var n=pick([5,6,7,8]);ans=a*(Math.pow(2,n)-1);o=numOpts(ans,Math.max(10,ans*.3));
-      return makeQ("等比數列首項 "+a+"、公比 2，首 "+n+" 項之和係？",o.a,o.ds,
-        "S = a(rⁿ−1)/(r−1) = "+a+"×(2^"+n+"−1) = "+ans+"。","numberline","等比數列求和");}
-    a=pick([2,3,4,6]);c=pick([1,2,3]);b=ri(1,9);var g0=gcd(a,c);
-    ans=(a/g0)+"/"+(c/g0);if(c/g0===1)ans=String(a/g0);
-    return makeQ("lim (x→∞) ("+a+"x² + "+b+"x) / ("+c+"x² + 1) = ?",ans,
-      uniq([String(a),String(c),b+"/"+c,"0"]).filter(function(v){return v!==ans}).slice(0,3),
-      "x→∞ 時只睇最高次項係數比："+a+"/"+c+" = "+ans+"。","chart","極限");
-  }
-  if(id==="english"){
-    if(Math.random()<.5){
-      var adv=[["ambiguous","含糊不清的"],["meticulous","一絲不苟的"],["inevitable","不可避免的"],
-        ["substantial","大量的／實質的"],["controversial","具爭議性的"],["preliminary","初步的"],
-        ["simultaneous","同時發生的"],["reluctant","不情願的"],["prominent","著名的／突出的"],
-        ["sophisticated","精密的／老練的"],["fundamental","根本的"],["contemporary","當代的"]];
-      var w=pick(adv);
-      return makeQ("英文生字「"+w[0]+"」嘅中文意思係？",w[1],
-        sampleN(adv,3,function(x){return x[1]!==w[1]}).map(function(x){return x[1]}),
-        w[0]+" = "+w[1]+"。","book","大專英文詞彙");
-    }
-    var gram=[
-      {q:"Had I known about the traffic, I ___ earlier.",a:"would have left",ds:["will leave","would leave yesterday","leave"],note:"與過去事實相反嘅假設：Had I known…, I would have left."},
-      {q:"Not only ___ the exam, but she also got the highest mark.",a:"did she pass",ds:["she passed","she did pass","passed she"],note:"Not only 置於句首要用倒裝：did she pass。"},
-      {q:"___ the heavy rain, the match continued as scheduled.",a:"Despite",ds:["Although","Because","Unless"],note:"Despite 後接名詞短語；Although 後接完整句子。"},
-      {q:"The report, ___ was published last week, attracted wide attention.",a:"which",ds:["what","whose","whom"],note:"非限制性關係子句指物用 which。"},
-      {q:"By the time we arrived, the film ___.",a:"had already started",ds:["already starts","has already start","will already start"],note:"過去某時間之前已發生，用過去完成式 had started。"},
-      {q:"Hardly had he sat down ___ the phone rang.",a:"when",ds:["than","then","that"],note:"Hardly … when 係固定配搭。"},
-      {q:"It is essential that every student ___ the form before Friday.",a:"submit",ds:["submits","submitted yesterday","submitting"],note:"It is essential that… 後用虛擬語氣原形 submit。"},
-      {q:"The more you practise, ___.",a:"the better you become",ds:["you become better","the best you become","better you become"],note:"the + 比較級, the + 比較級 結構。"}];
-    var gr=pick(gram);
-    return makeQ(gr.q,gr.a,gr.ds,gr.note,"book","大專英文文法");
-  }
+  /* 數學／英文大專題型已同高中完全分開：數學只出大專題型，英文只出學術英語 */
+  if(id==="math"){return genMath(4)}
+  if(id==="english"){return genEnglish(4)}
   if(id==="physics"){
     type=pick(["centripetal","parallelR","capacitor","angular","projectile","collision"]);
     if(type==="centripetal"){a=pick([1,2,4,5]);b=pick([2,4,5,10]);c=pick([1,2,4,5]);ans=a*b*b/c;
@@ -3019,16 +3718,142 @@ var FILM_AWARDS=rows(
 "頭文字D|香港電影金像獎最佳新演員|周杰倫|2006\n歲月神偷|香港電影金像獎最佳新演員|鍾紹圖|2010\n少年的你|香港電影金像獎最佳新演員|易烊千璽|2020\n淪落人|香港電影金像獎最佳新演員|Crisel Consunji|2019\n"+
 "最愛|台灣金馬獎最佳男主角|郭富城|2006"
 ).map(function(r){return {film:r[0],award:r[1],winner:r[2],y:Number(r[3])}});
+/* ---- 電影科課程分級題庫 ---- */
+var FIL_BANK0=[
+["麥兜係邊種動物角色？","小豬",["小貓","小狗","小兔"],"麥兜係香港動畫小豬。"],
+["《老夫子》漫畫作者係？","王澤",["黃玉郎","馬榮成","蔡志忠"],"老夫子由王澤創作。"],
+["李小龍以邊種電影聞名？","功夫片",["愛情片","恐怖片","歌舞片"],"李小龍係功夫巨星。"],
+["成龍以邊種風格聞名？","動作喜劇／親身做危險特技",["文藝慢鏡","恐怖鬼片","歌舞劇"],"成龍動作喜劇聞名。"],
+["周星馳以邊種喜劇風格聞名？","無厘頭喜劇",["冷面笑匠默劇","歌舞喜劇","黑色犯罪"],"周星馳無厘頭喜劇。"],
+["導演負責咩？","統籌拍攝、指導演員同整體創作",["只負責賣飛","只負責化妝","只負責寫影評"],"導演統籌創作。"],
+["演員負責咩？","飾演角色、演繹劇情",["決定票房","剪接全片","設計戲院"],"演員飾演角色。"],
+["配音員負責咩？","為角色配上聲音對白",["設計服裝","負責燈光","賣爆谷"],"配音員配聲音。"],
+["邊套係合家歡動畫電影？","《麥兜故事》",["《無間道》","《槍火》","《黑社會》"],"麥兜故事係動畫。"],
+["喜劇片主要想令觀眾點？","發笑、輕鬆",["驚嚇","喊到收唔到聲","瞓覺"],"喜劇令人發笑。"],
+["溫情片通常傳達咩情緒？","感動、溫暖",["恐怖","憤怒","緊張追逐"],"溫情片感動溫暖。"],
+["睇電影時邊種行為係好禮儀？","收起電話、唔好大聲講嘢",["大聲傾電話","踢前面張櫈","用閃光燈影相"],"睇戲要安靜。"],
+["電影由邊三樣基本元素組成？","畫面、對白、配樂",["海報、票尾、爆谷","戲院、櫈、冷氣","演員、觀眾、記者"],"電影有畫面對白配樂。"],
+["《少林足球》主角阿星想做咩？","推廣少林功夫／踢足球比賽",["開餐廳","做警察","去旅行"],"阿星組隊踢足球。"],
+["《功夫》入面包租婆嘅絕招係？","獅吼功",["降龍十八掌","凌波微步","獨孤九劍"],"包租婆獅吼功。"],
+["邊位係香港動作巨星？","成龍",["王家衛","許鞍華","杜琪峯"],"成龍係動作巨星，後三者係導演。"],
+["邊位係香港導演？","王家衛",["李小龍","成龍","周星馳"],"王家衛係導演。"],
+["七小福同邊位師傅有關？","于占元",["葉問","黃飛鴻","霍元甲"],"七小福師承于占元。"],
+["動畫電影同真人電影最大分別係？","角色由繪畫／電腦動畫呈現",["冇對白","冇音樂","唔使導演"],"動畫角色非真人演出。"],
+["勇敢嘅主角面對困難通常會點？","唔放棄、想辦法解決",["即刻瞓覺","乜都唔做","逃避到底"],"勇敢係面對困難。"]
+];
+var FIL_BANK1=[
+["以打鬥、武術為主嘅電影類型叫？","動作／功夫片",["愛情片","紀錄片","歌舞片"],"動作功夫片重打鬥。"],
+["以查案、黑幫、警察為主嘅類型叫？","警匪片",["喜劇片","奇幻片","文藝片"],"警匪片講警匪對決。"],
+["以鬼怪、超自然為主嘅類型叫？","奇幻／鬼片",["警匪片","愛情片","紀錄片"],"鬼片重超自然。"],
+["編劇負責咩？","撰寫劇本、故事同對白",["負責攝影","負責剪接","負責服裝"],"編劇寫劇本。"],
+["攝影師負責咩？","鏡頭運用、構圖同拍攝畫面",["寫劇本","做武術指導","賣戲飛"],"攝影負責畫面。"],
+["剪接師負責咩？","將拍好片段剪輯成完整電影",["演戲","化妝","設計海報"],"剪接組裝片段。"],
+["武術指導負責咩？","設計同指導打鬥場面",["寫對白","負責配樂","負責字幕"],"武指設計打鬥。"],
+["美術指導負責咩？","場景、道具等視覺設計",["演員演技","票房統計","影評寫作"],"美術負責視覺設計。"],
+["故事結構「起、承、轉、合」入面，「轉」係指？","轉折／高潮變化",["開端介紹","結局收尾","人物名單"],"轉係轉折高潮。"],
+["主角嘅「目標」同「衝突」分別係？","想達成嘅事 vs 阻礙佢嘅力量",["演員 vs 導演","海報 vs 票尾","音樂 vs 對白"],"目標同衝突推動劇情。"],
+["香港電影金像獎主要表揚咩？","香港電影同電影工作者",["香港音樂","香港文學","香港體育"],"金像獎表揚電影。"],
+["金像獎「最佳電影」獎係頒俾邊套？","全年最出色嘅電影作品",["票房最高廣告","最長電影","最多演員電影"],"最佳電影表揚作品。"],
+["邊個係金像獎常見獎項？","最佳男主角／最佳女主角",["最佳歌手","最佳作家","最佳運動員"],"金像獎有演員獎。"],
+["戲院大銀幕同屋企電視睇戲最大分別係？","畫面同音響更震撼、集體觀影氣氛",["冇分別","電視大啲","戲院冇聲"],"戲院體驗更震撼。"],
+["邊套屬於喜劇片？","《家有囍事》",["《無間道》","《槍火》","《黑社會》"],"家有囍事係喜劇。"],
+["邊套屬於警匪片？","《無間道》",["《麥兜故事》","《家有囍事》","《甜蜜蜜》"],"無間道係警匪片。"],
+["邊套屬於愛情片？","《甜蜜蜜》",["《槍火》","《少林足球》","《葉問》"],"甜蜜蜜係愛情片。"],
+["服裝指導負責咩？","設計演員服裝造型",["寫劇本","剪接","配樂"],"服裝指導管造型。"],
+["故事「合」係指邊部分？","結局",["開端","發展","轉折"],"合係結局收尾。"],
+["邊種崗位唔屬於台前幕後電影工作？","影評人（觀眾評論）",["編劇","攝影師","剪接師"],"影評人唔參與製作。"],
+["香港電影金像獎首屆舉行於邊個年代？","1980年代初",["1950年代","2000年代","2020年代"],"首屆金像獎喺1982年。"],
+["劇情片（drama）通常著重咩？","人物情感同生活故事",["打鬥特技","鬼怪驚嚇","唱歌跳舞"],"劇情片重人物情感。"]
+];
+var FIL_BANK2=[
+["50至70年代香港電影主流包括？","粵語長片同國語片",["串流電影","合拍大片","首部劇情電影計劃"],"當年粵語長片盛行。"],
+["邵氏同嘉禾係咩？","香港電影公司",["戲院名","頒獎禮","演員組合"],"邵氏嘉禾係電影公司。"],
+["李小龍將邊種電影推向國際？","功夫片",["文藝片","歌舞片","紀錄片"],"李小龍推廣功夫片。"],
+["80年代香港電影新浪潮代表導演包括？","徐克、許鞍華",["王晶、劉鎮偉","鄭保瑞、林超賢","陳詠燊、何爵天"],"新浪潮有徐克許鞍華。"],
+["吳宇森英雄片嘅標誌包括？","慢鏡、白鴿、雙槍",["抽格、獨白","無厘頭對白","狹窄唐樓寫實"],"吳宇森暴力美學標誌。"],
+["杜琪峯電影常見風格係？","冷峻警匪、宿命感、站位調度",["歌舞歡樂","動畫合家歡","浪漫喜劇"],"杜琪峯冷峻宿命。"],
+["王家衛電影美學特點係？","抽格、霓虹色彩、時間同記憶主題",["雜耍式打鬥","雙槍慢鏡","無厘頭搞笑"],"王家衛重時間記憶。"],
+["《無間道》成功後帶嚟咩效應？","警匪臥底題材受重視，港片再受注目",["動畫片消失","戲院全部結業","取消金像獎"],"無間道效應振興港片。"],
+["CEPA 對香港電影嘅影響係？","合拍片增加，進入內地市場機會多咗",["完全禁止合拍","取消審查","只拍粵語片"],"CEPA 推動合拍片。"],
+["「首部劇情電影計劃」目的係？","資助新導演拍首部劇情長片",["資助翻拍舊片","資助廣告","資助演唱會"],"計劃扶植新導演。"],
+["遠景鏡頭嘅作用係？","交代環境同空間關係",["睇清表情","強調道具","製造笑料"],"遠景交代環境。"],
+["特寫鏡頭嘅作用係？","強調表情／細節",["交代全景","顯示地圖","介紹城市"],"特寫強調細節。"],
+["攝影機「推」鏡頭係指？","鏡頭向前推進，畫面變近",["鏡頭向後拉","左右搖動","上下升降"],"推鏡畫面變近。"],
+["攝影機「搖」鏡頭係指？","鏡頭左右／上下轉動",["向前推進","向後拉遠","原地不動"],"搖鏡轉動方向。"],
+["剪接點樣製造節奏感？","鏡頭長短同切換速度影響緊張／舒緩",["只靠音樂","只靠對白","冇作用"],"剪接節奏影響情緒。"],
+["「做人如果冇夢想，咁同條鹹魚有咩分別」出自邊套戲？","《少林足球》",["《食神》","《喜劇之王》","《功夫》"],"少林足球金句。"],
+["「對唔住，我係警察」出自邊套戲？","《無間道》",["《槍火》","《暗戰》","《寒戰》"],"無間道金句。"],
+["2000年代本土小品復興例子包括？","《志明與春嬌》《桃姐》一類貼近生活作品",["大型合拍武俠片","荷里活翻拍片","動畫大片"],"本土小品貼近生活。"],
+["2010年代末新世代導演常關注咩？","社會寫實同在地議題",["純粹特技大片","歌舞片復興","武俠片壟斷"],"新導演重社會寫實。"],
+["全景鏡頭通常顯示咩？","人物全身同周圍環境",["面部特寫","道具細節","字幕"],"全景見全身環境。"],
+["中景鏡頭通常顯示咩？","人物上半身，兼顧表情同動作",["成個城市","眼睛特寫","地面"],"中景見上半身。"],
+["經典金句點解能反映時代精神？","對白濃縮當時市井文化同價值觀",["因為字數多","因為演員大聲","因為有字幕"],"金句反映時代文化。"],
+["80至90年代被稱為香港電影咩時期？","黃金時代",["低潮期","萌芽期","串流期"],"80-90年代係黃金時代。"],
+["周星馳無厘頭喜劇嘅特點係？","誇張、荒誕、小人物逆襲",["冷峻宿命","慢鏡雙槍","寫實紀錄"],"無厘頭荒誕搞笑。"]
+];
+var FIL_BANK3=[
+["成龍動作喜劇嘅美學特點係？","雜耍式實戰、利用環境道具、親身特技",["慢鏡白鴿","抽格獨白","站位宿命"],"成龍雜耍式實戰。"],
+["吳宇森「暴力美學」包括邊啲元素？","慢鏡、白鴿、雙槍、浪漫化槍戰",["狹窄空間","霓虹綠黃","無厘頭對白"],"吳宇森暴力美學。"],
+["杜琪峯警匪片嘅調度特點係？","人物站位、靜默對峙、宿命感",["歌舞場面","快速剪接搞笑","動畫特效"],"杜琪峯重站位宿命。"],
+["Mise-en-scène（場面調度）包括咩？","佈景、燈光、服裝、人物位置等畫面安排",["票房數字","影評分數","演員片酬"],"場面調度係畫面安排。"],
+["杜可風攝影常見色彩係？","霓虹、綠黃色調",["黑白紀錄","粉紅夢幻","全藍冷調"],"杜可風霓虹綠黃。"],
+["狹窄唐樓、天台、霓虹街道喺港片入面常象徵咩？","都市擠迫、身份焦慮同生存空間",["鄉村生活","太空探索","古代宮廷"],"空間象徵都市焦慮。"],
+["電影用「靜音」塑造人物心理，作用係？","放大孤獨、緊張或壓抑感",["令觀眾瞓覺","刪走對白慳錢","避免配樂版權"],"靜音放大心理。"],
+["九七回歸前後港片常探討咩母題？","去留、身份認同、無根感",["太空移民","古代戰爭","校園戀愛"],"九七母題去留身份。"],
+["金融風暴後港片常反映咩？","平民堅韌、經濟壓力下嘅生活",["奢華消費","英雄無敵","歌舞昇平"],"風暴後重平民堅韌。"],
+["作者論（Auteur Theory）係指？","導演係電影作者，有個人風格簽名",["演員決定一切","編劇冇作用","票房決定藝術"],"作者論重導演簽名。"],
+["王家衛嘅作者簽名包括？","抽格、獨白、時間執念",["雙槍白鴿","雜耍打鬥","無厘頭"],"王家衛時間執念。"],
+["許鞍華嘅作者簽名包括？","寫實人文關懷、關注邊緣人物",["暴力美學","歌舞歡樂","特技大片"],"許鞍華寫實關懷。"],
+["周星馳嘅作者簽名包括？","小人物逆襲、無厘頭幽默",["冷峻宿命","霓虹文藝","紀錄寫實"],"周星馳小人物逆襲。"],
+["光影對比強烈（明暗對照）通常營造咩？","壓抑、神秘或道德張力",["歡樂派對","兒童夢幻","田園寧靜"],"明暗對照營造張力。"],
+["色彩運用分析應該留意咩？","色調點配合情緒、主題同人物狀態",["顏色越鮮艷越好","只睇海報","演員膚色"],"色彩配合情緒主題。"],
+["配樂突然停頓（靜默）喺打鬥場面有咩作用？","製造懸念同衝擊感",["令場面變搞笑","刪走音效","避免版權"],"靜默製造懸念。"],
+["「無根感」母題係指咩？","人物對身份、家園歸屬感到迷失",["植物冇根","冇錢買樓","冇朋友"],"無根感講歸屬迷失。"],
+["邊緣人母題喺港片入面例子係？","關注基層、弱勢人物嘅生存",["超級英雄","富豪生活","古代皇帝"],"邊緣人重基層生存。"],
+["比較動作喜劇同英雄片，最大分別係？","前者搞笑雜耍，後者浪漫化暴力同義氣",["前者冇打鬥","後者係動畫","冇分別"],"兩者美學不同。"],
+["空間隱喻分析例子係？","天台象徵自由／逃離擠迫城市",["天台只係拍攝地點冇意思","顏色決定票房","演員企位冇意思"],"空間有象徵意義。"],
+["身份焦慮喺港片入面常透過咩呈現？","去留抉擇、語言、家園意象",["特技場面","歌舞場面","廣告植入"],"身份焦慮重去留。"],
+["導演視覺簽名點辨識？","比較多部作品重複出現嘅鏡頭、色彩、主題",["只睇一部戲","睇票房","睇演員名氣"],"簽名要跨作品比較。"],
+["聲音設計包括咩？","對白、配樂、音效同靜默嘅安排",["只係配樂","只係對白","海報設計"],"聲音設計多元。"],
+["平民堅韌母題例子係？","小人物喺逆境中互相扶持、唔放棄",["英雄一打十","富豪炫富","神仙下凡"],"平民堅韌重扶持。"]
+];
+var FIL_BANK4=[
+["片廠制嘅特點係？","片廠擁有演員合約、廠房，量產電影",["導演獨立融資","串流平台出品","眾籌拍片"],"片廠制量產電影。"],
+["預售海外版權模式係指？","拍攝前先賣海外發行權籌集資金",["拍完先賣飛","只賣本地戲院","免費放映"],"預售版權籌資金。"],
+["「午夜場」文化喺香港電影史入面係？","新片午夜首映，觀眾反應影響口碑／剪輯",["半夜賣爆谷","演員夜晚排練","戲院通宵營業優惠"],"午夜場試映口碑。"],
+["合拍片審查機制帶來咩張力？","市場機會增加，但題材表達受限制",["完全冇限制","取消所有審查","只拍動畫"],"合拍有市場亦有限制。"],
+["國際影展（康城、威尼斯、柏林）對港片作用係？","曝光、銷售同藝術認可",["保證票房大賣","取代本地戲院","取消版權"],"影展助曝光銷售。"],
+["串流平台收購港片帶來咩改變？","發行渠道多元，但戲院窗口期受壓",["戲院即刻消失","演員唔使拍戲","取消字幕"],"串流改變發行。"],
+["本土院線生存困境原因包括？","租金高、觀眾習慣改變、片源競爭",["觀眾太多","戲飛太平","電影太長"],"院線面對多重壓力。"],
+["袁和平對荷里活嘅影響係？","動作設計重塑《22世紀殺人網絡》《標殺令》等打鬥美學",["編劇荷里活愛情片","設計戲院","做影評人"],"袁和平影響荷里活動作。"],
+["《無間道》被荷里活翻拍成邊套戲？","《無間道風雲》（The Departed）",["《教父》","《盜火線》","《虎膽龍威》"],"Scorsese 翻拍無間道。"],
+["《無間道》同《無間道風雲》敘事差異例子係？","地點、人物關係同結局處理不同",["完全一樣冇改","冇臥底情節","變成歌舞片"],"翻拍有本地化改編。"],
+["後殖民理論解讀港片會關注咩？","殖民歷史、身份、文化權力關係",["票房數字","演員片酬","戲院座位"],"後殖民重身份權力。"],
+["性別研究解讀港片會關注咩？","男女角色建構、凝視同權力",["打鬥招式","配樂音量","海報顏色"],"性別研究重角色建構。"],
+["精神分析解讀電影會關注咩？","慾望、夢境、潛意識象徵",["發行收入","拍攝日數","演員身高"],"精神分析重潛意識。"],
+["空間理論解讀港片會關注咩？","都市空間點塑造身份同記憶",["票價","片長","字幕字體"],"空間理論重都市記憶。"],
+["電影發展基金嘅作用係？","資助本地電影製作同發展",["資助演唱會","資助廣告","資助戲院租金全免"],"基金資助電影。"],
+["首部劇情電影計劃嘅利弊包括？","扶植新導演，但資源有限、商業回報不確定",["保證大賣","完全冇風險","取消審查"],"計劃有利有弊。"],
+["政府資助對創作自由嘅張力係？","提供資源，同時可能有題材／審批限制",["完全冇影響","保證自由無限","令導演唔使拍"],"資助有資源亦有限制。"],
+["香港動作設計輸出海外，反映咩？","本地工藝成為跨文化影響力",["港片完全消失","荷里活冇動作片","演員轉行"],"動作設計跨文化流動。"],
+["評估電影政策成效應該睇咩？","新導演數量、作品多元、票房／影展表現同產業生態",["只睇一部戲票房","只睇口號","只睇海報"],"政策評估要多元指標。"],
+["獨立電影喺串流年代嘅機會係？","發行門檻降低，可觸及全球小眾觀眾",["完全冇觀眾","必須大製作","取消版權"],"串流助獨立電影。"],
+["歷史記憶書寫喺港片入面指咩？","電影點記錄／重構香港過去同集體記憶",["演員記台詞","戲院歷史","票房紀錄"],"電影書寫集體記憶。"],
+["跨文化翻拍成功關鍵係？","保留核心衝突，同時本地化語境",["逐字照抄","只換演員","刪走主題"],"翻拍要本地化。"],
+["產業結構分析應該包括咩？","製作、發行、放映、版權同資金來源",["只睇演員","只睇導演","只睇海報"],"產業鏈要完整分析。"],
+["影展推廣同商業發行分別係？","影展重口碑認可，商業發行重票房回收",["完全一樣","影展保證票房","商業發行唔使宣傳"],"兩者功能不同。"]
+];
 function genFilm(level){
   var fameFilms=FILMS.filter(function(f){return f.fame});
   var pool=level===0?fameFilms:FILMS;
-  var types=level===0?["director","castWho","quoteFilm","castRole","director"]:
-    level===1?["director","directorFilm","castWho","castRole","quoteFilm","quoteChar","decade"]:
-    level===2?["castFilm","quoteActor","awardWho","bestPic","year","beforeAfter","directorFilm","castWho"]:
-    level===3?["awardWho","awardWhoFilm","bestPicYear","between","earliest","latest","beforeAfter","quoteActor","castFilm"]:
-    ["awardWhoFilm","bestPicYear","between","earliest","latest","beforeAfter","year","awardWho","quoteChar"];
+  var types=level===0?["bank","bank","director","castWho","quoteFilm","castRole","director"]:
+    level===1?["bank","bank","director","directorFilm","castWho","castRole","quoteFilm","quoteChar","decade"]:
+    level===2?["bank","bank","castFilm","quoteActor","awardWho","bestPic","year","beforeAfter","directorFilm","castWho"]:
+    level===3?["bank","bank","bank","awardWho","awardWhoFilm","bestPicYear","between","earliest","latest","beforeAfter","quoteActor","castFilm"]:
+    ["bank","bank","bank","bank","awardWhoFilm","bestPicYear","between","earliest","latest","beforeAfter","year","awardWho","quoteChar"];
   for(var attempt=0;attempt<80;attempt++){
     var type=pick(types),f=pick(pool);
+    if(type==="bank")return bankQ([FIL_BANK0,FIL_BANK1,FIL_BANK2,FIL_BANK3,FIL_BANK4][level],"film","香港電影 · "+["小學初階","小學進階","初中","高中","大專"][level]);
     if(type==="director"){
       var dirs=uniq(FILMS.map(function(x){return x.director}));
       return makeQ("《"+f.title+"》係邊位導演嘅作品？",f.director,othersOf(dirs,f.director,3),
@@ -3167,17 +3992,334 @@ function genFilm(level){
     "《"+ff.title+"》由"+ff.director+"執導。","film","香港電影 · 導演");
 }
 
-/* ================= 十三科 ================= */
+/* ---- 大專英文：學術與專業英語 ---- */
+var ENG_BANK4=[
+["邊句用咗名詞化（nominalisation），最學術？","The implementation of the policy reduced costs.",["They implemented the policy and costs fell.","Implementing stuff made it cheaper.","Costs fell because they did it."],"implementation 係名詞化，學術寫作常見。"],
+["邊個轉述動詞表示「主張」？","contend",["refute","substantiate","ignore"],"contend = 主張。"],
+["邊個轉述動詞表示「反駁」？","refute",["contend","support","describe"],"refute = 反駁。"],
+["邊個轉述動詞表示「以證據證實」？","substantiate",["claim without evidence","guess","deny"],"substantiate = 證實。"],
+["學術寫作避免邊種講法？","A lot of people think it's really good.",["Previous studies suggest a positive effect.","Evidence indicates a significant association.","The findings are consistent with earlier research."],"a lot of / really 太口語。"],
+["Given-new 資訊結構係指？","先講已知資訊，再引入新資訊",["先講結論再講標題","每句都新資訊","唔用代詞"],"given-new 令篇章連貫。"],
+["文獻綜述嘅目的係？","梳理已有研究，指出共識、爭議同研究空白",["抄錄所有文獻","只寫自己意見","介紹作者生平"],"綜述要整合評述。"],
+["執行摘要應該包括？","背景、方法、主要發現同建議",["全部原始數據","所有引用原文","作者日記"],"摘要精簡完整。"],
+["研究樣本只訪問大學生，結論推論到全港市民，問題係？","樣本偏誤／代表性不足",["樣本太大","數據太準","圖表太靚"],"大學生唔代表全港市民。"],
+["「Correlation does not imply causation」意思係？","相關唔等於因果",["相關必然因果","冇相關就冇因果證明一切","因果唔重要"],"相關不等於因果。"],
+["邊句引用最規範？","Smith (2020) argues that sleep affects memory.",["Someone said sleep is good.","I read somewhere about sleep.","Sleep affects memory, trust me."],"作者加年份係規範引用。"],
+["學術 hedging 例子係？","The results may indicate a trend.",["The results prove everything.","Obviously everyone agrees.","This is definitely the only truth."],"may indicate 係 hedging。"],
+["邊句語域最適合商業提案？","We propose a phased rollout to minimise risk.",["Let's just try it and see, lol.","Buy it now or regret forever!","Our thing is super cool."],"提案要專業可行。"],
+["「ambiguous」嘅意思係？","含糊不清的",["一絲不苟的","不可避免的","大量的"],"ambiguous = 含糊不清。"],
+["「meticulous」嘅意思係？","一絲不苟的",["含糊的","初步的","同時的"],"meticulous = 一絲不苟。"],
+["「inevitable」嘅意思係？","不可避免的",["著名的","精密的","當代的"],"inevitable = 不可避免。"],
+["批判性書評應該包括？","概述、分析、評價理據同推薦對象",["只講好唔好睇","抄封面","作者八卦"],"書評要評論有據。"],
+["邊句避免模糊指代？","This policy reduced waiting times by 20%.",["This reduced it a lot.","That thing helped them.","It was better somehow."],"清楚指明 policy 同幅度。"],
+["跨文化商務溝通最重要留意咩？","語氣、禮貌規範同文化差異",["只用俚語","越直接越好唔理感受","唔使稱呼"],"跨文化要顧禮貌差異。"],
+["研究計劃通常包括？","研究問題、文獻、方法、時間表",["結果先行","作者自傳","廣告口號"],"計劃完整可行。"],
+["邊個係學術核心詞彙？","significant",["awesome","stuff","gonna"],"significant 係學術詞。"],
+["「preliminary findings」意思係？","初步研究結果",["最終結論","錯誤數據","廣告宣傳"],"preliminary = 初步的。"],
+["評估論證有效性時，要檢查咩？","前提、證據同推論是否成立",["字數","字體","作者名氣"],"論證重前提證據推論。"],
+["邊句係嚴謹限定講法？","Within this sample, the effect was significant.",["Everyone always benefits.","This proves it for all people forever.","No exceptions exist."],"限定樣本範圍更嚴謹。"]
+];
+/* ---- 中文科（新增）：小學初階至大專五級 ---- */
+var CHI_BANK0=[
+["「一___魚」應該填邊個量詞？","條",["隻","支","座"],"魚用「條」：一條魚。"],
+["「一___貓」應該填邊個量詞？","隻",["條","支","座"],"貓用「隻」：一隻貓。"],
+["「一___鉛筆」應該填邊個量詞？","支",["條","隻","座"],"鉛筆用「支」：一支鉛筆。"],
+["「一___山」應該填邊個量詞？","座",["條","隻","支"],"山用「座」：一座山。"],
+["「一___書」應該填邊個量詞？","本",["條","隻","座"],"書用「本」：一本書。"],
+["「一___車」應該填邊個量詞？","輛",["條","支","座"],"車用「輛」：一輛車。"],
+["「他很___心」應該填邊個字？（開心）","開",["關","聞","問"],"開心嘅「開」，唔好同「關」混淆。"],
+["「我___天去公園」應該填邊個字？（明天）","明",["朋","服","朗"],"明天嘅「明」。"],
+["「她是我的朋___」應該填邊個字？","友",["有","又","右"],"朋友嘅「友」；「有」係擁有。"],
+["「___」同「晴」同音，邊個解作感情？","情",["請","清","睛"],"情、晴、請、清、睛同音近，感情用「情」。"],
+["「氵」係邊類字嘅部首？","同水有關",["同火有關","同木有關","同金有關"],"三點水同水有關，如河、海、洗。"],
+["「木」字旁嘅字多數同咩有關？","樹木／木材",["金屬","說話","走路"],"木字旁如樹、林、椅，同木有關。"],
+["「人」字有幾多劃？","2 劃",["1 劃","3 劃","4 劃"],"人：撇、捺，共 2 劃。"],
+["「大」字有幾多劃？","3 劃",["2 劃","4 劃","5 劃"],"大：橫、撇、捺，共 3 劃。"],
+["「天」字有幾多劃？","4 劃",["3 劃","5 劃","6 劃"],"天共 4 劃。"],
+["「日」字有幾多劃？","4 劃",["3 劃","5 劃","6 劃"],"日共 4 劃。"],
+["「山」字有幾多劃？","3 劃",["2 劃","4 劃","5 劃"],"山共 3 劃。"],
+["「快樂」嘅近義詞係？","開心",["傷心","生氣","疲倦"],"快樂同開心意思相近。"],
+["「美麗」嘅近義詞係？","漂亮",["醜陋","普通","細小"],"美麗同漂亮意思相近。"],
+["「大」嘅反義詞係？","小",["多","長","高"],"大同小相反。"],
+["「快」嘅反義詞係？","慢",["早","輕","短"],"快同慢相反。"],
+["「高高興興」係邊種詞語形式？","疊詞",["成語典故","量詞","標點"],"高高興興係 AABB 疊詞。"],
+["「紅通通」係邊種詞語形式？","疊詞（ABB）",["成語","關聯詞","修辭對比"],"紅通通係 ABB 疊詞。"],
+["「你食咗飯未___」句末應該用邊個標點？","？",["。","！","、"],"問句用問號「？」。"],
+["「我鍾意蘋果、香蕉___橙。」空格用邊個標點？","和／同",["？","！","："],"列舉最後一項前用「和」。"],
+["「太好了___」表示興奮，句末用邊個標點？","！",["。","？","、"],"感嘆句用感嘆號「！」。"],
+["邊句係疑問句？","你去邊度？",["我去學校。","太好啦！","佢好高。"],"「你去邊度？」係疑問句。"],
+["邊句寫得最完整？","小明喺公園踢足球。",["小明足球。","喺公園踢。","足球小明公園。"],"完整句子要有誰、在哪裡、做什麼。"],
+["通告：「明天上午九時，禮堂舉行歌唱比賽。」比賽喺邊度舉行？","禮堂",["課室","操場","圖書館"],"通告明講禮堂舉行。"],
+["對話：媽媽話「今晚七時食飯。」幾點食飯？","晚上七時",["上午七時","下午三時","晚上九時"],"今晚七時食飯。"],
+["兒歌入面「小星星」通常形容星星點？","一閃一閃",["好大好大","好熱好熱","好吵好吵"],"小星星一閃一閃亮晶晶。"],
+["「我」嘅部首係？","戈部",["水部","木部","口部"],"「我」屬戈部。"],
+["邊個字同「目」有關？","眼",["耳","口","手"],"眼有目字旁，同眼睛有關。"]
+];
+var CHI_BANK1=[
+["「一舉兩得」係咩意思？","做一件事得到兩種好處",["舉起兩樣嘢","兩個人一齊做","做兩次先得"],"一舉兩得：一次行動，兩種收穫。"],
+["「半途而廢」係咩意思？","做事未完成就放棄",["行到一半休息","條路好長","做事好快"],"半途而廢係中途放棄。"],
+["「守株待兔」比喻咩？","唔努力，只等好運",["好勤力耕田","好鍾意兔仔","跑得好快"],"守株待兔比喻坐等好運。"],
+["「畫蛇添足」比喻咩？","多此一舉，反而壞事",["畫畫好靚","蛇有腳","做事好仔細"],"畫蛇添足係多此一舉。"],
+["「他___聰明，___很用功。」填邊組關聯詞？","不但……而且……",["雖然……但是……","因為……所以……","如果……就……"],"不但聰明而且用功，係遞進關係。"],
+["「___下雨，___比賽照常舉行。」填邊組關聯詞？","雖然……但是……",["不但……而且……","因為……所以……","一邊……一邊……"],"雖然下雨但是照常，係轉折關係。"],
+["「___努力，___會進步。」填邊組關聯詞？","只要……就……",["雖然……但是……","不但……而且……","一邊……一邊……"],"只要努力就會進步，係條件關係。"],
+["「月亮像一隻小船」用咗邊種修辭？","比喻",["擬人","排比","誇張"],"月亮比作小船，係比喻。"],
+["「小草向我點頭」用咗邊種修辭？","擬人",["比喻","排比","反問"],"小草點頭，係將事物當人寫，擬人。"],
+["「我愛藍天，我愛大海，我愛高山」用咗邊種修辭？","排比",["比喻","擬人","誇張"],"三個結構相同句子並排，係排比。"],
+["「他的聲音大得連天都震動」用咗邊種修辭？","誇張",["比喻","擬人","設問"],"聲音震動天，係誇張。"],
+["邊句有病句問題？","我大約肯定他會來。",["我肯定他會來。","他大概會來。","我估他會來。"],"「大約」同「肯定」矛盾，係病句。"],
+["邊句寫法正確？","我把功課做完了。",["我把功課做完被。","功課把我做完了。","我被功課做完了。"],"把字句：我把功課做完了。"],
+["「小貓被媽媽抱起」改成把字句係？","媽媽把小貓抱起。",["小貓把媽媽抱起。","媽媽被小貓抱起。","把小貓媽媽抱起。"],"被字句改把字句，主客互換。"],
+["老師說：「明天交功課。」邊個標點用嚟引出說話？","冒號（：）",["頓號（、）","問號（？）","省略號（……）"],"說話前用冒號，再加引號。"],
+["「蘋果、香蕉、橙」入面嘅「、」叫咩？","頓號",["逗號","冒號","引號"],"列舉詞語之間用頓號。"],
+["寓言《龜兔賽跑》嘅寓意係？","驕傲會失敗，堅持會成功",["跑得快最重要","瞓覺好重要","兔仔唔好比賽"],"烏龜堅持，兔仔驕傲瞓覺，寓意係堅持勝驕傲。"],
+["記敘文通常按咩次序寫事件？","時間先後",["字母次序","顏色深淺","價錢高低"],"記敘文多按時間先後。"],
+["段意係指咩？","一段文字嘅主要意思",["第一個字","標點符號","作者名字"],"段意係段落大意。"],
+["「他」喺「小明跌倒了，他哭了」入面指邊個？","小明",["地下","眼淚","老師"],"他指返小明。"],
+["書信開頭通常寫咩？","稱呼",["署名","日期","祝頌語"],"書信先寫稱呼。"],
+["便條最重要要寫清楚咩？","邊個、咩事、幾時",["天氣","顏色","歌詞"],"便條要交代人物、事情、時間。"],
+["「勤力」嘅反義詞係？","懶惰",["努力","聰明","安靜"],"勤力同懶惰相反。"],
+["「仔細」嘅近義詞係？","認真",["粗心","快速","大聲"],"仔細同認真意思相近。"],
+["邊個成語形容做事好專心？","全神貫注",["三心兩意","馬馬虎虎","左顧右盼"],"全神貫注形容專心。"],
+["邊個成語形容朋友好多？","高朋滿座",["孤家寡人","形單影隻","門可羅雀"],"高朋滿座形容賓客眾多。"],
+["「他跑得像風一樣快」用咗邊種修辭？","比喻",["擬人","排比","反問"],"跑得像風，係比喻。"],
+["說明文嘅主要目的係？","介紹事物／講明道理",["講故事娛樂","抒發感情","寫詩歌"],"說明文重在說明。"],
+["「因為……所以……」表示咩關係？","因果關係",["轉折關係","遞進關係","並列關係"],"因為所以係因果。"],
+["邊句係正確嘅直接引語？","媽媽說：「快啲瞓啦。」",["媽媽說快啲瞓啦」。","媽媽說：「快啲瞓啦。","媽媽：「說快啲瞓啦。」"],"冒號加引號包住說話。"]
+];
+var CHI_BANK2=[
+["「破釜沉舟」出自邊個典故人物？","項羽",["劉邦","曹操","諸葛亮"],"項羽破釜沉舟，決心戰勝。"],
+["「臥薪嘗膽」講邊位君王？","越王勾踐",["吳王夫差","秦始皇","漢武帝"],"勾踐臥薪嘗膽，立志復國。"],
+["「胸有成竹」比喻咩？","做事前已有完整計劃",["好鍾意竹","胸口有竹","畫畫好叻"],"胸有成竹比喻心中有數。"],
+["邊個詞語係褒義？","勤奮",["懶惰","狡猾","傲慢"],"勤奮係褒義詞。"],
+["邊個詞語係貶義？","狡猾",["誠實","勇敢","善良"],"狡猾係貶義詞。"],
+["「難道你唔明白嗎？」用咗邊種修辭？","反問",["設問","比喻","排比"],"反問句答案喺問題入面。"],
+["「咩係幸福？幸福就係家人平安。」用咗邊種修辭？","設問",["反問","擬人","誇張"],"自問自答係設問。"],
+["「他表面讚你，實際笑你」呢種講法接近邊種修辭？","反語",["排比","比喻","設問"],"正話反說係反語。"],
+["文言文「走」通常解作？","跑",["行路","離開","坐下"],"古文「走」多解跑，如「棄甲曳兵而走」。"],
+["文言文「去」通常解作？","離開",["前往","去掉顏色","睡覺"],"古文「去」多解離開。"],
+["文言文「顧」通常解作？","回頭看",["照顧生意","顧客","顧問"],"「顧」本義回頭看。"],
+["「謝」喺文言文可以解作？","道歉／辭謝",["多謝買嘢","謝幕","謝絕廣告"],"文言「謝」可解道歉或辭謝。"],
+["「之」喺「學而時習之」入面係咩詞？","代詞（指所學）",["動詞","量詞","標點"],"之指代所學內容。"],
+["「乎」喺「不亦說乎」入面係咩？","疑問／感嘆語氣詞",["名詞","動詞","量詞"],"乎係語氣詞。"],
+["「者」喺「仁者愛人」入面指？","……的人",["地方","時間","工具"],"者指人。"],
+["「也」喺文言判斷句通常放喺？","句末表判斷語氣",["句首作主語","動詞前面","量詞後面"],"「……也」係判斷句式。"],
+["「以」喺「以德服人」入面解作？","用／憑藉",["已經","因為天氣","所以唱歌"],"以德服人：用德行令人信服。"],
+["「而」喺「學而時習之」入面表示？","承接／並列連接",["轉折到相反","疑問","感嘆"],"而連接學同習。"],
+["通假字係指咩？","用同音或近音字代替本字",["寫錯字冇得改","新造字","簡體字"],"通假係借音代替。"],
+["倒敘係指咩寫作手法？","先寫結果，再回述經過",["按時間順序寫","插入另一件事","只寫對話"],"倒敘先果後因。"],
+["插敘係指咩？","敘事中插入相關回憶／補充",["倒轉結局","刪走中段","只寫開頭"],"插敘係插入補充。"],
+["散文《背影》作者係？","朱自清",["魯迅","老舍","冰心"],"《背影》係朱自清作品。"],
+["《朝花夕拾》作者係？","魯迅",["朱自清","巴金","茅盾"],"《朝花夕拾》係魯迅散文集。"],
+["議論文三要素係？","論點、論據、論證",["人物、時間、地點","開頭、歌詞、結尾","顏色、聲音、味道"],"議論文重論點論據論證。"],
+["演講辭開頭通常要做咩？","稱呼聽眾並引入主題",["直接署名","寫日期","列參考書目"],"演講先稱呼聽眾。"],
+["啟事最重要交代咩？","咩事、幾時、邊度、聯絡方法",["作者心情","故事情節","修辭手法"],"啟事要資訊清楚。"],
+["「對比」修辭嘅作用係？","突出差異，強調特點",["令句子變長","增加標點","避免重複"],"對比突出差異。"],
+["「襯托」係指咩？","用次要事物突出主要事物",["兩樣嘢一樣重要","刪走主角","只寫背景"],"襯托以次襯主。"],
+["中心思想係指咩？","文章主要想表達嘅思想感情",["第一段第一句","最長嗰句","作者年齡"],"中心思想係全文主旨。"],
+["邊個成語形容說話冇根據？","信口開河",["言之有物","一言九鼎","出口成章"],"信口開河係隨口亂講。"]
+];
+var CHI_BANK3=[
+["《廉頗藺相如列傳》出自邊部作品？","《史記》",["《漢書》","《左傳》","《論語》"],"出自司馬遷《史記》。"],
+["《出師表》作者係？","諸葛亮",["曹操","劉備","關羽"],"諸葛亮上表後主。"],
+["《岳陽樓記》作者係？","范仲淹",["歐陽修","蘇軾","王安石"],"范仲淹寫《岳陽樓記》。"],
+["「先天下之憂而憂」出自邊篇？","《岳陽樓記》",["《醉翁亭記》","《師說》","《六國論》"],"范仲淹名句。"],
+["《醉翁亭記》作者係？","歐陽修",["范仲淹","蘇軾","韓愈"],"歐陽修自號醉翁。"],
+["《師說》作者係？","韓愈",["柳宗元","白居易","杜甫"],"韓愈提倡從師問學。"],
+["「師者，所以傳道、受業、解惑也」出自？","《師說》",["《論語》","《孟子》","《莊子》"],"韓愈《師說》名句。"],
+["《魚我所欲也》出自邊部經典？","《孟子》",["《論語》","《荀子》","《老子》"],"孟子講捨生取義。"],
+["「捨生而取義」反映邊種思想？","儒家重義",["道家無為","法家重刑","墨家兼愛"],"孟子儒家義利之辨。"],
+["《逍遙遊》出自邊部作品？","《莊子》",["《孟子》","《韓非子》","《史記》"],"莊子道家思想。"],
+["《勸學》作者係？","荀子",["孔子","孟子","老子"],"荀子強調學習積累。"],
+["「青，取之於藍，而青於藍」出自？","《勸學》",["《師說》","《論語》","《岳陽樓記》"],"荀子《勸學》名句。"],
+["《六國論》作者係？","蘇洵",["蘇軾","蘇轍","歐陽修"],"蘇洵論六國滅亡。"],
+["文言倒裝句「唯利是圖」嘅正常語序係？","唯圖利",["利唯圖是","圖唯利是","是圖唯利"],"賓語前置：唯圖利。"],
+["「陳勝者，陽城人也」係邊種文言句式？","判斷句",["被動句","省略句","倒裝句"],"……者，……也係判斷句。"],
+["「身死人手」喺文言文入面省略咗咩？","介詞「於」（死於人手）",["主語","動詞","標點"],"身死（於）人手，省略介詞。"],
+["「為」喺「身死人手，為天下笑」入面表示？","被動（被天下人恥笑）",["主動做","因為天氣","為了唱歌"],"為……笑係被動。"],
+["儒家核心思想包括？","仁、義、禮",["無為而治","嚴刑峻法","兼愛非攻"],"儒家重仁義禮。"],
+["道家核心思想包括？","道法自然、無為",["仁義禮智","法治刑罰","名分等級"],"道家重自然無為。"],
+["論證方法「舉例論證」係指？","用具體事例證明論點",["用比喻講道理","正反對比","引用名言"],"舉例用事例作論據。"],
+["「比喻論證」係指？","用比喻闡明道理",["列數字","講故事娛樂","引用法律"],"比喻論證以喻明理。"],
+["綜合寫作「受眾意識」係指？","按讀者身份調整內容語氣",["寫得越長越好","用最多成語","只寫自己感受"],"要顧及受眾需要。"],
+["建議書通常要包括咩？","問題、建議、理據、預期成效",["故事情節","人物對話","詩歌韻腳"],"建議書要可行有理據。"],
+["社論嘅主要功能係？","就社會議題表達立場",["報道天氣","刊登廣告","連載小說"],"社論表態議政。"],
+["「潛台詞」係指咩？","說話背後未明言嘅意思",["字面意思","標點符號","作者姓名"],"潛台詞係言外之意。"],
+["邊句語氣最得體，適合投訴信？","盼貴公司跟進並回覆，謝謝。",["你哋搞咩呀！","快啲賠錢啦！","唔理就死梗。"],"投訴信要堅定而禮貌。"],
+["《論仁、論孝、論君子》出自？","《論語》",["《孟子》","《大學》","《中庸》"],"孔子言論見《論語》。"],
+["「己所不欲，勿施於人」反映？","儒家恕道",["道家無為","法家重罰","兵家策略"],"孔子恕道。"],
+["文言文「兵」可以解作？","武器／軍隊",["士兵飲食","兵器店","戰爭遊戲"],"兵可指武器或軍隊。"],
+["跨文本整合最重要做咩？","比較多份材料，歸納共同／不同觀點",["抄最長嗰份","只睇標題","刪走數據"],"綜合要整合比較。"]
+];
+var CHI_BANK4=[
+["邊句最適合學術論文？","本研究旨在探討社交媒體對青少年睡眠質素的影響。",["我覺得玩手機好傷眼㗎。","大家唔好玩咁多手機啦！","手機真係好正。"],"學術語體要客觀精準。"],
+["邊句最適合政府公函？","敬請貴機構於本月三十日前回覆。",["快啲覆我啦唔該。","你哋記得覆呀。","唔覆就唔好怪我。"],"公函要正式得體。"],
+["「歐化中文」常見問題係？","句子過長、被動濫用、代詞冗贅",["用繁體字","用標點","分段寫"],"歐化中文受英文句法影響過深。"],
+["邊句有冗詞問題？","進行一個討論的動作",["討論問題","開會討論","深入討論"],"「進行一個……動作」係冗詞。"],
+["「滑坡謬誤」係指？","假設一小步必然導致極端後果",["引用權威","偷換概念","訴諸情感"],"滑坡係誇大連鎖後果。"],
+["「訴諸權威」謬誤係指？","只因權威人士講就當真理",["用數據證明","比較研究","引用原文"],"權威唔等於證據。"],
+["「偷換概念」係指？","論證中暗中改變詞語含義",["用比喻","舉例子","分段論述"],"偷換概念令論證失效。"],
+["「稻草人謬誤」係指？","歪曲對方觀點再攻擊",["攻擊人身","訴諸憐憫","循環論證"],"稻草人係打假靶。"],
+["文獻綜述嘅主要目的係？","梳理已有研究，指出共識、爭議與研究空白",["抄錄所有文獻","只寫自己意見","介紹作者生平"],"綜述要整合評述文獻。"],
+["執行摘要應該包括？","背景、方法、主要發現、建議",["全部原始數據","所有引用原文","作者日記"],"摘要要精簡完整。"],
+["學術引註嘅作用係？","交代出處，方便查證，避免抄襲",["令文章變長","顯示識好多字","代替論證"],"引註重學術誠信。"],
+["邊種講法最客觀？","數據顯示，兩組之間存在顯著差異。",["明眼人都知邊組好啲。","結果勁到爆。","唔使睇都知啦。"],"客觀表述靠數據。"],
+["商業企劃書最重要講清咩？","市場、產品、營運、財務與風險",["作者夢想","公司口號","員工花名"],"企劃要可行可評估。"],
+["專業書評應該包括？","內容概述、分析評價、理據與推薦對象",["只講好唔好睇","抄封面文字","作者八卦"],"書評要評論有據。"],
+["正式公函「此致」後面通常寫？","收信人／機構名稱",["自己花名","天氣","歌詞"],"此致後寫收函者。"],
+["批判閱讀政策文件時，先要問咩？","目標、理據、影響對象與執行方式",["字體靚唔靚","頁數多唔多","邊個打字"],"批判閱讀重理據影響。"],
+["「樣本偏誤」係指？","樣本不能代表整體，結論失真",["樣本太靚","數據太多","圖表太細"],"樣本偏誤影響推論。"],
+["邊句避免口語雜糅？","該措施有助提升市民的參與度。",["呢個措施幫到市民參與多啲。","咁樣市民會玩多啲。","大家一齊嚟啦。"],"書面語要規範。"],
+["「精準動詞」例子邊個最好？","分析數據",["搞數據","整數據","弄數據"],"分析比搞／整精準。"],
+["論點有層次係指？","由淺入深，逐層推進並回應反駁",["重複同一句","越多字越好","只講例子"],"層次同反駁處理重要。"],
+["比較兩種理論時，應該做咩？","指出各自假設、證據與局限",["只揀自己鍾意嗰個","邊個出名揀邊個","唔睇原文"],"比較要公平有據。"],
+["「訴諸情感」謬誤係指？","用情緒煽動代替理據",["用統計","用邏輯","用定義"],"情感唔等於證據。"],
+["學術寫作避免「我覺得」嘅原因係？","主觀感受唔係證據，要用理據支持",["字數太多","唔夠口語","冇標點"],"學術重證據。"],
+["邊個係商業／政府文體特點？","格式規範、措辭嚴謹、責任清晰",["自由抒情","大量俚語","隨意省略主語"],"公文重規範嚴謹。"],
+["「一致文體」係指？","全篇語域、格式、引用方式統一",["每段換風格","中英夾雜隨意","標點亂用"],"文體要一致。"],
+["研究計劃通常包括？","研究問題、文獻、方法、時間表與預期貢獻",["結果先行","作者自傳","廣告口號"],"計劃要完整可行。"],
+["邊句係客觀限定講法？","在現有樣本範圍內，結果顯示……",["所有人都必然……","永遠都係咁。","冇例外。"],"限定範圍更嚴謹。"],
+["文化評論寫作要避免咩？","未睇作品就下結論",["引用作品細節","交代背景","提出觀點"],"評論要建基於作品。"],
+["「邏輯謬誤」會令論證點？","即使前提真，結論亦未必成立",["更可信","更學術","更長"],"謬誤破壞推論。"],
+["正式電郵主旨應該點寫？","清楚交代事項，如「申請延期提交報告」",["你好","急！！！","（無主旨）"],"主旨要清楚。"]
+];
+/* ---- 題庫擴充：中文各級＋大專英文 ---- */
+CHI_BANK0.push(
+["「一___花」應該填邊個量詞？","朵",["條","支","座"],"花用「朵」：一朵花。"],
+["「一___紙」應該填邊個量詞？","張",["條","隻","座"],"紙用「張」：一張紙。"],
+["「一___門」應該填邊個量詞？","扇／道",["條","支","本"],"門用「扇」或「道」。"],
+["「一___橋」應該填邊個量詞？","座／條",["隻","支","本"],"橋用「座」或「條」。"],
+["「一___星星」應該填邊個量詞？","顆",["條","支","座"],"星星用「顆」：一顆星星。"],
+["「一___頭髮」應該填邊個量詞？","根／條",["隻","座","本"],"頭髮用「根」或「條」。"],
+["「水」字有幾多劃？","4 劃",["3 劃","5 劃","6 劃"],"水共 4 劃。"],
+["「木」字有幾多劃？","4 劃",["3 劃","5 劃","6 劃"],"木共 4 劃。"],
+["「口」字有幾多劃？","3 劃",["2 劃","4 劃","5 劃"],"口共 3 劃。"],
+["「手」字有幾多劃？","4 劃",["3 劃","5 劃","6 劃"],"手共 4 劃。"],
+["「心」字有幾多劃？","4 劃",["3 劃","5 劃","6 劃"],"心共 4 劃。"],
+["「田」字有幾多劃？","5 劃",["4 劃","6 劃","7 劃"],"田共 5 劃。"],
+["「目」字有幾多劃？","5 劃",["4 劃","6 劃","7 劃"],"目共 5 劃。"],
+["「耳」字有幾多劃？","6 劃",["5 劃","7 劃","8 劃"],"耳共 6 劃。"],
+["「足」字有幾多劃？","7 劃",["6 劃","8 劃","9 劃"],"足共 7 劃。"],
+["「高」嘅反義詞係？","矮／低",["大","長","多"],"高同矮／低相反。"],
+["「新」嘅反義詞係？","舊",["大","快","熱"],"新同舊相反。"],
+["「熱」嘅反義詞係？","冷",["暖","燙","火"],"熱同冷相反。"],
+["「乾淨」嘅反義詞係？","污糟／骯髒",["整齊","明亮","安靜"],"乾淨同污糟相反。"],
+["「勇敢」嘅近義詞係？","大膽",["膽小","安靜","聰明"],"勇敢同大膽意思相近。"],
+["「安靜」嘅近義詞係？","寧靜",["吵鬧","熱鬧","大聲"],"安靜同寧靜意思相近。"],
+["「仔細」嘅反義詞係？","粗心",["認真","小心","專心"],"仔細同粗心相反。"],
+["邊個字有「扌」部首，同手嘅動作有關？","打",["水","木","口"],"打有提手旁。"],
+["邊個字有「忄」部首，同心情有關？","快（快樂）",["水","木","金"],"快有豎心旁。"],
+["「亮晶晶」係邊種詞語形式？","疊詞（ABB）",["成語","量詞","關聯詞"],"亮晶晶係 ABB 疊詞。"],
+["「整整齊齊」係邊種詞語形式？","疊詞（AABB）",["成語典故","標點","量詞"],"整整齊齊係 AABB 疊詞。"]
+);
+CHI_BANK1.push(
+["「亡羊補牢」比喻咩？","出錯後及時補救，仍未算遲",["羊走失冇得救","養羊好辛苦","補好個羊圈好靚"],"亡羊補牢，未為遲也。"],
+["「掩耳盜鈴」比喻咩？","自己欺騙自己",["偷嘢好叻","耳朵好痛","鈴聲好吵"],"掩耳盜鈴係自欺欺人。"],
+["「井底之蛙」比喻咩？","見識狹窄嘅人",["青蛙好可憐","井水好清","跳得好高"],"井底之蛙見識少。"],
+["「雪中送炭」比喻咩？","喺人困難時給予幫助",["冬天送炭取暖好玩","落雪好凍","炭好貴"],"雪中送炭係及時幫助。"],
+["「錦上添花」比喻咩？","好上加好",["錦布好靚","花好香","做衫好叻"],"錦上添花係好上加好。"],
+["「對牛彈琴」比喻咩？","對唔識欣賞嘅人講道理，白費心機",["牛鍾意音樂","彈琴好叻","農場好熱鬧"],"對牛彈琴白費心機。"],
+["「狐假虎威」比喻咩？","借別人勢力嚇人",["狐狸好聰明","老虎好威風","動物開會"],"狐假虎威借勢嚇人。"],
+["「拔苗助長」比喻咩？","急於求成，反而壞事",["種田好辛苦","苗長得快","幫植物生長"],"拔苗助長急功近利。"],
+["「他___跑步，___聽音樂。」填邊組關聯詞？","一邊……一邊……",["雖然……但是……","因為……所以……","不但……而且……"],"一邊跑步一邊聽音樂。"],
+["「___明天下雨，___我哋取消野餐。」填邊組關聯詞？","如果……就……",["不但……而且……","一邊……一邊……","雖然……但是……"],"如果落雨就取消。"],
+["「___他病咗，___冇返學。」填邊組關聯詞？","因為……所以……",["雖然……但是……","不但……而且……","一邊……一邊……"],"因為病所以冇返學。"],
+["邊句有病句問題？","我估計他大概一定會來。",["我估計他會來。","他大概會來。","他一定會來。"],"估計、大概、一定矛盾。"],
+["邊句有病句問題？","通過這次活動，使我學到很多。",["這次活動使我學到很多。","我通過活動學到很多。","活動令我獲益良多。"],"「通過……使」令句子冇主語。"],
+["「風兒輕輕唱歌」用咗邊種修辭？","擬人",["比喻","排比","誇張"],"風唱歌係擬人。"],
+["「她的笑容像陽光一樣溫暖」用咗邊種修辭？","比喻",["擬人","反問","設問"],"笑容像陽光係比喻。"],
+["寓言《守株待兔》嘅寓意係？","唔努力只等好運，唔會有收穫",["兔仔跑得快","種田好辛苦","樹樁好有用"],"守株待兔唔勞而獲唔可行。"],
+["寓言《掩耳盜鈴》嘅寓意係？","自欺欺人冇用",["偷嘢要小心","鈴聲好吵","耳朵要保護"],"掩耳盜鈴自欺欺人。"],
+["記敘文六要素包括？","時間、地點、人物、起因、經過、結果",["顏色、聲音、味道、形狀、大小、重量","標題、作者、頁數、字數、標點、段落","開頭、歌詞、副歌、橋段、尾奏、結尾"],"記敘六要素。"],
+["書信結尾通常寫咩？","祝頌語、署名同日期",["稱呼","標題","目錄"],"結尾寫祝頌署名日期。"],
+["「馬虎」嘅近義詞係？","隨便／不認真",["認真","仔細","專心"],"馬虎即不認真。"]
+);
+CHI_BANK2.push(
+["「聞雞起舞」講邊位人物？","祖逖",["項羽","勾踐","藺相如"],"祖逖聞雞起舞勤練。"],
+["「三顧茅廬」講劉備請邊位出山？","諸葛亮",["關羽","張飛","曹操"],"劉備三顧茅廬請諸葛亮。"],
+["「負荊請罪」講邊兩位人物？","廉頗向藺相如請罪",["劉備向諸葛亮","項羽向劉邦","曹操向關羽"],"廉頗負荊請罪。"],
+["「完璧歸趙」主角係？","藺相如",["廉頗","趙王","秦王"],"藺相如完璧歸趙。"],
+["文言文「兵」可以解作？","武器／軍隊",["飲食","兵器店","遊戲"],"兵指武器軍隊。"],
+["文言文「獄」可以解作？","案件／監獄",["地獄","山獄","獄卒姓名"],"獄指案件監獄。"],
+["文言文「妻子」古義係？","妻子和兒女",["老婆一個人","兒子","女兒"],"古文妻子指妻與子。"],
+["文言文「行李」古義係？","使者／出使的人",["旅行箱","行李費","衣服"],"行李古指使者。"],
+["「其」喺「其人」入面解作？","那個／他的",["其他","其實","奇怪"],"其作指示／領屬。"],
+["「以」喺「何以」入面解作？","憑什麼／用什麼",["已經","所以","因為天氣"],"何以即憑什麼。"],
+["「而」表示轉折嘅例子係？","學而不思則罔",["學而時習之","溫故而知新","任重而道遠"],"而不表轉折。"],
+["順序寫法係指？","按事件發生先後敘述",["先寫結局","插入回憶","只寫對話"],"順序按時間寫。"],
+["人物描寫手法包括？","外貌、語言、動作、心理描寫",["顏色、重量","標點、段落","字數、頁數"],"描寫手法多元。"],
+["《駱駝祥子》作者係？","老舍",["魯迅","巴金","茅盾"],"老舍寫駱駝祥子。"],
+["《家》作者係？","巴金",["老舍","冰心","朱自清"],"巴金激流三部曲。"],
+["邊個詞語係中性詞？","結果",["優秀","惡劣","偉大"],"結果係中性。"],
+["「反語」嘅效果係？","諷刺或幽默，語氣更強",["令句子變長","增加字數","避免重複"],"反語加強諷刺。"],
+["投訴信應該點寫？","事實清楚、訴求合理、語氣禮貌堅定",["大罵對方","誇大事實","唔寫訴求"],"投訴信要理性。"],
+["演講辭結尾通常做咩？","總結呼籲，感謝聽眾",["寫日期","列目錄","署名畫押"],"結尾總結呼籲。"],
+["作者立場可以點判斷？","睇用詞褒貶、論據選擇同結論",["睇字數","睇標題長度","睇作者年齡"],"立場睇用詞論據。"]
+);
+CHI_BANK3.push(
+["《論語》記錄邊位思想家言論？","孔子",["孟子","老子","莊子"],"論語記孔子言論。"],
+["《孟子》核心主張包括？","仁政、民貴君輕",["無為而治","嚴刑峻法","兼愛非攻"],"孟子重仁政民本。"],
+["《老子》核心思想係？","道法自然、無為而治",["仁義禮智","法治","名分"],"老子重自然無為。"],
+["《莊子》寓言特點係？","想像豐富，寄託哲理",["只講歷史","只講法律","只講軍事"],"莊子寓言哲理。"],
+["「生於憂患，死於安樂」出自？","《孟子》",["《論語》","《老子》","《莊子》"],"孟子憂患意識。"],
+["「天行健，君子以自強不息」出自？","《周易》",["《詩經》","《尚書》","《禮記》"],"周易自強不息。"],
+["文言省略句「一鼓作氣」省略咗咩？","主語／介詞等成分，按語境理解",["標點","作者","標題"],"省略按語境補。"],
+["「何陋之有」係邊種句式？","賓語前置（有何陋）",["判斷句","被動句","省略主語"],"何陋之有賓語前置。"],
+["正反立論係指？","從正反兩面論證，全面有說服力",["只講正面","只講反面","唔講理據"],"正反立論全面。"],
+["對比論證係指？","用相反事物對照突出論點",["用比喻","用數字","用故事"],"對比突出論點。"],
+["專題文章寫作要先做咩？","搜集資料、訂立角度、組織結構",["即刻寫結論","抄一篇範文","只寫感受"],"專題先搜集組織。"],
+["評論文章同新聞報道最大分別係？","評論表立場，報道重事實",["評論唔使事實","報道表立場","冇分別"],"評論報道功能不同。"],
+["「語氣得體」係指？","按場合受眾用合適措辭",["越客氣越好冇訴求","越強硬越好","用最多成語"],"得體要合場合。"],
+["小說節錄分析人物，要留意咩？","言行、心理、與他人關係同環境烘托",["作者年齡","頁數","字體"],"人物分析多元。"],
+["深度散文常見特點係？","借景抒情、哲理反思",["只講笑話","只列數據","只寫對白"],"散文重抒情哲理。"],
+["文言詞「走」同現代漢語「走」分別係？","古義跑，今義行走",["完全一樣","古義坐，今義跑","古義食，今義飲"],"古今異義。"],
+["史傳文學特點係？","以人物傳記記歷史，兼具文學性",["純虛構小說","只列年表","只寫詩歌"],"史傳記人記事。"],
+["諸子散文特點係？","說理為主，善用比喻寓言",["只記戰爭","只寫情書","只列法律"],"諸子重說理。"],
+["遊記寫作重點係？","記遊覽見聞，抒發感受哲理",["只列路線","只寫票價","只寫天氣"],"遊記情景交融。"],
+["書序係指？","為書籍寫嘅序言，交代緣起內容",["書信地址","目錄","版權頁"],"書序交代緣起。"]
+);
+CHI_BANK4.push(
+["「循環論證」謬誤係指？","用結論本身證明結論",["引用數據","比較研究","定義概念"],"循環論證原地打轉。"],
+["「訴諸無知」謬誤係指？","因為未被證明為假，就當係真",["用證據證明","承認未知","提出假設"],"訴諸無知非證據。"],
+["「人身攻擊」謬誤係指？","攻擊提出者而非論點本身",["反駁論據","指出數據錯誤","比較理論"],"人身攻擊離題。"],
+["學術論文摘要通常唔應該包括？","未喺正文出現嘅新結論",["研究問題","方法","主要結果"],"摘要唔加新結論。"],
+["引用格式一致嘅重要性係？","方便查證，顯示學術規範",["令文章變長","顯示識字多","代替論證"],"引註要規範一致。"],
+["政策評估要睇咩？","目標達成、成本效益、副作用同公平性",["口號好唔好聽","官員名氣","文件頁數"],"政策評估多元。"],
+["邊句最適合正式公函結尾？","如有查詢，請與本署聯絡。",["有咩打俾我啦。","唔明就問啦。","就咁啦拜拜。"],"公函結尾正式。"],
+["「冗詞」例子係？","作出一個決定嘅行動",["決定","作出決定","下決定"],"冗詞令句子臃腫。"],
+["批判閱讀要分辨咩？","事實、意見同推論",["字體、顏色、頁數","作者、編輯、印刷","標題、目錄、索引"],"分辨事實意見。"],
+["理論比較要交代咩？","假設、證據、解釋力同局限",["邊個出名","邊個寫得長","邊個用詞深"],"比較重假設證據。"]
+);
+ENG_BANK4.push(
+["「substantial」嘅意思係？","大量的／實質的",["含糊的","初步的","著名的"],"substantial = 大量／實質。"],
+["「controversial」嘅意思係？","具爭議性的",["不可避免的","一絲不苟的","當代的"],"controversial = 具爭議。"],
+["「simultaneous」嘅意思係？","同時發生的",["初步的","含糊的","精密的"],"simultaneous = 同時發生。"],
+["「sophisticated」嘅意思係？","精密的／老練的",["大量的","著名的","根本的"],"sophisticated = 精密老練。"],
+["「fundamental」嘅意思係？","根本的",["當代的","含糊的","初步的"],"fundamental = 根本的。"],
+["「contemporary」嘅意思係？","當代的",["古代的","不可避免的","大量的"],"contemporary = 當代的。"],
+["邊句最適合學術寫作？","The data were analysed using regression models.",["We crunched the numbers somehow.","Numbers were looked at a bit.","I think the numbers are fine."],"學術寫作交代方法。"],
+["「in contrast」喺學術篇章嘅功能係？","表示對比",["舉例","總結","因果"],"in contrast 表對比。"],
+["「consequently」嘅功能係？","表示結果",["對比","舉例","讓步"],"consequently 表結果。"],
+["「nevertheless」嘅功能係？","讓步轉折（儘管如此）",["因果","舉例","並列"],"nevertheless 讓步轉折。"]
+);
+function genChinese(level){
+  var banks=[CHI_BANK0,CHI_BANK1,CHI_BANK2,CHI_BANK3,CHI_BANK4];
+  var labels=["中文 · 小學初階","中文 · 小學進階","中文 · 初中","中文 · 高中","中文 · 大專"];
+  var arts=["scroll","book","book","scroll","book"];
+  return bankQ(banks[level]||CHI_BANK4,arts[level]||"book",labels[level]||labels[4]);
+}
+/* ================= 十四科 ================= */
 var GAMES=[
 {id:"hkhist",name:"香港歷史",cat:"香港",odds:6.0,diff:5,icon:"港",color:"#d90429",type:"quiz",count:"1,500+",hot:1,chance:"小學至大專程度",desc:"開埠、日佔、回歸：人物、條約、制度、原因影響，唔止考年份。",gen:function(l){return eventQuestion(HK_EVENTS,l,"harbour","香港歷史",HK_FACTS)}},
-{id:"hkmusic",name:"香港樂壇歷史",cat:"香港",odds:6.0,diff:5,icon:"樂",color:"#ff2e88",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"Beyond、張國榮、梅艷芳到 MIRROR 年代：填詞人、歌詞出處、歌手獎項、組合成員，仲有歌曲先後（唔會俾年份提示）。",gen:genMusic},
+{id:"hkmusic",name:"香港樂壇歷史",cat:"香港",odds:6.0,diff:5,icon:"樂",color:"#ff2e88",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"按程度分級：小學識歌手金曲、初中樂壇歷史同詞曲編監、高中粵語協音同社會語境、大專產業同文化研究。",gen:genMusic},
 {id:"hkmap",name:"香港地圖",cat:"香港",odds:6.0,diff:5,icon:"圖",color:"#00b8a9",type:"quiz",count:"2,500+",hot:1,chance:"小學至大專程度",desc:"十八區地標、港鐵下一站、轉車站同方位，行勻全港唔使開地圖。",gen:genMap},
-{id:"hkfilm",name:"香港電影",cat:"香港",odds:6.0,diff:5,icon:"影",color:"#e84393",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"90年代至今港產片：邊個導演、邊句對白邊個角色講、邊位藝人演過咩角色、邊套戲攞過金像獎。",gen:genFilm},
+{id:"hkfilm",name:"香港電影",cat:"香港",odds:6.0,diff:5,icon:"影",color:"#e84393",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"按程度分級：小學識角色巨星、初中港片史同視聽語言、高中類型美學同作者論、大專產業理論同跨文化研究。",gen:genFilm},
 {id:"worldhist",name:"世界歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"世",color:"#3867d6",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"奧運、工業革命、兩次大戰、登月：人物、制度、導火線同影響。",gen:function(l){return eventQuestion(WORLD_EVENTS,l,"globe","世界歷史",WORLD_FACTS)}},
 {id:"chinahist",name:"中國歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"中",color:"#e84118",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"夏商周到改革開放：朝代、制度、改革、戰爭同科技文化。",gen:function(l){return eventQuestion(CHINA_EVENTS,l,"palace","中國歷史",CHINA_FACTS)}},
 {id:"figures",name:"歷史人物功績",cat:"歷史人物",odds:6.0,diff:5,icon:"人",color:"#8854d0",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"孔子、牛頓、居里夫人、袁隆平……邊位做過咩功績，邊位出生得早。",gen:genFigures},
-{id:"math",name:"數學",cat:"語文數學",odds:6.0,diff:5,icon:"數",color:"#f7b731",type:"quiz",count:"10,000+",hot:1,chance:"小學至大專程度",desc:"加減乘除、分數百分數、代數方程、畢氏定理、概率函數，大專程度仲有導數、積分同矩陣。",gen:genMath},
-{id:"english",name:"英文",cat:"語文數學",odds:6.0,diff:5,icon:"英",color:"#2d98da",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"生字意思、同義反義詞、串字同文法填充，由小學英文去到大專詞彙同進階文法。",gen:genEnglish},
+{id:"math",name:"數學",cat:"語文數學",odds:6.0,diff:5,icon:"數",color:"#f7b731",type:"quiz",count:"10,000+",hot:1,chance:"小學至大專程度",desc:"按課程分級：小學運算度量、初中代數幾何概率、高中函數圓排列組合同 M1/M2、大專微積分線代統計。",gen:genMath},
+{id:"english",name:"英文",cat:"語文數學",odds:6.0,diff:5,icon:"英",color:"#2d98da",type:"quiz",count:"3,000+",chance:"小學至大專程度",desc:"按課程分級：小學詞彙文法、初中時態被動條件句、高中倒裝分詞同語氣推斷、大專學術英語。",gen:genEnglish},
+{id:"chinese",name:"中文",cat:"語文數學",odds:6.0,diff:5,icon:"文",color:"#c0392b",type:"quiz",count:"230+",hot:1,chance:"小學至大專程度",desc:"新科目：量詞成語修辭、文言文、現代文分析，去到大專學術中文同邏輯謬誤。",gen:genChinese},
 {id:"physics",name:"物理",cat:"科學科技",odds:6.0,diff:5,icon:"物",color:"#6c5ce7",type:"quiz",count:"3,000+",chance:"小學至大專程度",desc:"速度、電路、波動、力學、能量同半衰期，大專程度加圓周運動同電容器。",gen:genPhysics},
 {id:"biology",name:"生物",cat:"科學科技",odds:6.0,diff:5,icon:"生",color:"#20bf6b",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"動物分類、人體器官、細胞、食物鏈、遺傳概率同 DNA 轉錄。",gen:genBiology},
 {id:"chemistry",name:"化學",cat:"科學科技",odds:6.0,diff:5,icon:"化",color:"#fa8231",type:"quiz",count:"1,500+",chance:"小學至大專程度",desc:"元素符號、化合物、酸鹼 pH 計算、氧化數、電子排佈同摩爾計算。",gen:genChemistry},
