@@ -110,8 +110,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .stage .q{font-size:21px;font-weight:900;line-height:1.55;max-width:720px}
 .stage .sub{color:var(--muted);font-weight:700;line-height:1.6;max-width:640px}
 .opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
-.opt{background:var(--card);border:3px solid var(--line);box-shadow:4px 4px 0 var(--shadow);padding:14px 18px;font-weight:900;font-size:17px;min-width:150px;flex:1 1 200px;max-width:340px}
-.opt:hover{border-color:var(--cyan)}
+.opt{background:var(--card);border:3px solid var(--line);box-shadow:4px 4px 0 var(--shadow);padding:14px 18px;font-weight:900;font-size:17px;min-width:150px;flex:1 1 200px;max-width:340px;-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){.opt:hover:not(:disabled){border-color:var(--cyan)}}
+.opt:focus{outline:none}
+.opt:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
 .opt:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
 .opt.right{background:var(--green);color:#06340f;border-color:#0d6b2d}
 .opt.wrong{background:var(--red);color:#fff;border-color:#7a0f1e}
@@ -199,6 +201,22 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
 .modal h2{margin:6px 0;font-size:28px}
 .modal p{color:var(--muted);font-weight:700;line-height:1.7}
 .coin{position:fixed;width:14px;height:14px;background:var(--yellow);border:3px solid #8a6d00;z-index:85;pointer-events:none}
+/* 勝出動畫：負債清零，遊戲完結 */
+.win-overlay{position:fixed;inset:0;z-index:120;display:none;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 35%,#2a2f7d 0,#10132e 62%,#05060f 100%);color:#f4f1de;text-align:center;
+  padding:20px;padding-bottom:max(20px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.win-overlay.show{display:grid}
+.win-overlay canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.win-box{position:relative;z-index:2;max-width:620px;width:100%}
+.win-trophy{width:104px;height:104px;margin:0 auto 14px;display:grid;place-items:center;font-size:46px;font-weight:900;color:#3a2c00;
+  background:var(--yellow);border:5px solid #8a6d00;box-shadow:7px 7px 0 #05060f;animation:winBounce .7s steps(4) infinite alternate}
+@keyframes winBounce{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-14px) rotate(2deg)}}
+.win-title{font-family:"Press Start 2P",monospace;font-size:clamp(26px,7vw,46px);color:var(--yellow);text-shadow:4px 4px 0 #7a0f3e;line-height:1.35}
+.win-sub{font-size:clamp(22px,5vw,32px);font-weight:900;margin:12px 0 4px}
+.win-stats{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:18px 0}
+.win-stats span{border:3px solid var(--yellow);background:rgba(10,13,36,.85);padding:8px 13px;font-weight:900}
+.win-end{color:#a7abd0;font-weight:900;margin-bottom:18px}
+@media (prefers-reduced-motion:reduce){.win-trophy{animation:none}}
 
 /* ---------- 知識問答 ---------- */
 .level-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
@@ -425,6 +443,17 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
   <footer>虛擬金錢，純屬娛樂。現實唔好借錢賭博。</footer>
 </div>
 
+<div class="win-overlay" id="winOverlay" role="dialog" aria-modal="true" aria-label="勝出，負債清零，遊戲完結">
+  <canvas id="winCanvas"></canvas>
+  <div class="win-box">
+    <div class="win-trophy" aria-hidden="true">★</div>
+    <div class="win-title">DEBT FREE!</div>
+    <div class="win-sub">還清啦！無債一身輕</div>
+    <div class="win-stats" id="winStats"></div>
+    <div class="win-end">遊戲完結</div>
+    <button class="btn gold" id="winRestartBtn" style="font-size:19px;padding:14px 34px">再玩一次</button>
+  </div>
+</div>
 <div id="toasts"></div>
 <div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
 
@@ -486,25 +515,26 @@ function makeQ(q,a,ds,note,art,label,data){
 function fmtYear(y){return y<0?"公元前"+(-y)+"年":y+"年"}
 function yearDistractors(y,level){
   var steps=level===0?[10,20,30]:level===1?[5,10,15]:level===2?[2,5,10]:level===3?[1,3,7]:[1,2,3];
-  if(Math.abs(y)>900)steps=steps.map(function(s){return s*(level>=4?5:10)});
+  if(y<-500)steps=steps.map(function(s){return s*(level>=4?5:10)});
   var ds=[];
   steps.forEach(function(s,i){ds.push(fmtYear(y+(i%2?s:-s)))});
   return uniq(ds).filter(function(x){return x!==fmtYear(y)});
 }
 function decadeOf(y){return y<0?"公元前"+Math.floor(-y/10)*10+"年代":Math.floor(y/10)*10+"年代"}
 function centuryOf(y){return y<0?"公元前"+Math.ceil(-y/100)+"世紀":Math.ceil(y/100)+"世紀"}
-/* ---- 通用歷史事件題（年份／年代／時序／相隔年數／地點） ---- */
-function eventQuestion(events,level,genericArt,label){
+/* ---- 通用歷史事件題（年份／時序／地點＋人物、條約、制度、原因影響等多元事實題） ---- */
+function eventQuestion(events,level,genericArt,label,facts){
   var famous=events.filter(function(e){return e.fame});
   var pool=(level===0&&famous.length>=8)?famous:events;
-  var types=level===0?["decade","year","eventYear","earliest","place","decade","year"]:
-    level===1?["year","eventYear","earliest","latest","beforeAfter","beforeAfter","decade","place"]:
-    level===2?["earliest","latest","beforeAfter","beforeAfter","between","between","year","eventYear","place"]:
-    level===3?["between","between","beforeAfter","beforeAfter","earliest","latest","year","century","eventYear"]:
-    ["between","between","beforeAfter","beforeAfter","earliest","latest","year","year","eventYear"];
+  var types=level===0?["fact","fact","fact","decade","year","eventYear","earliest","place","placeEvent","decadeEvent"]:
+    level===1?["fact","fact","fact","fact","year","eventYear","earliest","latest","beforeAfter","decade","place","placeEvent","decadeEvent","samePlace"]:
+    level===2?["fact","fact","fact","fact","earliest","latest","beforeAfter","between","year","eventYear","place","placeEvent","decadeEvent","samePlace"]:
+    level===3?["fact","fact","fact","fact","between","beforeAfter","beforeAfter","earliest","latest","year","century","eventYear","placeEvent","samePlace"]:
+    ["fact","fact","fact","fact","between","beforeAfter","beforeAfter","earliest","latest","year","eventYear","placeEvent","samePlace"];
   for(var attempt=0;attempt<60;attempt++){
     var type=pick(types),e=pick(pool),i;
-    if(type==="place"&&!e.place)continue;
+    var genericPlace=["香港","中國","全球","歐洲","中國及嘉興","香港及廣州"];
+    if((type==="place"||type==="placeEvent"||type==="samePlace")&&(!e.place||genericPlace.indexOf(e.place)>=0))continue;
     if(type==="year"){
       return makeQ("「"+e.t+"」發生於邊一年？",fmtYear(e.y),yearDistractors(e.y,level),
         e.t+"發生於"+fmtYear(e.y)+"。",e.art,label);
@@ -529,8 +559,41 @@ function eventQuestion(events,level,genericArt,label){
       return makeQ("「"+e.t+"」主要同邊個地點有關？",e.place,othersOf(places,e.place,3),
         e.t+"（"+fmtYear(e.y)+"）同"+e.place+"有關。",e.art,label);
     }
+    if(type==="fact"){
+      if(!facts||!facts.length)continue;
+      var eligible=facts.filter(function(f){return f.min<=level&&f.min>=level-2});
+      if(!eligible.length)eligible=facts.filter(function(f){return f.min<=level});
+      if(!eligible.length)continue;
+      var fc=pick(eligible);
+      return makeQ(fc.q,fc.a,fc.ds,fc.note,fc.art,label+" · "+fc.topic);
+    }
+    if(type==="placeEvent"){
+      if(!e.place)continue;
+      var wrongPlace=sampleN(events,3,function(x){return x.place&&x.place!==e.place});
+      if(wrongPlace.length<3)continue;
+      return makeQ("以下邊件事主要同「"+e.place+"」有關？",e.t,wrongPlace.map(function(x){return x.t}),
+        e.t+"（"+fmtYear(e.y)+"）同"+e.place+"有關。",genericArt,label);
+    }
+    if(type==="samePlace"){
+      if(!e.place)continue;
+      var samePlacePool=events.filter(function(x){return x!==e&&x.place===e.place});
+      var diffPlacePool=events.filter(function(x){return x.place&&x.place!==e.place});
+      if(!samePlacePool.length||diffPlacePool.length<3)continue;
+      var sp=pick(samePlacePool);
+      return makeQ("以下邊件事同「"+e.t+"」一樣，主要同「"+e.place+"」有關？",sp.t,
+        sampleN(diffPlacePool,3).map(function(x){return x.t}),
+        sp.t+"（"+fmtYear(sp.y)+"）同"+e.t+"（"+fmtYear(e.y)+"）都同"+e.place+"有關。",genericArt,label);
+    }
+    if(type==="decadeEvent"){
+      if(Math.abs(e.y)<100)continue;
+      var dec=decadeOf(e.y),decStart=Math.floor(Math.abs(e.y)/10)*10*(e.y<0?-1:1);
+      var wrongDec=sampleN(events,3,function(x){return decadeOf(x.y)!==dec});
+      if(wrongDec.length<3)continue;
+      return makeQ("以下邊件事發生於"+dec+"？",e.t,wrongDec.map(function(x){return x.t}),
+        e.t+"發生於"+fmtYear(e.y)+"，即"+dec+"。",genericArt,label);
+    }
     if(type==="earliest"||type==="latest"){
-      var four=level>=4?closeFour(pool.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(pool,4),years=four.map(function(x){return x.y});
+      var four=level>=3?closeFour(pool.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(pool,4),years=four.map(function(x){return x.y});
       if(uniq(years).length<4)continue;
       if(level===0&&Math.max.apply(null,years)-Math.min.apply(null,years)<40)continue;
       var sorted=four.slice().sort(function(a,b){return a.y-b.y});
@@ -541,22 +604,27 @@ function eventQuestion(events,level,genericArt,label){
     }
     if(type==="beforeAfter"){
       var before=Math.random()<.5;
-      var gap=level>=4?0:2;
-      var correctPool=events.filter(function(x){return before?x.y<e.y-gap:x.y>e.y+gap});
-      var wrongPool=events.filter(function(x){return before?x.y>e.y+gap:x.y<e.y-gap});
+      var gap=level>=4?0:2,span=level>=4?45:level>=3?70:100000;
+      var correctPool=events.filter(function(x){return (before?x.y<e.y-gap:x.y>e.y+gap)&&Math.abs(x.y-e.y)<=span});
+      var wrongPool=events.filter(function(x){return (before?x.y>e.y+gap:x.y<e.y-gap)&&Math.abs(x.y-e.y)<=span});
+      if(correctPool.length<1||wrongPool.length<3){
+        correctPool=events.filter(function(x){return before?x.y<e.y-gap:x.y>e.y+gap});
+        wrongPool=events.filter(function(x){return before?x.y>e.y+gap:x.y<e.y-gap});
+      }
       if(correctPool.length<1||wrongPool.length<3)continue;
       var c1=pick(correctPool);
-      return makeQ("以下邊件事喺「"+e.t+"」（"+fmtYear(e.y)+"）之"+(before?"前":"後")+"發生？",c1.t,
+      return makeQ("以下邊件事喺「"+e.t+"」之"+(before?"前":"後")+"發生？",c1.t,
         sampleN(wrongPool,3).map(function(x){return x.t}),
-        c1.t+"發生於"+fmtYear(c1.y)+"，喺"+e.t+"之"+(before?"前":"後")+"。",genericArt,label);
+        c1.t+"發生於"+fmtYear(c1.y)+"，「"+e.t+"」發生於"+fmtYear(e.y)+"，所以喺佢之"+(before?"前":"後")+"。",genericArt,label);
     }
     if(type==="between"){
       var e2=pick(events),diff=Math.abs(e.y-e2.y);
       if(diff<5||e2===e)continue;
+      if(level>=3&&diff>(level>=4?40:65))continue;
       var dds2=uniq(level>=4?[diff+1,Math.max(1,diff-1),diff+2]:[diff+pick([2,3,5]),Math.max(1,diff-pick([2,3,5])),diff+pick([10,15,20])])
         .filter(function(x){return x!==diff}).map(function(x){return x+" 年"});
-      return makeQ("「"+e.t+"」（"+fmtYear(e.y)+"）同「"+e2.t+"」（"+fmtYear(e2.y)+"）相隔幾多年？",
-        diff+" 年",dds2,Math.abs(e.y-e2.y)+" 年：|"+e.y+" − "+e2.y+"| = "+diff+"。",genericArt,label);
+      return makeQ("「"+e.t+"」同「"+e2.t+"」相隔幾多年？",
+        diff+" 年",dds2,"「"+e.t+"」發生於"+fmtYear(e.y)+"，「"+e2.t+"」發生於"+fmtYear(e2.y)+"，相隔 "+diff+" 年。",genericArt,label);
     }
   }
   var fe=pick(events);
@@ -612,6 +680,146 @@ var CHINA_EVENTS=parseEvents(
 "1970|東方紅一號人造衛星發射成功|rocket|酒泉|0\n1971|中國恢復在聯合國的合法席位|building|紐約|1\n1978|改革開放開始|factory|北京|1\n1997|香港回歸祖國|celebration|香港|1\n"+
 "1999|澳門回歸祖國|celebration|澳門|1\n2001|中國加入世界貿易組織|building|多哈|0\n2003|楊利偉乘神舟五號進入太空|rocket|酒泉|1\n2008|北京奧運會舉行|celebration|北京|1\n"+
 "2010|上海世博會舉行|building|上海|0\n2022|北京冬奧會舉行|celebration|北京|1");
+/* ---- 歷史多元事實題（人物／條約／制度／原因影響／社會文化，按最低程度分級） ---- */
+function parseHistFacts(s){return rows(s).map(function(r){return {min:Number(r[0]),topic:r[1],q:r[2],a:r[3],ds:r[4].split(";"),note:r[5],art:r[6]||"scroll"}})}
+var HK_FACTS=parseHistFacts(
+"0|人物|香港首任總督係邊位？|砵甸乍|麥理浩;彭定康;羅便臣|砵甸乍於1843年出任香港首任總督。|building\n"+
+"0|條約|邊條條約將香港島割讓予英國？|《南京條約》|《北京條約》;《天津條約》;《馬關條約》|1842年《南京條約》割讓香港島予英國。|scroll\n"+
+"0|條約|邊條條約將九龍半島南部割讓予英國？|《北京條約》|《南京條約》;《展拓香港界址專條》;《中英聯合聲明》|1860年《北京條約》割讓九龍半島南部（界限街以南）予英國。|scroll\n"+
+"0|交通|山頂纜車連接邊兩個地方？|中環至太平山頂|尖沙咀至旺角;銅鑼灣至北角;中環至赤柱|山頂纜車由中環花園道上太平山頂。|tram\n"+
+"0|交通|天星小輪其中一條航線連接邊兩個地方？|中環至尖沙咀|中環至長洲;尖沙咀至屯門;灣仔至大澳|天星小輪有中環至尖沙咀同灣仔至尖沙咀兩條航線。|ship\n"+
+"0|人物|香港最後一任總督係邊位？|彭定康|麥理浩;衛奕信;董建華|彭定康係香港最後一任總督，1997年香港回歸。|building\n"+
+"0|人物|香港特別行政區首任行政長官係邊位？|董建華|曾蔭權;梁振英;彭定康|董建華係香港首任行政長官。|building\n"+
+"0|地點|香港迪士尼樂園位於邊度？|大嶼山竹篙灣|九龍灣;沙田;赤柱|香港迪士尼樂園位於大嶼山竹篙灣。|celebration\n"+
+"1|制度|廉政公署成立嘅主要目的係咩？|打擊貪污|管理交通;興建房屋;推廣旅遊|廉政公署於1974年成立，專責打擊貪污。|building\n"+
+"1|社會|石硤尾大火之後，政府大量興建邊種房屋安置災民？|徙置大廈|私人屋苑;村屋;酒店式住宅|1953年石硤尾大火後，政府興建徙置大廈安置災民，係公屋發展起點。|fire\n"+
+"1|人物|邊位港督在位時間最長？|麥理浩|彭定康;葛量洪;尤德|麥理浩在位約十年半，係在位最長嘅港督。|building\n"+
+"1|條約|英國租借新界嘅年期係幾耐？|99年|50年;75年;100年|1898年英國租借新界99年，至1997年屆滿。|map\n"+
+"1|交通|香港第一條海底隧道係邊條？|紅磡海底隧道|東區海底隧道;西區海底隧道;獅子山隧道|紅磡海底隧道係香港首條海底隧道，1972年通車。|tunnel\n"+
+"1|交通|香港國際機場遷往赤鱲角之前，舊機場喺邊度？|啟德|沙田;元朗;將軍澳|舊香港國際機場位於九龍啟德，1998年遷往赤鱲角。|plane\n"+
+"1|教育|以下邊間書院唔係合併組成香港中文大學嘅書院？|樹仁書院|新亞書院;崇基學院;聯合書院|中大由新亞、崇基、聯合三間書院合併而成。|school\n"+
+"1|制度|《基本法》訂明香港實行邊種方針？|一國兩制、高度自治|一國一制;完全獨立;由英國繼續管治|《基本法》訂明香港實行一國兩制、高度自治。|scroll\n"+
+"1|社會|保良局早期成立主要為咗咩？|保護婦孺、打擊拐賣人口|興建鐵路;管理港口;發行貨幣|保良局於1878年成立，早期以保護婦孺、打擊拐賣為宗旨。|building\n"+
+"1|人物|孫中山曾經喺香港邊間學校學醫？|香港西醫書院|香港大學;皇仁書院;聖保羅書院|孫中山曾就讀香港西醫書院，該校後來併入香港大學。|medical\n"+
+"2|條約|《中英聯合聲明》喺邊度簽署？|北京|香港;倫敦;南京|《中英聯合聲明》於1984年在北京簽署。|scroll\n"+
+"2|金融|港元聯繫匯率制度下，港元同美元嘅兌換率約係？|7.8港元兌1美元|1港元兌1美元;10港元兌1美元;7.8港元兌1英鎊|聯繫匯率定於7.8港元兌1美元。|money\n"+
+"2|金融|以下邊間銀行唔係香港發鈔銀行？|東亞銀行|滙豐銀行;渣打銀行;中國銀行（香港）|香港發鈔銀行係滙豐、渣打同中銀香港。|money\n"+
+"2|事件|六七暴動嘅導火線係咩？|人造花廠勞資糾紛|天星小輪加價;石硤尾大火;港元貶值|1967年新蒲崗人造花廠勞資糾紛演變成六七暴動。|timeline\n"+
+"2|事件|天星小輪加價騷動，市民抗議小輪加價幾多？|五仙|五毫;一元;十元|1966年天星小輪加價五仙引起抗議，演變成騷動。|ship\n"+
+"2|事件|省港大罷工嘅背景同邊件事有關？|五卅慘案|九一八事變;盧溝橋事變;西安事變|1925年上海五卅慘案觸發省港大罷工。|timeline\n"+
+"2|社會|香港爆發鼠疫時，邊個地區係重災區？|太平山區|尖沙咀;沙田;屯門|1894年鼠疫重災區係上環太平山區，事後該區被收回重建。|medical\n"+
+"2|交通|九廣鐵路英段通車時連接邊兩個地方？|尖沙咀至羅湖|紅磡至屯門;中環至柴灣;九龍塘至大圍|1910年九廣鐵路英段由尖沙咀通往羅湖。|train\n"+
+"2|交通|地鐵修正早期系統後來成為邊條線嘅一部分？|觀塘線|荃灣線;港島線;東涌線|1979年通車嘅修正早期系統，即今日觀塘線嘅一部分。|train\n"+
+"2|橋樑|青馬大橋連接邊兩個地方？|青衣至馬灣|青衣至大嶼山;馬灣至屯門;青衣至荃灣|青馬大橋連接青衣同馬灣，係往機場嘅重要通道。|bridge\n"+
+"2|人物|日佔時期香港嘅日本總督係邊位？|磯谷廉介|東條英機;山本五十六;板垣征四郎|日佔時期香港總督係磯谷廉介。|timeline\n"+
+"2|人物|香港重光之後，邊位港督復任？|楊慕琦|葛量洪;麥理浩;羅富國|楊慕琦喺香港淪陷前後兩度出任港督。|building\n"+
+"3|條約|《南京條約》開放五口通商，以下邊個唔係五口之一？|天津|廣州;廈門;上海|五口係廣州、廈門、福州、寧波、上海。|scroll\n"+
+"3|條約|邊份文件令英國租借新界？|《展拓香港界址專條》|《南京條約》;《北京條約》;《天津條約》|1898年《展拓香港界址專條》租借新界99年。|map\n"+
+"3|人物|邊位係首位華人立法局議員？|伍廷芳|何啟;周壽臣;胡漢民|伍廷芳於1880年成為首位華人立法局議員。|building\n"+
+"3|人物|邊位係首位華人行政局議員？|周壽臣|伍廷芳;羅旭龢;何東|周壽臣於1926年成為首位華人行政局議員。|building\n"+
+"3|教育|香港大學首任校監係邊位？|盧吉|孫中山;何啟;金文泰|港督盧吉係香港大學首任校監。|school\n"+
+"3|政策|港督麥理浩提出嘅大型房屋計劃叫咩？|十年建屋計劃|居者有其屋計劃;徙置計劃;租者置其屋計劃|麥理浩1972年提出十年建屋計劃，大量興建公屋。|building\n"+
+"3|制度|以下邊個唔係廉政公署嘅部門？|檢控處|執行處;防止貪污處;社區關係處|廉署由執行處、防止貪污處、社區關係處組成，檢控由律政司負責。|building\n"+
+"3|事件|香港海員大罷工嘅領袖之一係邊位？|蘇兆徵|孫中山;周恩來;陳獨秀|蘇兆徵同林偉民係1922年海員大罷工領袖。|ship\n"+
+"3|社會|東華醫院成立初期主要為華人提供咩服務？|中醫藥同慈善服務|西醫手術;法律援助;職業培訓|東華醫院1870年成立，早期提供中醫藥同慈善服務。|medical\n"+
+"4|制度|《英皇制誥》嘅主要作用係咩？|確立港督權力同香港憲制架構|規定香港稅率;訂明公屋租金;管理港鐵票價|1843年《英皇制誥》確立港督權力，係香港憲制文件之一。|scroll\n"+
+"4|事件|英軍接收新界時同村民爆發嘅衝突叫咩？|新界六日戰|六七暴動;雙十暴動;省港大罷工|1899年英軍接收新界時同錦田等地村民爆發新界六日戰。|timeline\n"+
+"4|制度|市政局解散之後，市政服務主要由邊兩個部門接手？|食物環境衞生署同康樂及文化事務署|運輸署同路政署;教育局同衞生署;房屋署同地政總署|2000年市政局解散，職能由食環署同康文署接手。|building\n"+
+"4|政策|楊慕琦計劃主要提出咩改革？|擴大立法局民選成分|興建新機場;推行免費教育;成立廉政公署|楊慕琦計劃提出政制改革，擴大立法局民選成分，但最終擱置。|scroll\n"+
+"4|地點|九龍塘格仔山以前有咩用途？|為啟德機場飛機導航嘅標誌|天文台觀測站;食水配水庫;燈塔|格仔山上嘅紅白格仔係飛機降落啟德機場嘅導航標誌。|plane\n"+
+"4|金融|香港金融管理局由邊兩個機構合併而成？|外匯基金管理局同銀行監理處|證監會同保監局;滙豐同渣打;財政司同庫務署|金管局於1993年由外匯基金管理局同銀行監理處合併成立。|money\n"+
+"4|事件|邊件事直接促使政府成立廉政公署？|總警司葛柏貪污潛逃案|嘉利大廈大火;六七暴動;天星小輪加價|1973年總警司葛柏貪污潛逃引起公憤，促使政府成立廉署。|building");
+var WORLD_FACTS=parseHistFacts(
+"0|文化|古代奧運會起源於邊個國家？|希臘|羅馬;埃及;中國|古代奧運會起源於希臘奧林匹亞。|celebration\n"+
+"0|人物|邊位航海家嘅船隊首次完成環球航行？|麥哲倫|哥倫布;達伽馬;鄭和|麥哲倫船隊首次完成環球航行，麥哲倫本人死於菲律賓。|ship\n"+
+"0|人物|邊位係首位進入太空嘅人？|加加林|岩士唐;艾德靈;哥連斯|蘇聯太空人加加林1961年成為首位進入太空嘅人。|rocket\n"+
+"0|人物|阿波羅11號邊位太空人首先踏上月球？|岩士唐|加加林;艾德靈;哥連斯|岩士唐係首位踏上月球嘅人，艾德靈隨後登月。|rocket\n"+
+"0|地點|聯合國總部設喺邊個城市？|紐約|倫敦;巴黎;日內瓦|聯合國總部設於美國紐約。|building\n"+
+"0|地點|艾菲爾鐵塔位於邊個城市？|巴黎|倫敦;羅馬;柏林|艾菲爾鐵塔位於法國巴黎。|tower\n"+
+"0|文化|奧運五環象徵咩？|五大洲|五種運動;五個創辦國;五面獎牌|奧運五環象徵五大洲嘅團結。|celebration\n"+
+"0|發明|邊位改良蒸汽機，推動工業革命？|瓦特|愛迪生;貝爾;萊特兄弟|瓦特改良蒸汽機，推動工業革命。|factory\n"+
+"1|人物|哥倫布航行美洲得到邊個國家王室資助？|西班牙|英國;法國;荷蘭|哥倫布得到西班牙王室資助西航，抵達美洲。|ship\n"+
+"1|文化|文藝復興起源於邊個國家？|意大利|法國;英國;德國|文藝復興起源於意大利佛羅倫斯一帶。|palette\n"+
+"1|事件|第一次世界大戰嘅導火線係咩？|奧匈帝國皇儲斐迪南大公遇刺|德國入侵波蘭;珍珠港事件;柏林圍牆倒塌|1914年斐迪南大公喺薩拉熱窩遇刺，觸發一戰。|timeline\n"+
+"1|事件|第二次世界大戰爆發嘅直接原因是咩？|德國入侵波蘭|日本偷襲珍珠港;奧匈皇儲遇刺;古巴導彈危機|1939年德國入侵波蘭，英法對德宣戰，二戰爆發。|timeline\n"+
+"1|事件|日本偷襲珍珠港令邊個國家參戰？|美國|蘇聯;英國;法國|1941年日本偷襲珍珠港，美國隨即參戰。|ship\n"+
+"1|地點|蘇彝士運河連接邊兩個海？|地中海同紅海|大西洋同太平洋;地中海同黑海;紅海同波斯灣|蘇彝士運河連接地中海同紅海。|ship\n"+
+"1|地點|巴拿馬運河連接邊兩個洋？|大西洋同太平洋|印度洋同太平洋;大西洋同印度洋;北冰洋同大西洋|巴拿馬運河連接大西洋同太平洋。|ship\n"+
+"1|人物|邊位以非暴力不合作運動領導印度獨立運動？|甘地|尼赫魯;曼德拉;真納|甘地以非暴力不合作運動領導印度獨立運動。|scroll\n"+
+"1|人物|邊位係南非首位黑人總統？|曼德拉|甘地;馬丁路德金;奧巴馬|曼德拉領導反種族隔離運動，成為南非首位黑人總統。|building\n"+
+"1|發明|邊位發現青黴素？|弗萊明|巴斯德;孟德爾;達爾文|弗萊明1928年發現青黴素。|medical\n"+
+"2|制度|英國《大憲章》主要限制咩？|國王嘅權力|教會嘅權力;商人嘅權力;農民嘅權利|1215年《大憲章》限制英王約翰嘅權力。|castle\n"+
+"2|人物|美國《獨立宣言》主要起草者係邊位？|傑佛遜|華盛頓;林肯;富蘭克林|《獨立宣言》主要由傑佛遜起草。|scroll\n"+
+"2|事件|法國大革命期間，巴黎市民攻陷邊座監獄？|巴士底獄|倫敦塔;凡爾賽宮;羅浮宮|1789年巴黎市民攻陷巴士底獄，法國大革命爆發。|castle\n"+
+"2|事件|拿破崙喺邊場戰役最終戰敗？|滑鐵盧戰役|特拉法加海戰;奧斯特里茨戰役;馬恩河戰役|1815年拿破崙喺滑鐵盧戰役戰敗。|timeline\n"+
+"2|制度|以下邊個國家唔係聯合國安理會常任理事國？|德國|中國;法國;俄羅斯|安理會常任理事國係中國、法國、俄羅斯、英國、美國。|building\n"+
+"2|事件|冷戰期間，西方國家組成邊個軍事聯盟？|北約|華沙公約組織;歐盟;東盟|冷戰期間西方組成北約，東方組成華沙公約組織。|globe\n"+
+"2|人物|邊兩位科學家提出DNA雙螺旋結構？|華生同克里克|達爾文同孟德爾;巴斯德同弗萊明;牛頓同伽利略|華生同克里克1953年提出DNA雙螺旋結構。|dna\n"+
+"2|發明|萊特兄弟首次動力飛行喺邊個國家？|美國|英國;法國;德國|萊特兄弟1903年喺美國北卡羅來納州首次動力飛行。|plane\n"+
+"2|事件|鐵達尼號首航由邊度出發前往紐約？|南安普敦|倫敦;利物浦;巴黎|鐵達尼號由英國南安普敦出發前往紐約，途中撞冰山沉沒。|ship\n"+
+"2|改革|日本明治維新將首都由京都遷往邊度？|東京（江戶）|大阪;橫濱;名古屋|明治維新遷都江戶，改名東京。|palace\n"+
+"2|制度|邊個國家係世界上首個給予女性投票權嘅國家？|新西蘭|美國;英國;法國|新西蘭1893年成為首個給予女性投票權嘅國家。|scroll\n"+
+"3|事件|《凡爾賽條約》對德國嘅主要懲罰包括咩？|賠款同割讓領土|解散德國政府;禁止德國使用德語;將柏林交予法國|一戰後《凡爾賽條約》要求德國賠款同割讓領土。|scroll\n"+
+"3|事件|諾曼第登陸係盟軍喺邊個國家登陸？|法國|比利時;荷蘭;意大利|1944年盟軍喺法國諾曼第登陸，開闢西線戰場。|timeline\n"+
+"3|人物|紅十字會創辦人係邊位？|亨利·杜南|南丁格爾;甘地;曼德拉|亨利·杜南創辦紅十字會，係首屆諾貝爾和平獎得主之一。|medical\n"+
+"3|文化|諾貝爾和平獎喺邊個城市頒發？|奧斯陸|斯德哥爾摩;哥本哈根;日內瓦|諾貝爾和平獎喺挪威奧斯陸頒發，其他獎項喺斯德哥爾摩。|celebration\n"+
+"3|事件|古巴導彈危機係邊兩個國家之間嘅對峙？|美國同蘇聯|美國同古巴;英國同蘇聯;中國同蘇聯|1962年古巴導彈危機係美蘇冷戰期間最接近核戰嘅對峙。|rocket\n"+
+"3|地點|切爾諾貝爾核電廠位於今日邊個國家？|烏克蘭|俄羅斯;白俄羅斯;波蘭|切爾諾貝爾位於今日烏克蘭境內。|factory\n"+
+"3|改革|日本江戶幕府由邊位建立？|德川家康|織田信長;豐臣秀吉;明治天皇|德川家康1603年建立江戶幕府。|palace\n"+
+"3|人物|馬丁路德金「我有一個夢想」演講喺邊度發表？|華盛頓林肯紀念堂前|紐約自由女神像下;白宮草坪;哈佛大學|1963年馬丁路德金喺華盛頓林肯紀念堂前發表演講。|building\n"+
+"4|制度|歐盟嘅前身組織係咩？|歐洲經濟共同體|國際聯盟;北約;華沙公約組織|歐盟源於歐洲經濟共同體，逐步發展而成。|globe\n"+
+"4|事件|馬丁路德發表《九十五條論綱》引發咩運動？|宗教改革|文藝復興;啟蒙運動;工業革命|1517年馬丁路德發表《九十五條論綱》，引發宗教改革。|scroll\n"+
+"4|航海|邊位航海家繞過好望角抵達印度？|達伽馬|哥倫布;麥哲倫;庫克船長|達伽馬1498年繞好望角抵達印度卡利卡特。|ship\n"+
+"4|發明|古騰堡改良活字印刷術嘅城市係邊度？|德國美因茨|意大利威尼斯;法國巴黎;荷蘭阿姆斯特丹|古騰堡喺德國美因茨改良活字印刷術。|book\n"+
+"4|事件|朝鮮戰爭停戰後，南北韓以邊條緯線為界？|北緯38度線|北緯17度線;北緯49度線;赤道|南北韓大致以北緯38度線為界。|map\n"+
+"4|制度|《世界人權宣言》由邊個組織通過？|聯合國|歐盟;紅十字會;世界衛生組織|1948年聯合國大會通過《世界人權宣言》。|scroll\n"+
+"4|人物|印度獨立後首任總理係邊位？|尼赫魯|甘地;真納;英迪拉·甘地|尼赫魯係印度獨立後首任總理。|building");
+var CHINA_FACTS=parseHistFacts(
+"0|人物|邊位係中國歷史上第一位皇帝？|秦始皇|漢武帝;唐太宗;朱元璋|秦始皇統一六國，成為中國首位皇帝。|palace\n"+
+"0|人物|邊位係中國歷史上唯一女皇帝？|武則天|慈禧太后;呂后;楊貴妃|武則天係中國歷史上唯一女皇帝。|palace\n"+
+"0|人物|邊位被稱為「詩仙」？|李白|杜甫;蘇軾;白居易|李白號「詩仙」，杜甫號「詩聖」。|book\n"+
+"0|發明|以下邊項唔係中國古代四大發明？|地動儀|造紙術;印刷術;火藥|四大發明係造紙術、印刷術、火藥、指南針。|bulb\n"+
+"0|人物|邊位領導辛亥革命，推翻清朝？|孫中山|毛澤東;蔣介石;袁世凱|孫中山領導辛亥革命，推翻清朝。|timeline\n"+
+"0|地點|故宮（紫禁城）位於邊個城市？|北京|南京;西安;洛陽|紫禁城位於北京，係明清兩朝皇宮。|palace\n"+
+"0|人物|邊位係「雜交水稻之父」？|袁隆平|錢學森;華羅庚;屠呦呦|袁隆平研發雜交水稻，被譽為「雜交水稻之父」。|leaf\n"+
+"0|事件|中華人民共和國成立嘅開國大典喺邊度舉行？|北京天安門|南京中山陵;上海外灘;西安鐘樓|1949年開國大典喺北京天安門舉行。|celebration\n"+
+"1|制度|秦始皇統一中國後推行邊種地方制度？|郡縣制|分封制;行省制;藩鎮制|秦朝推行郡縣制，加強中央集權。|palace\n"+
+"1|文化|秦始皇統一文字，採用邊種字體？|小篆|隸書;楷書;甲骨文|秦朝以小篆為統一文字。|scroll\n"+
+"1|人物|邊位出使西域，開通絲綢之路？|張騫|鄭和;玄奘;班超|張騫出使西域，開通絲綢之路。|desert\n"+
+"1|發明|邊位改進造紙術？|蔡倫|畢昇;張衡;魯班|東漢蔡倫改進造紙術。|book\n"+
+"1|事件|赤壁之戰邊一方獲勝？|孫劉聯軍|曹操大軍;袁紹大軍;董卓大軍|赤壁之戰孫權同劉備聯軍擊敗曹操。|ship\n"+
+"1|制度|科舉制度創立於邊個朝代？|隋朝|唐朝;宋朝;漢朝|科舉制度創立於隋朝，唐宋逐步完善。|school\n"+
+"1|人物|邊位僧人西行取經，撰寫《大唐西域記》？|玄奘|鑒真;慧能;鳩摩羅什|玄奘西行印度取經，撰寫《大唐西域記》。|desert\n"+
+"1|人物|邊位派鄭和下西洋？|明成祖朱棣|明太祖朱元璋;明神宗;清康熙帝|明成祖朱棣派鄭和七下西洋。|ship\n"+
+"1|人物|中國最後一位皇帝係邊位？|溥儀|光緒帝;同治帝;袁世凱|溥儀係清朝末代皇帝。|palace\n"+
+"1|科技|邊位係首位進入太空嘅中國航天員？|楊利偉|翟志剛;聶海勝;景海鵬|楊利偉2003年乘神舟五號進入太空。|rocket\n"+
+"2|制度|漢武帝採納邊位建議，罷黜百家、獨尊儒術？|董仲舒|司馬遷;張騫;桑弘羊|漢武帝採納董仲舒建議，獨尊儒術。|scroll\n"+
+"2|文化|商朝嘅文字主要刻喺咩上面，稱為甲骨文？|龜甲同獸骨|竹簡;紙張;青銅器|甲骨文刻喺龜甲同獸骨上，係商朝文字。|scroll\n"+
+"2|工程|隋朝開鑿邊條運河連通南北？|大運河|靈渠;京杭大運河以南段;鄭國渠|隋朝開鑿大運河，連通南北交通。|river\n"+
+"2|人物|唐太宗開創邊個盛世？|貞觀之治|開元盛世;康乾盛世;文景之治|唐太宗開創貞觀之治。|palace\n"+
+"2|事件|安史之亂由邊兩位將領發動？|安祿山同史思明|郭子儀同李光弼;岳飛同韓世忠;吳三桂同耿精忠|755年安祿山、史思明發動安史之亂。|timeline\n"+
+"2|發明|北宋邊位發明活字印刷術？|畢昇|蔡倫;沈括;郭守敬|北宋畢昇發明膠泥活字印刷術。|book\n"+
+"2|經濟|世界上最早嘅紙幣「交子」出現於邊個朝代？|北宋|唐朝;元朝;明朝|交子出現於北宋四川，係世界最早紙幣。|money\n"+
+"2|制度|元朝推行邊種地方制度，影響至今？|行省制|郡縣制;分封制;三省六部制|元朝推行行省制，係今日省份制度源頭。|map\n"+
+"2|人物|邊位皇帝在位時間最長？|康熙帝|乾隆帝;漢武帝;唐玄宗|康熙帝在位61年，係中國歷史在位最長嘅皇帝。|palace\n"+
+"2|事件|五四運動嘅導火線係咩？|巴黎和會將山東權益轉交日本|九一八事變;盧溝橋事變;辛亥革命|1919年巴黎和會山東問題引發五四運動。|timeline\n"+
+"3|改革|北宋王安石變法嘅主要目的係咩？|富國強兵|推行科舉;遷都南京;廢除丞相|王安石變法旨在富國強兵，增加財政收入。|scroll\n"+
+"3|事件|靖康之變係邊個政權攻陷北宋首都開封？|金國|蒙古;西夏;遼國|1127年金國攻陷開封，北宋滅亡。|timeline\n"+
+"3|制度|明太祖朱元璋廢除邊個官職，加強皇權？|丞相|太尉;御史大夫;尚書令|朱元璋廢除丞相，六部直接向皇帝負責。|palace\n"+
+"3|制度|清雍正帝設立邊個機構處理軍政要務？|軍機處|內閣;翰林院;理藩院|雍正帝設立軍機處，加強皇權。|palace\n"+
+"3|事件|太平天國定都邊個城市，改名天京？|南京|武漢;長沙;廣州|太平天國攻佔南京，改名天京為首都。|timeline\n"+
+"3|改革|洋務運動嘅口號係咩？|自強、求富|變法圖強;民主科學;驅除韃虜|洋務運動以「自強」「求富」為口號。|factory\n"+
+"3|改革|戊戌變法由邊位皇帝支持推行？|光緒帝|同治帝;咸豐帝;宣統帝|光緒帝支持康有為、梁啟超推行戊戌變法。|scroll\n"+
+"3|事件|紅軍長征途中，邊次會議確立毛澤東嘅領導地位？|遵義會議|古田會議;八七會議;中共一大|1935年遵義會議確立毛澤東喺黨同紅軍嘅領導地位。|mountain\n"+
+"3|改革|改革開放初期設立嘅第一批經濟特區包括邊個城市？|深圳|上海;北京;天津|深圳、珠海、汕頭、廈門係首批經濟特區。|factory\n"+
+"4|制度|周朝推行邊種制度分封諸侯？|分封制|郡縣制;行省制;科舉制|周朝推行分封制，分封諸侯拱衛王室。|palace\n"+
+"4|事件|以下邊個唔係戰國七雄之一？|越國|齊國;楚國;秦國|戰國七雄係齊、楚、燕、韓、趙、魏、秦。|map\n"+
+"4|人物|邊位主持修建京張鐵路，設計人字形路軌？|詹天佑|茅以升;李四光;錢學森|詹天佑主持京張鐵路，設計人字形路軌。|train\n"+
+"4|事件|中國共產黨第一次全國代表大會最後喺邊度閉幕？|嘉興南湖紅船|上海法租界;北京天安門;延安|中共一大轉移到嘉興南湖紅船上閉幕。|ship\n"+
+"4|事件|抗日戰爭中，邊場戰役係台兒莊大捷嘅指揮官？|李宗仁|彭德懷;張自忠;薛岳|李宗仁指揮台兒莊戰役，取得大捷。|timeline\n"+
+"4|改革|農村家庭聯產承包責任制最早喺邊度試行？|安徽小崗村|深圳蛇口;江蘇華西村;河南蘭考|安徽鳳陽小崗村率先試行包產到戶。|leaf\n"+
+"4|科技|「兩彈一星」中嘅「一星」指咩？|人造地球衛星|月球探測器;空間站;載人飛船|兩彈一星指原子彈、氫彈同人造地球衛星。|rocket");
+
 /* ---- 香港樂壇 ---- */
 var SONGS=rows(
 "海闊天空|Beyond|1993|1\n喜歡你|Beyond|1988|1\n真的愛你|Beyond|1989|1\n光輝歲月|Beyond|1990|1\n長城|Beyond|1992|0\n冷雨夜|Beyond|1988|0\n大地|Beyond|1988|0\n情人|Beyond|1993|0\n"+
@@ -795,7 +1003,7 @@ function genMusic(level){
         "《"+s.title+"》於"+s.y+"年推出，即"+decadeOf(s.y)+"。",art,"香港流行音樂");
     }
     if(type==="earliest"||type==="latest"){
-      var four=level>=4?closeFour(SONGS.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(SONGS,4),ys=four.map(function(x){return x.y});
+      var four=level>=3?closeFour(SONGS.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(SONGS,4),ys=four.map(function(x){return x.y});
       if(uniq(ys).length<4)continue;
       var sorted=four.slice().sort(function(a,b){return a.y-b.y});
       var ans=type==="latest"?sorted[3]:sorted[0];
@@ -805,9 +1013,13 @@ function genMusic(level){
     }
     if(type==="beforeAfter"){
       var before=Math.random()<.5;
-      var mgap=level>=4?0:1;
-      var cp=SONGS.filter(function(x){return before?x.y<s.y-mgap:x.y>s.y+mgap});
-      var wp=SONGS.filter(function(x){return before?x.y>s.y+mgap:x.y<s.y-mgap});
+      var mgap=level>=4?0:1,mspan=level>=4?10:level>=3?15:100000;
+      var cp=SONGS.filter(function(x){return (before?x.y<s.y-mgap:x.y>s.y+mgap)&&Math.abs(x.y-s.y)<=mspan});
+      var wp=SONGS.filter(function(x){return (before?x.y>s.y+mgap:x.y<s.y-mgap)&&Math.abs(x.y-s.y)<=mspan});
+      if(!cp.length||wp.length<3){
+        cp=SONGS.filter(function(x){return before?x.y<s.y-mgap:x.y>s.y+mgap});
+        wp=SONGS.filter(function(x){return before?x.y>s.y+mgap:x.y<s.y-mgap});
+      }
       if(!cp.length||wp.length<3)continue;
       var c1=pick(cp);
       return makeQ("以下邊首歌喺《"+s.title+"》（"+s.singer+"）之"+(before?"前":"後")+"推出？",
@@ -818,13 +1030,14 @@ function genMusic(level){
     if(type==="between"){
       var s2=pick(SONGS),diff=Math.abs(s.y-s2.y);
       if(diff<3||s2===s)continue;
+      if(level>=3&&diff>(level>=4?12:20))continue;
       return makeQ("《"+s.title+"》（"+s.singer+"）同《"+s2.title+"》（"+s2.singer+"）推出時間相隔幾多年？",diff+" 年",
         uniq(level>=4?[diff+1,Math.max(1,diff-1),diff+2]:[diff+2,Math.max(1,diff-2),diff+5]).filter(function(x){return x!==diff}).map(function(x){return x+" 年"}),
         "《"+s.title+"》於"+s.y+"年推出，《"+s2.title+"》於"+s2.y+"年推出，相隔"+diff+"年。","timeline","香港流行音樂");
     }
   }
   var fs=pick(SONGS);
-  return makeQ("《"+fs.title+"》係邊位歌手／組合嘅作品？",fs.singer,othersOf(singers,fs.singer,3),"", "vinyl","香港流行音樂");
+  return makeQ("《"+fs.title+"》係邊位歌手／組合嘅作品？",fs.singer,othersOf(singers,fs.singer,3),"《"+fs.title+"》係"+fs.singer+"嘅作品，於"+fs.y+"年推出。","vinyl","香港流行音樂");
 }
 /* ---- 香港地圖 ---- */
 var DISTRICTS=rows(
@@ -872,7 +1085,8 @@ function genMap(level){
   var types=level===0?["landmarkDistrict","region","mtrNext","landmarkIn","stationDistrict"]:
     level===1?["landmarkDistrict","landmarkIn","region","mtrNext","lineOf","stationOn","stationDistrict","landmarkDirection"]:
     level===2?["direction","lineOf","stationOn","mtrPrev","landmarkDistrict","landmarkIn","terminus","stationDistance","landmarkDirection","stationDistrict"]:
-    ["direction","interchange","terminus","mtrPrev","lineOf","landmarkIn","stationOn","stationDistance","landmarkDirection"];
+    level===3?["direction","interchange","interchange","terminus","mtrPrev","lineOf","stationDistance","stationDistance","landmarkDirection","stationDistrict"]:
+    ["direction","interchange","interchange","terminus","mtrPrev","stationDistance","stationDistance","landmarkDirection"];
   for(var attempt=0;attempt<80;attempt++){
     var type=pick(types);
     if(type==="landmarkDistrict"){
@@ -902,7 +1116,7 @@ function genMap(level){
       var four=sampleN(DISTRICTS,4),dir=pick(["北","南","東","西"]);
       var sorted=four.slice().sort(function(a,b){
         return dir==="北"?b.lat-a.lat:dir==="南"?a.lat-b.lat:dir==="東"?b.lon-a.lon:a.lon-b.lon});
-      if(Math.abs((dir==="北"||dir==="南")?sorted[0].lat-sorted[1].lat:sorted[0].lon-sorted[1].lon)<(level>=4?0.004:0.015))continue;
+      if(Math.abs((dir==="北"||dir==="南")?sorted[0].lat-sorted[1].lat:sorted[0].lon-sorted[1].lon)<(level>=4?0.004:level>=3?0.008:0.015))continue;
       return makeQ("以下邊一區位於最"+dir+"面？",sorted[0].name,
         four.filter(function(x){return x!==sorted[0]}).map(function(x){return x.name}),
         sorted[0].name+"喺四區之中最"+dir+"。","compass","香港地圖方位");
@@ -951,8 +1165,10 @@ function genMap(level){
     }
     if(type==="stationDistrict"){
       var sd=pick(STATION_DISTRICT);
+      var sdRegion=districtOf(sd.district).region;
+      var sdPool=level>=3?DISTRICTS.filter(function(x){return x.region===sdRegion}):DISTRICTS;
       return makeQ("港鐵「"+sd.st+"」站位於邊一區？",sd.district,
-        sampleN(DISTRICTS,3,function(x){return x.name!==sd.district}).map(function(x){return x.name}),
+        sampleN(sdPool,3,function(x){return x.name!==sd.district}).map(function(x){return x.name}),
         sd.st+"站位於"+sd.district+"。","train","港鐵車站地區");
     }
     if(type==="stationDistance"){
@@ -1022,11 +1238,11 @@ function fieldArt(field){
   return "scroll";
 }
 function genFigures(level){
-  var types=level===0?["deedOf","whoDid","field"]:
-    level===1?["deedOf","whoDid","field","origin","century","birthYear"]:
-    level===2?["whoDid","deedOf","earliest","latest","fieldWho","century","birthYear","rank","between"]:
-    level===3?["earliest","latest","between","between","whoDid","deedOf","fieldWho","birthYear","rank"]:
-    ["earliest","latest","rank","between","between","birthYear","birthYear","whoDid","deedOf"];
+  var types=level===0?["deedOf","whoDid","field","origin"]:
+    level===1?["deedOf","whoDid","field","origin","originWho","century","birthYear","sameOrigin"]:
+    level===2?["whoDid","deedOf","earliest","latest","fieldWho","century","birthYear","rank","between","contemporary","sameOrigin","originWho"]:
+    level===3?["earliest","latest","between","contemporary","contemporary","whoDid","fieldWho","birthYear","rank","sameOrigin","notField"]:
+    ["earliest","latest","rank","between","contemporary","contemporary","birthYear","whoDid","notField","sameOrigin"];
   for(var attempt=0;attempt<60;attempt++){
     var type=pick(types),f=pick(FIGURES);
     if(type==="deedOf"){
@@ -1063,7 +1279,7 @@ function genFigures(level){
         correct.name+"："+correct.deed+"。","portrait","歷史人物");
     }
     if(type==="earliest"||type==="latest"){
-      var four=level>=4?closeFour(FIGURES.slice().sort(function(a,b){return a.birth-b.birth}),function(x){return x.birth}):sampleN(FIGURES,4),bs=four.map(function(x){return x.birth});
+      var four=level>=3?closeFour(FIGURES.slice().sort(function(a,b){return a.birth-b.birth}),function(x){return x.birth}):sampleN(FIGURES,4),bs=four.map(function(x){return x.birth});
       if(uniq(bs).length<4)continue;
       var sorted=four.slice().sort(function(a,b){return a.birth-b.birth});
       var ans=type==="earliest"?sorted[0]:sorted[3];
@@ -1071,19 +1287,56 @@ function genFigures(level){
         four.filter(function(x){return x!==ans}).map(function(x){return x.name}),
         "出生時序："+sorted.map(function(x){return x.name+"（"+fmtYear(x.birth)+"）"}).join(" → ")+"。","timeline","歷史人物");
     }
+    if(type==="contemporary"){
+      var near=FIGURES.filter(function(x){return x!==f&&Math.abs(x.birth-f.birth)<=30});
+      var far=FIGURES.filter(function(x){return Math.abs(x.birth-f.birth)>90});
+      if(!near.length||far.length<3)continue;
+      var con=pick(near);
+      return makeQ("以下邊位歷史人物同"+f.name+"大致係同時代（出生年份相差唔超過30年）？",con.name,
+        sampleN(far,3).map(function(x){return x.name}),
+        f.name+"生於"+fmtYear(f.birth)+"，"+con.name+"生於"+fmtYear(con.birth)+"，大致同時代。","timeline","歷史人物 · 同時代");
+    }
+    if(type==="sameOrigin"){
+      var sameO=FIGURES.filter(function(x){return x!==f&&x.origin===f.origin});
+      var diffO=FIGURES.filter(function(x){return x.origin!==f.origin});
+      if(!sameO.length||diffO.length<3)continue;
+      var so=pick(sameO);
+      return makeQ("以下邊位歷史人物同"+f.name+"來自／主要活躍於同一地方？",so.name,
+        sampleN(diffO,3).map(function(x){return x.name}),
+        f.name+"同"+so.name+"都來自"+f.origin+"。","portrait","歷史人物 · 同鄉");
+    }
+    if(type==="originWho"){
+      var fromThere=FIGURES.filter(function(x){return x.origin===f.origin});
+      var notThere=FIGURES.filter(function(x){return x.origin!==f.origin});
+      if(notThere.length<3)continue;
+      var ow=pick(fromThere);
+      return makeQ("以下邊位歷史人物來自／主要活躍於「"+f.origin+"」？",ow.name,
+        sampleN(notThere,3).map(function(x){return x.name}),
+        ow.name+"來自"+f.origin+"："+ow.deed+"。","portrait","歷史人物");
+    }
+    if(type==="notField"){
+      var inField=FIGURES.filter(function(x){return x.field===f.field});
+      var outField=FIGURES.filter(function(x){return x.field!==f.field});
+      if(inField.length<3||!outField.length)continue;
+      var nf=pick(outField);
+      return makeQ("以下邊位歷史人物嘅主要領域唔係「"+f.field+"」？",nf.name,
+        sampleN(inField,3).map(function(x){return x.name}),
+        nf.name+"主要貢獻喺"+nf.field+"領域："+nf.deed+"。","portrait","歷史人物");
+    }
     if(type==="between"){
       var f2=pick(FIGURES),diff=Math.abs(f.birth-f2.birth);
+      if(level>=3&&diff>(level>=4?80:120))continue;
       if(diff<20||f2===f)continue;
-      return makeQ(f.name+"（生於"+fmtYear(f.birth)+"）同"+f2.name+"（生於"+fmtYear(f2.birth)+"）出生年份相隔幾多年？",
+      return makeQ(f.name+"同"+f2.name+"嘅出生年份相隔幾多年？",
         diff+" 年",uniq(level>=4?[diff+2,Math.max(1,diff-2),diff+5]:[diff+10,Math.max(1,diff-10),diff+25]).filter(function(x){return x!==diff}).map(function(x){return x+" 年"}),
-        "相隔"+diff+"年。","timeline","歷史人物");
+        f.name+"生於"+fmtYear(f.birth)+"，"+f2.name+"生於"+fmtYear(f2.birth)+"，相隔"+diff+"年。","timeline","歷史人物");
     }
     if(type==="birthYear"){
       return makeQ(f.name+"出生於邊一年？",fmtYear(f.birth),yearDistractors(f.birth,level),
         f.name+"出生於"+fmtYear(f.birth)+"。","portrait","歷史人物");
     }
     if(type==="rank"){
-      var four2=level>=4?closeFour(FIGURES.slice().sort(function(a,b){return a.birth-b.birth}),function(x){return x.birth}):sampleN(FIGURES,4),bs2=four2.map(function(x){return x.birth});
+      var four2=level>=3?closeFour(FIGURES.slice().sort(function(a,b){return a.birth-b.birth}),function(x){return x.birth}):sampleN(FIGURES,4),bs2=four2.map(function(x){return x.birth});
       if(uniq(bs2).length<4)continue;
       var sorted2=four2.slice().sort(function(a,b){return a.birth-b.birth});
       var rankIdx=pick([1,2]),ans2=sorted2[rankIdx];
@@ -1412,20 +1665,34 @@ var IRREG_PAST=rows("go|went\nsee|saw\neat|ate\ndrink|drank\nwrite|wrote\nread|r
 "buy|bought\nthink|thought\nteach|taught\ncatch|caught\nbring|brought\nbegin|began\nswim|swam\nsing|sang\nrun|ran\ncome|came");
 var COMPARATIVES=rows("big|bigger|biggest\nhappy|happier|happiest\ngood|better|best\nbad|worse|worst\nbeautiful|more beautiful|most beautiful\n"+
 "interesting|more interesting|most interesting\nfast|faster|fastest\ncareful|more careful|most careful\nhot|hotter|hottest\neasy|easier|easiest");
+var ADV_VOCAB=rows(
+"controversy|爭議|abstract\nexpenditure|開支|abstract\nlegislation|法例|abstract\nconsequence|後果|abstract\nphenomenon|現象|abstract\ncircumstance|情況／環境|abstract\n"+
+"negotiate|談判|action\ncontribute|貢獻／促成|action\ndemonstrate|展示／證明|action\nillustrate|說明／闡明|action\nparticipate|參與|action\nconcentrate|專注|action\n"+
+"significant|重要的／顯著的|desc\nappropriate|適當的|desc\naccurate|準確的|desc\nefficient|有效率的|desc\nreluctant|不情願的|desc\nenthusiastic|熱衷的|desc\n"+
+"perspective|角度／觀點|abstract\ncharacteristic|特徵|abstract\nrequirement|要求|abstract\nachievement|成就|abstract\nopportunity|機會|abstract\nresponsibility|責任|abstract"
+).map(function(r){return {w:r[0],zh:r[1],cat:r[2]}});
+var ADV_SYNONYMS=rows("significant|important\naccurate|precise\nreluctant|unwilling\nenthusiastic|eager\ncontribute|donate\nnegotiate|bargain\nconsequence|result\nphenomenon|occurrence\nappropriate|suitable\nefficient|effective");
+var ADV_ANTONYMS=rows("significant|insignificant\naccurate|inaccurate\nreluctant|willing\nenthusiastic|indifferent\nappropriate|inappropriate\nefficient|inefficient\nancient|modern\ngenerous|selfish\nbrave|cowardly\nvictory|defeat");
+function vocabPool(level){
+  if(level===0)return VOCAB.filter(function(x){return x.w.length<=6&&["food","animal","school","family","nature"].indexOf(x.cat)>=0});
+  if(level===1)return VOCAB.filter(function(x){return x.w.length<=9});
+  if(level===2)return VOCAB.filter(function(x){return x.w.length>=6||x.cat==="abstract"});
+  return ADV_VOCAB.concat(VOCAB.filter(function(x){return x.w.length>=9}));
+}
 function genEnglish(level){
   var types=level===0?["meaning","wordFor","spelling","plural"]:
     level===1?["meaning","wordFor","synonym","antonym","past","comparative","grammar1","spelling","sentence"]:
     level===2?["synonym","antonym","grammar2","meaning","comparative","past","grammar1","sentence"]:
-    ["grammar3","synonym","antonym","meaning","grammar2","wordFor","sentence"];
-  var type=pick(types),v=pick(VOCAB);
+    ["grammar3","grammar3","synonym","antonym","meaning","wordFor","spelling"];
+  var type=pick(types),vpool=vocabPool(level),v=pick(vpool);
   var artByCat={food:"food",animal:"animal",school:"school",family:"family",nature:"nature",feeling:"speech",action:"speech",desc:"letters",abstract:"book",place:"building",time:"clock"};
   if(type==="meaning"){
-    var ds=sampleN(VOCAB,3,function(x){return x.zh!==v.zh}).map(function(x){return x.zh});
+    var ds=sampleN(vpool,3,function(x){return x.zh!==v.zh}).map(function(x){return x.zh});
     return makeQ("英文生字「"+v.w+"」嘅中文意思係？",v.zh,ds,v.w+" = "+v.zh+"。",
       level===0?artByCat[v.cat]:"book","英文生字");
   }
   if(type==="wordFor"){
-    var ds2=sampleN(VOCAB,3,function(x){return x.w!==v.w}).map(function(x){return x.w});
+    var ds2=sampleN(vpool,3,function(x){return x.w!==v.w}).map(function(x){return x.w});
     return makeQ("「"+v.zh+"」嘅英文係？",v.w,ds2,v.zh+" = "+v.w+"。","letters","英文生字");
   }
   if(type==="spelling"){
@@ -1445,8 +1712,9 @@ function genEnglish(level){
     return makeQ("動詞「"+p2[0]+"」嘅過去式係？",p2[1],ds5.slice(0,3),p2[0]+" → "+p2[1]+"（過去式）。","book","英文文法");
   }
   if(type==="synonym"||type==="antonym"){
-    var pair=pick(type==="synonym"?SYNONYMS:ANTONYMS);
-    var all=uniq((type==="synonym"?SYNONYMS:ANTONYMS).reduce(function(a,r){return a.concat(r)},[]));
+    var pairBank=level>=3?(type==="synonym"?ADV_SYNONYMS:ADV_ANTONYMS):(type==="synonym"?SYNONYMS:ANTONYMS);
+    var pair=pick(pairBank);
+    var all=uniq(pairBank.reduce(function(a,r){return a.concat(r)},[]));
     return makeQ("邊個字同「"+pair[0]+"」意思最"+(type==="synonym"?"相近（同義詞）":"相反（反義詞）")+"？",
       pair[1],othersOf(all,pair[1],3).filter(function(x){return x!==pair[0]}),
       pair[0]+" 同 "+pair[1]+" 係"+(type==="synonym"?"同義詞":"反義詞")+"。","letters","英文詞彙");
@@ -1602,6 +1870,20 @@ var PHYS_CONCEPTS=rows(
 "金屬係良好導熱體，主要因為？|自由電子傳遞能量|金屬顏色深|金屬密度低|金屬會發光|thermometer\n"+
 "放射性半衰期係指？|一半原子核衰變所需時間|全部衰變所需時間|輻射消失一半距離|原子變大一倍時間|atom"
 ).map(function(r){return {q:r[0],a:r[1],ds:[r[2],r[3],r[4]],art:r[5]}});
+var PHYS_CONCEPTS_HARD=rows(
+"凸透鏡成像時，物體放喺焦點以外，影像係？|倒立實像|正立虛像|冇影像|同物體一樣大嘅正立像|prism\n"+
+"光由空氣進入水中，折射時會點？|向法線偏折（入射角大過折射角）|遠離法線偏折|方向不變|完全反射|prism\n"+
+"電磁感應中，感應電流大小同咩有關？|磁通量變化率|磁鐵顏色|線圈材料顏色|導線長度以外嘅溫度|circuit\n"+
+"變壓器只能夠改變邊種電流嘅電壓？|交流電|直流電|兩種都可以|靜電|circuit\n"+
+"α粒子本質上係咩？|氦原子核|電子|光子|質子|atom\n"+
+"β輻射嘅穿透能力同α輻射比較係？|β較強，α較弱|α較強，β較弱|兩者相同|兩者都不能穿透紙|atom\n"+
+"物體作勻速圓周運動時，加速度方向係？|指向圓心|沿切線方向|遠離圓心|冇加速度|motion\n"+
+"動量守恆適用嘅條件係？|系統不受外力或合外力為零|物體必須靜止|必須有摩擦力|質量必須改變|motion\n"+
+"聲音由空氣傳入水中，邊樣保持不變？|頻率|波長|波速|振幅|wave\n"+
+"電阻串聯時總電阻點計？|各電阻相加|各電阻倒數相加再取倒數|取最大值|取最小值|circuit\n"+
+"理想氣體溫度升高（體積不變），壓強會點？|升高|降低|不變|變成零|thermometer\n"+
+"邊種電磁波波長最短？|伽馬射線|無線電波|微波|紅外線|prism"
+).map(function(r){return {q:r[0],a:r[1],ds:[r[2],r[3],r[4]],art:r[5]}});
 function genPhysics(level){
   var types=level===0?["unit","concept","speedSimple","magnet","material","energyForm"]:
     level===1?["speed","density","ohm","power","wave","unit","concept","weight","material"]:
@@ -1620,8 +1902,8 @@ function genPhysics(level){
       u.q+"嘅單位係"+u.u+"。","circuit","物理單位");
   }
   if(type==="concept"){
-    var pc=pick(PHYS_CONCEPTS);
-    return makeQ(pc.q,pc.a,pc.ds,"正確答案："+pc.a+"。",pc.art,"物理概念");
+    var pc=pick(level>=3?PHYS_CONCEPTS_HARD:PHYS_CONCEPTS);
+    return makeQ(pc.q,pc.a,pc.ds,CONCEPT_WHY[pc.q]||("正確答案："+pc.a+"。"),pc.art,"物理概念");
   }
   if(type==="magnet"){
     var poles=[["北極（N）","北極（N）","排斥"],["南極（S）","南極（S）","排斥"],["北極（N）","南極（S）","吸引"]];
@@ -1751,7 +2033,7 @@ function genPhysics(level){
       ["喇叭將電能轉成邊種能量？","聲能"]];
     var ef=pick(forms);
     var allF=uniq(forms.map(function(x){return x[1]}));
-    return makeQ(ef[0],ef[1],othersOf(allF,ef[1],3),"正確答案："+ef[1]+"。","bulb","能量轉換");
+    return makeQ(ef[0],ef[1],othersOf(allF,ef[1],3),"能量唔會消失，只會由一種形式轉換成另一種："+ef[1]+"。","bulb","能量轉換");
   }
   if(type==="weight"){
     a=pick([2,3,4,5,6,8,10,12,15,20,25,30,40,50,60]);ans=a*10;o=numOpts(ans,Math.max(10,ans*.3)," N");
@@ -1827,11 +2109,23 @@ var BIO_CONCEPTS=rows(
 function animalArt(cls){
   return cls==="鳥類"?"bird":cls==="魚類"?"fish":cls==="昆蟲"?"insect":cls==="爬行類"?"reptile":cls==="兩棲類"?"frog":"mammal";
 }
+var BIO_CONCEPTS_HARD=rows(
+"酶嘅活性受溫度影響，溫度過高會點？|酶變性，失去活性|酶活性無限增加|酶變成激素|冇影響|cell\n"+
+"植物細胞放喺濃鹽水中會點？|失水，細胞質同細胞壁分離（質壁分離）|吸水膨脹爆裂|進行光合作用加快|分裂成兩個|cell\n"+
+"光合作用速率嘅限制因素唔包括邊樣？|土壤中嘅氮氣含量|光強度|二氧化碳濃度|溫度|leaf\n"+
+"人體血糖過高時，邊種激素分泌增加？|胰島素|胰高血糖素|腎上腺素|甲狀腺素|body\n"+
+"抗體由邊種細胞產生？|B淋巴細胞|紅血球|血小板|神經細胞|body\n"+
+"減數分裂產生嘅子細胞染色體數目係母細胞嘅？|一半|相同|兩倍|四倍|dna\n"+
+"生態系統中能量流動嘅特點係？|單向流動，逐級遞減|循環流動不減|由消費者流向生產者|能量可以完全回收|ecosystem\n"+
+"邊種關係係互利共生？|蜜蜂採蜜同時為花授粉|獅子捕食斑馬|寄生蟲吸宿主血|大樹遮擋小草陽光|ecosystem\n"+
+"DNA複製係邊種方式？|半保留複製|全保留複製|分散複製|隨機複製|dna\n"+
+"人類血型由邊種遺傳方式決定？|複等位基因（IA、IB、i）|性連鎖遺傳|多基因遺傳|細胞質遺傳|dna"
+).map(function(r){return {q:r[0],a:r[1],ds:[r[2],r[3],r[4]],art:r[5]}});
 function genBiology(level){
   var types=level===0?["animalClass","plantPart","nutrient","animalDiet"]:
     level===1?["animalClass","whichClass","organ","cell","plantPart","nutrient","concept","foodChain"]:
     level===2?["organ","cell","whichClass","concept","foodChain","foodChain","genetics","animalHab","dnaSeq"]:
-    ["genetics","dnaSeq","dnaSeq","concept","cell","organ","foodChain","foodChain","whichClass"];
+    ["genetics","genetics","dnaSeq","dnaSeq","concept","concept","foodChain"];
   var type=pick(types);
   if(type==="animalClass"){
     var an=pick(ANIMALS),classes=uniq(ANIMALS.map(function(x){return x.cls}));
@@ -1893,19 +2187,19 @@ function genBiology(level){
       nu.name+"來自"+nu.src+"。","food","營養素");
   }
   if(type==="concept"){
-    var bc=pick(BIO_CONCEPTS);
-    return makeQ(bc.q,bc.a,bc.ds,"正確答案："+bc.a+"。",bc.art,"生物概念");
+    var bc=pick(level>=3?BIO_CONCEPTS_HARD:BIO_CONCEPTS);
+    return makeQ(bc.q,bc.a,bc.ds,CONCEPT_WHY[bc.q]||("正確答案："+bc.a+"。"),bc.art,"生物概念");
   }
   if(type==="foodChain"){
-    var plants=["青草","稻米","樹葉","藻類","粟米"];
-    var herb=ANIMALS.filter(function(x){return x.diet==="草食"});
-    var carn=ANIMALS.filter(function(x){return x.diet==="肉食"});
-    var plant=pick(plants),h=pick(herb),carnivore=pick(carn);
+    var chains=[["青草","兔","狐狸"],["稻米","老鼠","貓頭鷹"],["樹葉","毛蟲","雀鳥"],["藻類","小蝦","小魚"],
+      ["粟米","雞","黃鼠狼"],["青草","羊","狼"],["浮游植物","浮游動物","鯡魚"],["樹葉","鹿","老虎"],
+      ["青草","蚱蜢","青蛙"],["藻類","蝸牛","鴨"],["稻米","麻雀","鷹"],["樹葉","長頸鹿","獅子"]];
+    var chain=pick(chains),plant=chain[0],hName=chain[1],cName=chain[2];
     var role=pick(["生產者","初級消費者（草食動物）","次級消費者（肉食動物）"]);
-    var ans=role==="生產者"?plant:role.indexOf("初級")===0?h.name:carnivore.name;
-    var ds2=[plant,h.name,carnivore.name,"真菌（分解者）"].filter(function(x){return x!==ans});
-    return makeQ("食物鏈："+plant+" → "+h.name+" → "+carnivore.name+"。邊個係"+role+"？",
-      ans,ds2.slice(0,3),"食物鏈中，"+ans+"係"+role+"。","ecosystem","食物鏈");
+    var ans=role==="生產者"?plant:role.indexOf("初級")===0?hName:cName;
+    var ds2=[plant,hName,cName,"真菌（分解者）"].filter(function(x){return x!==ans});
+    return makeQ("食物鏈："+plant+" → "+hName+" → "+cName+"。邊個係"+role+"？",
+      ans,ds2.slice(0,3),"食物鏈中，"+ans+"係"+role+"；能量由生產者逐級流向消費者。","ecosystem","食物鏈");
   }
   if(type==="genetics"){
     var cases=[
@@ -1944,11 +2238,17 @@ var COMP_TERMS=rows(
 "瀏覽器|瀏覽網頁的軟件\n搜尋引擎|在互聯網搜尋資訊的服務\n雲端儲存|將檔案存放在遠端伺服器\n防火牆|監控網絡流量，阻擋未授權存取\n"+
 "病毒|可自我複製並損害電腦的惡意程式\n釣魚網站|偽裝成正規網站騙取個人資料\n雙重認證|登入時需要兩種驗證方式\n備份|複製檔案以防遺失"
 ).map(function(r){return {name:r[0],fn:r[1]}});
+var COMP_TERMS_HARD=rows(
+"遞迴|函數直接或間接呼叫自己\n堆疊（Stack）|後進先出（LIFO）嘅數據結構\n佇列（Queue）|先進先出（FIFO）嘅數據結構\n"+
+"二分搜尋|喺已排序數據中每次排除一半嘅搜尋方法\n時間複雜度|演算法運行時間隨輸入規模增長嘅程度\n加密|將明文轉成密文以保護資料\n"+
+"IP位址|網絡上識別裝置嘅地址\nDNS|將域名翻譯成IP位址嘅系統\n快取（Cache）|暫存常用數據以加快存取嘅高速記憶體\n"+
+"作業系統核心（Kernel）|管理硬件資源嘅核心程式\n開源軟件|源代碼公開、可自由使用修改嘅軟件\n雲端運算|透過互聯網使用遠端伺服器資源"
+).map(function(r){return {name:r[0],fn:r[1]}});
 function genComputer(level){
   var types=level===0?["part","fileExt","inputOutput","term","keys","software","safety"]:
     level===1?["binary","part","fileExt","term","units","logic","keys","software","safety"]:
     level===2?["binary","hex","units","logic","term","pixels","download"]:
-    ["binary","hex","logic","units","download","pixels","term"];
+    ["binary","hex","logic2","logic2","download","pixels","termHard","termHard"];
   var type=pick(types),a,b,ans,o;
   if(type==="part"){
     var cp=pick(COMP_PARTS);
@@ -1972,13 +2272,13 @@ function genComputer(level){
       othersOf(["輸入裝置","輸出裝置","儲存裝置","處理裝置"],item[1],3),
       item[0]+"係"+item[1]+"。","keyboard","輸入輸出裝置");
   }
-  if(type==="term"){
-    var tm=pick(COMP_TERMS);
+  if(type==="term"||type==="termHard"){
+    var tmBank=type==="termHard"?COMP_TERMS_HARD:COMP_TERMS,tm=pick(tmBank);
     if(Math.random()<.5)return makeQ("「"+tm.name+"」係指咩？",tm.fn,
-      sampleN(COMP_TERMS,3,function(x){return x!==tm}).map(function(x){return x.fn}),
+      sampleN(tmBank,3,function(x){return x!==tm}).map(function(x){return x.fn}),
       tm.name+"："+tm.fn+"。","network","電腦概念");
     return makeQ("邊個概念係指「"+tm.fn+"」？",tm.name,
-      sampleN(COMP_TERMS,3,function(x){return x!==tm}).map(function(x){return x.name}),
+      sampleN(tmBank,3,function(x){return x!==tm}).map(function(x){return x.name}),
       tm.name+"："+tm.fn+"。","network","電腦概念");
   }
   if(type==="binary"){
@@ -2012,6 +2312,15 @@ function genComputer(level){
     var res=conv();o=numOpts(res.a,Math.max(8,Math.round(res.a*.4)),res.u);
     return makeQ(res.q,o.a,o.ds,res.note,"chip","儲存單位");
   }
+  if(type==="logic2"){
+    var g1=pick(["AND","OR","XOR"]),g2=pick(["AND","OR","XOR"]);
+    var la=ri(0,1),lb=ri(0,1),lc=ri(0,1);
+    function gateOut(g,x,y){return g==="AND"?(x&&y?1:0):g==="OR"?(x||y?1:0):(x^y)}
+    var mid=gateOut(g1,la,lb),fin=gateOut(g2,mid,lc);
+    return makeQ("邏輯電路：先計 A "+g1+" B（A="+la+"、B="+lb+"），結果再同 C="+lc+" 做 "+g2+" 運算，輸出係？",
+      String(fin),othersOf(["0","1","2","無法確定"],String(fin),3),
+      "A "+g1+" B = "+mid+"，再 "+mid+" "+g2+" "+lc+" = "+fin+"。","chip","邏輯閘組合");
+  }
   if(type==="logic"){
     var gate=pick(["AND","OR","NOT","XOR"]),x=ri(0,1),y=ri(0,1);
     var out=gate==="AND"?(x&&y?1:0):gate==="OR"?(x||y?1:0):gate==="NOT"?(x?0:1):(x^y);
@@ -2027,6 +2336,13 @@ function genComputer(level){
       w+"×"+h+" = "+ans.toLocaleString()+" 像素。","keyboard","解像度");
   }
   if(type==="download"){
+    if(level>=3){
+      var sizeB=pick([25,50,75,100,150,200,250]),mbps=pick([10,20,25,40,50,80,100]);
+      if((sizeB*8)%mbps!==0)return genComputer(level);
+      ans=sizeB*8/mbps;o=numOpts(ans,Math.max(2,Math.round(ans*.35))," 秒");
+      return makeQ("檔案大小 "+sizeB+" MB，寬頻速度 "+mbps+" Mbps（兆比特每秒），下載需時幾耐？（1 byte = 8 bits）",o.a,o.ds,
+        sizeB+" MB = "+(sizeB*8)+" Mb，時間 = "+(sizeB*8)+"÷"+mbps+" = "+ans+" 秒。","network","下載速度");
+    }
     var size=pick([10,20,50,100,200,500]),speed=pick([2,5,10,20,25,50]);
     if(size%speed!==0)return genComputer(level);
     ans=size/speed;o=numOpts(ans,Math.max(2,Math.round(ans*.4))," 秒");
@@ -2117,11 +2433,11 @@ function genChemistry(level){
       ["邊種物質喺室溫係氣體？","氧氣"],["邊種物質喺室溫係液體？","水"],["邊種物質喺室溫係固體？","鐵"]];
     var cs=pick(cases);
     var pool=uniq(cases.map(function(x){return x[1]}).concat(["融化","蒸發","凝結","凝固","氧氣","水","鐵"]));
-    return makeQ(cs[0],cs[1],othersOf(pool,cs[1],3),"正確答案："+cs[1]+"。","flask","物質狀態");
+    return makeQ(cs[0],cs[1],othersOf(pool,cs[1],3),"物質受熱／遇冷會改變狀態："+cs[1]+"。融化（固→液）、蒸發（液→氣）、凝結（氣→液）、凝固（液→固）。","flask","物質狀態");
   }
   if(type==="concept"){
     var cc=pick(CHEM_CONCEPTS);
-    return makeQ(cc.q,cc.a,cc.ds,"正確答案："+cc.a+"。",cc.art,"化學概念");
+    return makeQ(cc.q,cc.a,cc.ds,CONCEPT_WHY[cc.q]||("正確答案："+cc.a+"。"),cc.art,"化學概念");
   }
   if(type==="elementSym"){
     var el=pick(elPool);
@@ -2748,7 +3064,7 @@ function genFilm(level){
         "《"+f.title+"》於"+f.y+"年上映，即"+decadeOf(f.y)+"。","film","香港電影");
     }
     if(type==="earliest"||type==="latest"){
-      var four=level>=4?closeFour(FILMS.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(FILMS,4);
+      var four=level>=3?closeFour(FILMS.slice().sort(function(a,b){return a.y-b.y}),function(x){return x.y}):sampleN(FILMS,4);
       if(uniq(four.map(function(x){return x.y})).length<4)continue;
       var sorted=four.slice().sort(function(a,b){return a.y-b.y});
       var ans=type==="latest"?sorted[3]:sorted[0];
@@ -2758,9 +3074,13 @@ function genFilm(level){
     }
     if(type==="beforeAfter"){
       var before=Math.random()<.5;
-      var mgap=level>=4?0:1;
-      var cp=FILMS.filter(function(x){return before?x.y<f.y-mgap:x.y>f.y+mgap});
-      var wp=FILMS.filter(function(x){return before?x.y>f.y+mgap:x.y<f.y-mgap});
+      var mgap=level>=4?0:1,fspan=level>=4?8:level>=3?12:100000;
+      var cp=FILMS.filter(function(x){return (before?x.y<f.y-mgap:x.y>f.y+mgap)&&Math.abs(x.y-f.y)<=fspan});
+      var wp=FILMS.filter(function(x){return (before?x.y>f.y+mgap:x.y<f.y-mgap)&&Math.abs(x.y-f.y)<=fspan});
+      if(!cp.length||wp.length<3){
+        cp=FILMS.filter(function(x){return before?x.y<f.y-mgap:x.y>f.y+mgap});
+        wp=FILMS.filter(function(x){return before?x.y>f.y+mgap:x.y<f.y-mgap});
+      }
       if(!cp.length||wp.length<3)continue;
       var c1=pick(cp);
       return makeQ("以下邊套香港電影喺《"+f.title+"》之"+(before?"前":"後")+"上映？","《"+c1.title+"》",
@@ -2770,6 +3090,7 @@ function genFilm(level){
     if(type==="between"){
       var f2=pick(FILMS),diff=Math.abs(f.y-f2.y);
       if(diff<3||f2===f)continue;
+      if(level>=3&&diff>(level>=4?10:15))continue;
       return makeQ("《"+f.title+"》同《"+f2.title+"》上映時間相隔幾多年？",diff+" 年",
         uniq(level>=4?[diff+1,Math.max(1,diff-1),diff+2]:[diff+2,Math.max(1,diff-2),diff+5]).filter(function(x){return x!==diff}).map(function(x){return x+" 年"}),
         "《"+f.title+"》於"+f.y+"年上映，《"+f2.title+"》於"+f2.y+"年上映，相隔"+diff+"年。","timeline","香港電影");
@@ -2783,12 +3104,12 @@ function genFilm(level){
 
 /* ================= 十三科 ================= */
 var GAMES=[
-{id:"hkhist",name:"香港歷史",cat:"香港",odds:6.0,diff:5,icon:"港",color:"#d90429",type:"quiz",count:"1,500+",hot:1,chance:"小學至大專程度",desc:"由開埠、租借新界、日佔、回歸到港珠澳大橋，考香港大事年份同先後次序。",gen:function(l){return eventQuestion(HK_EVENTS,l,"harbour","香港歷史")}},
+{id:"hkhist",name:"香港歷史",cat:"香港",odds:6.0,diff:5,icon:"港",color:"#d90429",type:"quiz",count:"1,500+",hot:1,chance:"小學至大專程度",desc:"開埠、日佔、回歸：人物、條約、制度、原因影響，唔止考年份。",gen:function(l){return eventQuestion(HK_EVENTS,l,"harbour","香港歷史",HK_FACTS)}},
 {id:"hkmusic",name:"香港樂壇歷史",cat:"香港",odds:6.0,diff:5,icon:"樂",color:"#ff2e88",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"Beyond、張國榮、梅艷芳到 MIRROR 年代：填詞人、歌詞出處、歌手獎項、組合成員，仲有歌曲先後（唔會俾年份提示）。",gen:genMusic},
 {id:"hkmap",name:"香港地圖",cat:"香港",odds:6.0,diff:5,icon:"圖",color:"#00b8a9",type:"quiz",count:"2,500+",hot:1,chance:"小學至大專程度",desc:"十八區地標、港鐵下一站、轉車站同方位，行勻全港唔使開地圖。",gen:genMap},
 {id:"hkfilm",name:"香港電影",cat:"香港",odds:6.0,diff:5,icon:"影",color:"#e84393",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"90年代至今港產片：邊個導演、邊句對白邊個角色講、邊位藝人演過咩角色、邊套戲攞過金像獎。",gen:genFilm},
-{id:"worldhist",name:"世界歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"世",color:"#3867d6",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"古代奧運、工業革命、兩次世界大戰、登月，考全球大事時序。",gen:function(l){return eventQuestion(WORLD_EVENTS,l,"globe","世界歷史")}},
-{id:"chinahist",name:"中國歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"中",color:"#e84118",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"由夏商周、秦漢唐宋到改革開放、北京奧運，朝代大事一網打盡。",gen:function(l){return eventQuestion(CHINA_EVENTS,l,"palace","中國歷史")}},
+{id:"worldhist",name:"世界歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"世",color:"#3867d6",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"奧運、工業革命、兩次大戰、登月：人物、制度、導火線同影響。",gen:function(l){return eventQuestion(WORLD_EVENTS,l,"globe","世界歷史",WORLD_FACTS)}},
+{id:"chinahist",name:"中國歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"中",color:"#e84118",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"夏商周到改革開放：朝代、制度、改革、戰爭同科技文化。",gen:function(l){return eventQuestion(CHINA_EVENTS,l,"palace","中國歷史",CHINA_FACTS)}},
 {id:"figures",name:"歷史人物功績",cat:"歷史人物",odds:6.0,diff:5,icon:"人",color:"#8854d0",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"孔子、牛頓、居里夫人、袁隆平……邊位做過咩功績，邊位出生得早。",gen:genFigures},
 {id:"math",name:"數學",cat:"語文數學",odds:6.0,diff:5,icon:"數",color:"#f7b731",type:"quiz",count:"10,000+",hot:1,chance:"小學至大專程度",desc:"加減乘除、分數百分數、代數方程、畢氏定理、概率函數，大專程度仲有導數、積分同矩陣。",gen:genMath},
 {id:"english",name:"英文",cat:"語文數學",odds:6.0,diff:5,icon:"英",color:"#2d98da",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"生字意思、同義反義詞、串字同文法填充，由小學英文去到大專詞彙同進階文法。",gen:genEnglish},
@@ -2799,13 +3120,51 @@ var GAMES=[
 ];
 var CATS=["全部","香港","歷史人物","語文數學","科學科技"];
 var usedQuestions={};
+var ENTITY_NAMES=null;
+function entityNames(){
+  if(ENTITY_NAMES)return ENTITY_NAMES;
+  var names=[];
+  FIGURES.forEach(function(f){names.push(f.name)});
+  SONGS.forEach(function(x){names.push(x.title)});
+  FILMS.forEach(function(x){names.push(x.title)});
+  HK_EVENTS.concat(WORLD_EVENTS,CHINA_EVENTS).forEach(function(e){names.push(e.t)});
+  ENTITY_NAMES=uniq(names).filter(function(n){return n&&n.length>=2});
+  return ENTITY_NAMES;
+}
+/* 一題嘅「主角」：題目或答案入面出現嘅歌名／戲名／事件／人物，同一科10題內唔重複 */
+function questionEntities(item){
+  var found=[],hay=item.q+"\n"+item.a;
+  entityNames().forEach(function(n){if(hay.indexOf(n)>=0)found.push(n)});
+  var quoted=item.q.match(/《[^》]+》|「[^」]+」/g)||[];
+  quoted.forEach(function(q){found.push(q)});
+  return uniq(found);
+}
+function normQ(q){return q.replace(/[\s，。？！、：；「」『』《》（）()·…—-]/g,"").toLowerCase()}
 function getQuestion(game,level){
   if(!usedQuestions[game.id])usedQuestions[game.id]={};
   var used=usedQuestions[game.id];
-  for(var i=0;i<300;i++){
-    var item=level>=4?(genTertiary(game.id)||game.gen(level)):game.gen(level);
-    var key=item.q+"|"+item.opts.slice().sort().join("/")+"|"+item.a;
-    if(!used[key]){used[key]=1;item.usedCount=Object.keys(used).length;return item}
+  var inSession=typeof session!=="undefined"&&session&&!session.completed;
+  var isSessionGame=inSession&&session.gameId===game.id;
+  if(isSessionGame&&!session.seen){session.seen={};session.seenQ={}}
+  for(var round=0;round<2;round++){
+    for(var i=0;i<500;i++){
+      var item=level>=4?(genTertiary(game.id)||game.gen(level)):game.gen(level);
+      var key=item.q+"|"+item.opts.slice().sort().join("/")+"|"+item.a;
+      if(used[key])continue;
+      if(inSession&&session.seen){
+        if(session.seenQ[normQ(item.q)])continue;
+        var ents=questionEntities(item),clash=false;
+        for(var j=0;j<ents.length;j++){if(session.seen[ents[j]]){clash=true;break}}
+        if(clash)continue;
+        if(isSessionGame){
+          session.seenQ[normQ(item.q)]=1;
+          ents.forEach(function(e){session.seen[e]=1});
+        }
+      }
+      used[key]=1;item.usedCount=Object.keys(used).length;return item;
+    }
+    /* 全局題庫抽到接近用盡：重置全局紀錄，但本科10題嘅不重複紀錄保留 */
+    usedQuestions[game.id]={};used=usedQuestions[game.id];
   }
   var last=level>=4?(genTertiary(game.id)||game.gen(level)):game.gen(level);last.usedCount=Object.keys(used).length;return last;
 }
@@ -2979,7 +3338,7 @@ function renderSessionPanel(){
   if(bb)bb.textContent=session.completed?"返回大廳":"中途離開（HK$200）";
 }
 function startSession(id,source){
-  session={gameId:id,answered:0,wins:0,source:source,completed:false};
+  session={gameId:id,answered:0,wins:0,source:source,completed:false,seen:{},seenQ:{}};
   excludeNextDrawId=null;pendingDrawId=null;
   renderDrawPanel();
   openGame(id);
@@ -3242,6 +3601,7 @@ function renderStageIntro(){
   if(llb)llb.addEventListener("click",function(){requestLeaveSession(function(){showView("loan")})});
 }
 function startRound(){
+  if(S.won)return;
   if(roundActive)return;
   if(!session||session.completed||!curGame||session.gameId!==curGame.id){
     toast("先抽科或揀科。");return;
@@ -3386,13 +3746,13 @@ function startCollectorEvent(){
       S.collectorWins++;sWin();
       addLog("收數突襲：答啱，免加息。");
       if(ex){ex.style.display="block";
-        ex.innerHTML="<b>答啱，安全！</b>答案 "+letters[correctIdx]+". "+esc(item.a)+"<br>"+esc(item.note)+
+        ex.innerHTML=explainHTML(item,"答啱，安全！（"+letters[correctIdx]+"）")+
         '<div style="margin-top:12px;text-align:center"><button class="btn green" id="collectorDoneBtn">繼續</button></div>';}
     }else{
       S.mainDebt+=penalty;S.collectorDebt+=penalty;sLose();
       addLog('突發事件：'+c.name+'上門收數，'+(chosenIdx<0?"夠鐘未答":"答錯")+'「'+g.name+'」額外題，加收利息 <span class="neg">'+fmt(penalty)+"</span> 落負債。");
       if(ex){ex.style.display="block";
-        ex.innerHTML="<b>"+(chosenIdx<0?"時間到！":"答錯。")+"答案 "+letters[correctIdx]+". "+esc(item.a)+"</b><br>"+esc(item.note)+
+        ex.innerHTML=explainHTML(item,(chosenIdx<0?"時間到！":"答錯。")+"（"+letters[correctIdx]+"）")+
         '<br>負債 +<b style="color:var(--red)">'+fmt(penalty)+"</b>，總負債 "+fmt(totalDebt())+"。"+
         '<div style="margin-top:12px;text-align:center"><button class="btn primary" id="collectorDoneBtn">繼續</button></div>';}
     }
@@ -3403,7 +3763,7 @@ function startCollectorEvent(){
     });
   }
   $$("#collectorOpts [data-copt]").forEach(function(b){
-    b.addEventListener("click",function(){sClick();revealCollector(Number(b.dataset.copt))});
+    b.addEventListener("click",function(){sClick();b.blur();revealCollector(Number(b.dataset.copt))});
   });
   }
 }
@@ -3444,6 +3804,7 @@ function afterBet(){
         toast(l.provider+" 供完啦！");addLog("供完一筆借貸（"+l.provider+"）。")}
     }
   });
+  if(totalDebt()<=0){checkVictory();return}
   if(S.bets>=S.nextEvent){S.nextEvent=S.bets+ri(12,20);randomEvent()}
 }
 function randomEvent(){
@@ -3771,6 +4132,93 @@ function illusSVG(item){
     '<circle cx="250" cy="24" r="3" fill="#f4f1de"/><circle cx="332" cy="86" r="2" fill="#f4f1de"/>'+
     inner+"</svg></div>";
 }
+
+var CONCEPT_WHY={"聲音可以在真空傳播嗎？": "聲音係介質振動，真空冇介質，所以傳唔到；光係電磁波，唔需要介質。", "光在真空中的速度約係？": "光速 c≈3×10⁸ m/s，係宇宙速度上限；340 m/s 係空氣中聲速。", "磁鐵同極相遇會點？": "同極相斥、異極相吸，係磁力基本規律。", "串聯電路中，電流喺各處係點？": "串聯只有一條通路，電荷唔會中途消失，所以各處電流相等。", "並聯電路中，各支路電壓係點？": "並聯各支路直接接喺電源兩端，所以電壓相等，電流按電阻分配。", "物體浮喺水面，浮力同重量關係係？": "浮喺水面係平衡狀態，向上浮力等於向下重量。", "鏡面反射同漫反射嘅分別係？": "光滑表面反射方向有規律；粗糙表面將光散射到唔同方向，但每點仍遵守反射定律。", "凸透鏡可以點？": "凸透鏡中間厚邊緣薄，將平行光匯聚到焦點。", "凹透鏡可以點？": "凹透鏡中間薄邊緣厚，將光發散，成正立縮小虛像。", "摩擦力嘅方向通常係？": "摩擦力阻礙相對運動，所以方向同相對運動（或趨勢）相反。", "牛頓第一定律講咩？": "冇合外力時物體保持靜止或勻速直線運動，呢種性質叫慣性。", "牛頓第二定律嘅公式係？": "F=ma，合力等於質量乘加速度，力愈大加速愈快。", "牛頓第三定律講咩？": "作用力同反作用力同時出現，大小相等方向相反，作用喺唔同物體上。", "電能錶（火表）量度嘅單位通常係？": "電費按用電量計，1千瓦時（kWh）即1度電。", "邊種顏色嘅光波長最長？": "可見光中紅光波長最長、紫光最短，所以紅光偏折最少。", "彩虹係因為陽光經過水滴時發生咩？": "陽光入水滴折射色散、內部反射再折射出嚟，分成七色。", "單擺擺動周期同咩有關？": "周期只同擺長同重力有關，擺長愈長周期愈長，同擺錘質量無關。", "熱傳遞三種方式係？": "傳導（固體）、對流（流體）、輻射（唔需介質）係熱傳遞三種方式。", "金屬係良好導熱體，主要因為？": "金屬有大量自由電子，快速傳遞熱能。", "放射性半衰期係指？": "每過一個半衰期，未衰變原子核剩返一半，唔係全部消失。", "凸透鏡成像時，物體放喺焦點以外，影像係？": "物體喺焦點以外，凸透鏡成倒立實像，可以用屏幕接收。", "光由空氣進入水中，折射時會點？": "光入較密介質速度減慢，向法線偏折，折射角細過入射角。", "電磁感應中，感應電流大小同咩有關？": "法拉第定律：感應電動勢同磁通量變化率成正比，變化愈快電流愈大。", "變壓器只能夠改變邊種電流嘅電壓？": "變壓器靠交變磁場感應，只適用於交流電；直流電磁場不變，冇感應。", "α粒子本質上係咩？": "α粒子係氦原子核（2質子2中子），帶正電，穿透力弱。", "β輻射嘅穿透能力同α輻射比較係？": "β係高速電子，穿透力中等；α質量大電荷多，穿透最弱。", "物體作勻速圓周運動時，加速度方向係？": "速度方向不斷改變，加速度（向心加速度）指向圓心，提供向心力。", "動量守恆適用嘅條件係？": "系統合外力為零時總動量守恆，碰撞、爆炸都適用。", "聲音由空氣傳入水中，邊樣保持不變？": "頻率由聲源決定唔變；波速改變，波長隨之改變（v=fλ）。", "電阻串聯時總電阻點計？": "串聯總電阻等於各電阻之和，通路愈長阻力愈大。", "理想氣體溫度升高（體積不變），壓強會點？": "溫度升高分子運動加快，撞擊器壁更頻密有力，壓強升高。", "邊種電磁波波長最短？": "伽馬射線頻率最高波長最短，能量最強。", "光合作用嘅原料係？": "光合作用：二氧化碳+水 —光→ 葡萄糖+氧氣，喺葉綠體進行。", "光合作用嘅產物係？": "光合作用產物係葡萄糖（儲存能量）同氧氣（釋放出嚟）。", "呼吸作用主要喺細胞邊度進行？": "線粒體係細胞嘅能量工廠，呼吸作用喺度釋放能量。", "邊種生物係生產者？": "綠色植物光合作用製造食物，係生產者；動物係消費者。", "真菌喺生態系統中主要係？": "真菌分解遺體同廢物，令養分回歸土壤，係分解者。", "人類正常體細胞有幾多條染色體？": "人體體細胞46條染色體（23對），生殖細胞23條。", "DNA 中 A（腺嘌呤）同邊個鹼基配對？": "鹼基配對 A-T、C-G，靠氫鍵連接。", "DNA 中 C（胞嘧啶）同邊個鹼基配對？": "鹼基配對 C-G、A-T，保證DNA複製準確。", "紅血球主要功能係？": "紅血球含血紅素，運送氧氣到全身組織。", "白血球主要功能係？": "白血球吞噬病菌同產生抗體，負責免疫防禦。", "血小板主要功能係？": "血小板幫助血液凝固，止血同修補傷口。", "胰島素由邊個器官分泌？": "胰臟分泌胰島素降低血糖；分泌不足會引致糖尿病。", "邊種血管將血液帶離心臟？": "動脈將血液由心臟帶出，管壁厚彈性大承受高壓。", "邊種血管將血液帶回心臟？": "靜脈將血液帶回心臟，內有瓣膜防止倒流。", "種子萌發需要咩條件？": "種子萌發需要水分、氧氣同適當溫度，唔需要陽光同土壤。", "花粉由雄蕊傳到雌蕊柱頭嘅過程叫？": "授粉之後精子同卵子結合先叫受精，兩者唔好混淆。", "邊種動物係變溫動物？": "蛇等爬行類體溫隨環境改變，係變溫動物；哺乳類鳥類係恆溫。", "邊種動物用鰓呼吸？": "魚用鰓吸收水中氧氣；鯨魚係哺乳類，用肺呼吸要浮出水面。", "酶嘅活性受溫度影響，溫度過高會點？": "酶係蛋白質，高溫令佢變性失去形狀同活性，唔能夠復原。", "植物細胞放喺濃鹽水中會點？": "濃鹽水水勢低，細胞失水，細胞質收縮同細胞壁分離，叫質壁分離。", "光合作用速率嘅限制因素唔包括邊樣？": "限制因素係光強度、二氧化碳濃度同溫度；空氣中氮氣唔係光合作用原料。", "人體血糖過高時，邊種激素分泌增加？": "胰島素促進細胞吸收葡萄糖同肝臟儲存糖原，令血糖下降。", "抗體由邊種細胞產生？": "B淋巴細胞受抗原刺激後產生抗體，專一結合病原體。", "減數分裂產生嘅子細胞染色體數目係母細胞嘅？": "減數分裂令染色體減半，受精後恢復正常數目，保持世代穩定。", "生態系統中能量流動嘅特點係？": "能量沿食物鏈單向流動，每級約九成以熱能散失，所以食物鏈唔會太長。", "邊種關係係互利共生？": "蜜蜂得到花蜜，花得到授粉，雙方得益，係互利共生。", "DNA複製係邊種方式？": "半保留複製：每條新DNA有一條舊鏈一條新鏈，保證遺傳穩定。", "人類血型由邊種遺傳方式決定？": "ABO血型由IA、IB、i三個等位基因決定，IA同IB共顯性。", "邊種方法最適合分離沙同水？": "沙唔溶於水，用過濾將固體同液體分開。", "邊種方法最適合由海水取得食鹽？": "蒸發水分，食鹽結晶析出，叫蒸發結晶。", "邊種方法最適合分離酒精同水？": "酒精同水沸點唔同，分餾按沸點先後蒸出分離。", "pH 值細過 7 嘅溶液係？": "pH<7酸性、=7中性、>7鹼性，pH愈細酸性愈強。", "pH 值大過 7 嘅溶液係？": "pH>7鹼性，pH愈大鹼性愈強。", "石蕊試紙遇酸會變咩色？": "石蕊遇酸變紅、遇鹼變藍，係常用酸鹼指示劑。", "石蕊試紙遇鹼會變咩色？": "石蕊遇鹼變藍、遇酸變紅。", "金屬同稀酸反應通常產生咩氣體？": "活潑金屬+稀酸→鹽+氫氣，氫氣可用燃燒木條點燃檢驗（爆鳴聲）。", "碳酸鹽同酸反應產生咩氣體？": "碳酸鹽+酸→鹽+水+二氧化碳，二氧化碳令石灰水變混濁。", "邊種氣體可以令燃燒中木條復燃？": "氧氣助燃，帶火星木條遇氧氣復燃，係檢驗氧氣方法。", "邊種氣體可以令石灰水變混濁？": "二氧化碳同石灰水反應生成白色碳酸鈣沉澱，令溶液混濁。", "燃燒需要邊三樣嘢？": "燃燒三要素：燃料、氧氣、足夠溫度，缺一不可，滅火就係移除其中一樣。", "冰融化成水係咩變化？": "融化只係狀態改變，冇新物質生成，係物理變化。", "鐵生鏽係咩變化？": "鐵同氧氣、水反應生成鐵鏽（新物質），係化學變化。", "原子由邊三種粒子組成？": "原子由質子、中子（原子核）同電子組成；質子數決定元素種類。"};
+/* ---- 答後解釋：答案原因＋原理／解法，每題必顯示 ---- */
+function principleTip(item){
+  var t=(item.artLabel||"")+" "+item.q;
+  var rules=[
+    [/相隔幾多年/,"解法：先分別記住兩件事／作品嘅年份，再用較後年份減較前年份；題目唔俾年份，要靠對兩者年代嘅認識估算再核對選項差距。"],
+    [/之前發生|之後發生|之前推出|之後推出|之前上映|之後上映|最遲|最早|排第/,"解法：將選項逐個放上時間線，先排除年代明顯唔啱嘅，再比較接近嘅兩三個；記住標誌性事件嘅年份做錨點。"],
+    [/邊一年|邊個年代|邊個世紀|出生於/,"記法：將年份同前後大事掛鈎（例如回歸、戰爭、朝代更替），用錨點推算，唔好孤立死記數字。"],
+    [/條約|聯合聲明|基本法|英皇制誥|展拓/,"原理：條約要記三樣——簽訂背景（邊場戰爭／談判）、主要條款（割地、賠款、開放口岸）、影響。"],
+    [/廉政公署|制度|市政局|軍機處|郡縣|行省|分封|科舉/,"原理：制度題先諗設立目的，再諗佢解決咩問題、權力點分配，答案通常同目的最吻合。"],
+    [/填詞/,"記法：填詞人同歌手係固定拍檔關係，記住代表作嘅詞風（林夕哲理、黃霑豪邁、盧國沾敘事）有助配對。"],
+    [/歌詞|邊一首歌/,"解法：由歌詞意象同押韻聯想歌名同歌手年代，先排除風格唔同嘅選項。"],
+    [/獎項|攞過|獲獎|金像獎|最佳電影|影帝|影后/,"記法：獎項題將作品、得獎人、年份三者綁埋一齊記，邊樣唔肯定就用另外兩樣交叉核對。"],
+    [/組合|成員/,"記法：先記組合人數同最出名成員，再逐個排除屬於其他組合嘅人。"],
+    [/導演|飾演|角色|對白/,"記法：電影題將導演風格、演員代表作、角色名三者掛鈎；同一演員多套戲時，用角色名區分。"],
+    [/港鐵|車站|總站|轉車|站距/,"解法：喺腦入面畫路線圖，由總站數起；轉車站即係兩條線共同擁有嘅站，站距就係兩站序號相減。"],
+    [/方向|方位|最北|最南|最東|最西|邊一區|位於/,"解法：先定大區域（港島／九龍／新界），再用維港、山脈等地理標誌縮窄範圍。"],
+    [/同時代|同鄉|同一地方|功績|領域/,"記法：人物題用「年代＋地方＋領域」三格定位，選項邊格唔啱就排除邊個。"],
+    [/導數|微分|f′/,"解法：冪法則——xⁿ 嘅導數係 n·xⁿ⁻¹，常數項導數為零，再代入 x 值。"],
+    [/積分|∫/,"解法：∫xⁿdx = xⁿ⁺¹/(n+1)，定積分再用上限減下限。"],
+    [/對數|log/,"原理：log 係指數嘅逆運算——log_b(N)=x 即係 bˣ=N，將數字寫成底數嘅冪就睇到答案。"],
+    [/指數|冪/,"原理：同底數相乘指數相加、相除指數相減、冪嘅冪指數相乘。"],
+    [/二次方程|求根/,"解法：先移項成 ax²+bx+c=0，再因式分解或用求根公式 x=[−b±√(b²−4ac)]/(2a)。"],
+    [/聯立方程/,"解法：消元法——將兩式相加減消去一個未知數，先求一個，再代入求另一個。"],
+    [/一元一次方程|方程/,"解法：移項時變號，將未知數項放一邊、常數放另一邊，最後除以未知數係數。"],
+    [/畢氏|直角三角形|斜邊/,"原理：畢氏定理 a²+b²=c²，斜邊最長；先分清邊條係斜邊再代入。"],
+    [/三角|sin|cos|tan/,"原理：sin=對邊/斜邊、cos=鄰邊/斜邊、tan=對邊/鄰邊，先畫圖標出邊再計。"],
+    [/概率/,"解法：概率＝有利結果數÷總結果數；兩件獨立事件同時發生就將概率相乘。"],
+    [/百分/,"解法：百分變化＝變化量÷原來量×100%；折扣／加價先計新價＝原價×(1±百分比)。"],
+    [/分數|約分/,"解法：分數加減先通分，乘除就分子乘分子、分母乘分母，最後約至最簡。"],
+    [/平均數|中位數|眾數/,"解法：平均數＝總和÷個數；中位數要先排序再取中間；眾數係出現最多次嘅數。"],
+    [/等差數列|數列/,"解法：先求公差 d，通項 aₙ=a₁+(n−1)d；求和用 n(a₁+aₙ)/2。"],
+    [/斜率|坐標|中點/,"解法：斜率＝Δy/Δx；中點坐標係兩端點坐標嘅平均。"],
+    [/面積|周界|圓|體積/,"解法：先認圖形再套公式，留意單位係平方定立方，唔好混淆面積同周界。"],
+    [/函數|f\(/,"解法：將括號入面嘅值代入 x，逐步運算，留意負號同括號優先次序。"],
+    [/矩陣|行列式/,"解法：2×2 行列式＝主對角線乘積減副對角線乘積（ad−bc）。"],
+    [/複數|模/,"解法：|a+bi|=√(a²+b²)，即係複平面上到原點嘅距離。"],
+    [/極限|lim/,"解法：x→∞ 時只睇最高次項，比較分子分母最高次項係數。"],
+    [/英文文法|___/,"解法：先睇時間標誌（yesterday／tomorrow／since）定時態，再睇主語單複數同固定配搭。"],
+    [/同義|反義/,"解法：將生字放回句子語境，留意詞性相同、感情色彩相近（同義）或完全相反（反義）。"],
+    [/串字|字母填入/,"解法：按音節拆字讀出嚟，留意雙寫字母同不發音字母。"],
+    [/英文生字|中文意思|嘅英文係/,"記法：將生字同圖像／例句綁埋記，詞根詞綴（un-、-tion、-ful）有助推測意思。"],
+    [/歐姆|電阻|電壓|電流/,"原理：歐姆定律 V=IR；串聯電阻相加、電流處處相等；並聯電壓相等、總電阻倒數相加。"],
+    [/電功率|功率/,"解法：電功率 P=VI；機械功率＝功÷時間。先寫公式再代數字同單位。"],
+    [/速度|加速度|距離|時間/,"解法：速度＝距離÷時間；加速度＝速度變化÷時間。留意單位換算（km/h ÷3.6 = m/s）。"],
+    [/動量|碰撞/,"原理：動量 p=mv；冇外力時總動量守恆，碰撞前後總動量相等。"],
+    [/動能|勢能|功與能量|能量轉換/,"原理：動能=½mv²、重力勢能=mgh、功=力×距離；能量唔會消失，只會轉換形式。"],
+    [/波|頻率|波長|聲音|光/,"原理：波速 v=fλ；聲音需要介質，光唔需要；頻率唔同介質保持不變。"],
+    [/半衰期|放射|α|β|伽馬/,"原理：每過一個半衰期，放射性原子核剩一半；α穿透最弱、γ最強。"],
+    [/壓力|壓強/,"解法：壓強＝力÷面積，面積愈細壓強愈大。"],
+    [/密度/,"解法：密度＝質量÷體積，比較浮沉就同水嘅密度 1 g/cm³ 比較。"],
+    [/折射|反射|透鏡|鏡/,"原理：光入密介質向法線偏折；凸透鏡匯聚、凹透鏡發散；反射角等於入射角。"],
+    [/遺傳|基因|染色體|血型/,"解法：畫 Punnett 方格列出後代基因型，再數表現型比例；顯性基因有一個已表現。"],
+    [/DNA|鹼基|轉錄|密碼子/,"原理：鹼基配對 A-T（RNA係A-U）、C-G；轉錄以DNA模板鏈合成mRNA。"],
+    [/細胞|線粒體|葉綠體|細胞核|酶/,"原理：線粒體釋放能量、葉綠體光合作用、細胞核控制活動；酶係生物催化劑，高溫會變性。"],
+    [/光合作用|植物|葉|根|莖|花/,"原理：光合作用原料係二氧化碳同水，產物係葡萄糖同氧氣，需要光同葉綠素。"],
+    [/器官|系統|心臟|肺|肝|腎|血液|激素|胰島素/,"記法：器官按系統分類記（循環、呼吸、消化、神經、內分泌），功能同所屬系統掛鈎。"],
+    [/食物鏈|生態|生產者|消費者|分解者/,"原理：能量由生產者流向消費者，逐級遞減；分解者將遺體分解回歸自然。"],
+    [/動物|分類|食性|生境/,"解法：按特徵分類——哺乳類有毛餵奶、鳥類有羽毛、魚類用鰓、兩棲類水陸兩棲。"],
+    [/元素|符號|原子序數|電子排佈|同位素|中子|質子/,"原理：原子序數＝質子數＝電子數；中子數＝質量數−原子序數；電子按 2、8、8 排佈。"],
+    [/化合物|化學式|原子.*粒|相對分子質量|摩爾/,"解法：化學式下標即原子數目，括號外下標要乘入括號內；相對分子質量係各原子量總和。"],
+    [/pH|酸|鹼|指示劑|中和/,"原理：pH<7酸性、=7中性、>7鹼性；酸+鹼→鹽+水；石蕊遇酸紅、遇鹼藍。"],
+    [/反應性|置換|金屬.*酸|鏽/,"原理：反應性次序鉀鈉鈣鎂鋁鋅鐵鉛銅銀金；較活潑金屬可以置換較不活潑金屬。"],
+    [/配平|方程式/,"解法：配平要令方程式兩邊每種原子數目相等，先配平出現次數少嘅元素。"],
+    [/分離|過濾|蒸發|分餾|蒸餾|結晶/,"解法：按混合物性質揀方法——不溶固體用過濾、可溶固體用蒸發結晶、沸點唔同用分餾。"],
+    [/氧化數|氧化|還原/,"原理：化合物中各元素氧化數總和為零（離子則等於電荷），由此推算未知元素。"],
+    [/二進制|十六進制|進制/,"解法：二進制每位係2嘅冪（1、2、4、8…），將為1嘅位值相加；十六進制A=10…F=15。"],
+    [/邏輯閘|AND|OR|XOR|NOT/,"原理：AND要全部1先出1；OR有一個1就出1；XOR輸入唔同先出1；NOT將輸入反轉。"],
+    [/儲存單位|bytes|bits|KB|MB|GB/,"解法：1 byte=8 bits，之後每級×1024（KB→MB→GB）。"],
+    [/下載|解像度|像素/,"解法：時間＝檔案大小÷速度；總像素＝寬×高。"],
+    [/遞迴|複雜度|子網|演算法|數據結構|堆疊|佇列/,"原理：遞迴要有終止條件；複雜度睇輸入翻倍時步數點增長；堆疊後進先出、佇列先進先出。"],
+    [/硬件|組件|檔案|副檔名|裝置|軟件|網絡安全|電腦概念/,"記法：硬件按輸入／輸出／處理／儲存分類；副檔名對應檔案類型；安全題揀最謹慎嘅做法。"],
+    [/香港流行音樂|香港電影|香港歷史|世界歷史|中國歷史|歷史人物/,"記法：將人物、作品／事件、年代三者綁埋記，用已知錨點推算唔肯定嘅選項。"]
+  ];
+  for(var i=0;i<rules.length;i++){if(rules[i][0].test(t))return rules[i][1]}
+  return "解法：先圈出題目關鍵詞，逐個選項對照定義／事實排除唔吻合嘅，剩低最吻合嘅就係答案；記住上面嘅解釋，下次同類題就識答。";
+}
+function explainHTML(item,headline){
+  var note=(item.note||"").trim();
+  if(!note||note==="正確答案："+item.a+"。")
+    note="答案係「"+item.a+"」，其他選項同題目嘅定義／事實唔吻合。";
+  return "<b>"+headline+" 答案："+esc(item.a)+"</b>"+
+    '<div style="margin-top:8px"><b>解釋：</b>'+esc(note)+"</div>"+
+    '<div style="margin-top:6px"><b>原理／解法：</b>'+esc(principleTip(item))+"</div>";
+}
+
 /* ================= 知識問答引擎 ================= */
 var ENGINES={};
 var pendingFinish=null,roundAnswered=false;
@@ -3809,8 +4257,10 @@ ENGINES.quiz=function(g,item){
     var ex=$("#explain");
     if(ex){
       ex.style.display="block";
-      ex.innerHTML="<b>"+(chosenIdx===correctIdx?"答啱！":chosenIdx<0?"時間到！":"答錯。")+
-        " 答案 "+letters[correctIdx]+". "+esc(item.a)+"</b><br>"+esc(item.note);
+      ex.innerHTML=explainHTML(item,(chosenIdx===correctIdx?"答啱！":chosenIdx<0?"時間到！":"答錯。")+"（"+letters[correctIdx]+"）")+
+        '<div style="margin-top:12px;text-align:center"><button class="btn green" id="explainNextBtn">睇完，結算</button></div>';
+      var nb=$("#explainNextBtn");
+      if(nb)nb.addEventListener("click",function(){sClick();if(pendingFinish)pendingFinish()});
     }
     if(chosenIdx===correctIdx)beep(1047,.18,"square",.06);else beep(262,.25,"triangle",.07);
     pendingFinish=function(){
@@ -3820,11 +4270,11 @@ ENGINES.quiz=function(g,item){
       else
         finish(0,(chosenIdx<0?"時間到。":"答錯。")+"答案：「"+item.a+"」",item.note);
     };
-    later(function(){if(pendingFinish)pendingFinish()},1500);
+    later(function(){if(pendingFinish)pendingFinish()},20000);
   }
   stage().querySelectorAll("[data-opt]").forEach(function(b){
     b.addEventListener("click",function(){
-      if(done)return;done=true;clearInterval(iv);sClick();reveal(Number(b.dataset.opt));
+      if(done)return;done=true;clearInterval(iv);sClick();b.blur();reveal(Number(b.dataset.opt));
     });
   });
 };
@@ -3990,18 +4440,80 @@ $("#modalBg").addEventListener("click",function(e){
   if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答突發題。");return}
   hideModal();
 });
+var winAnimTimer=null,winCoinTimer=null;
+function stopWinAnimation(){
+  if(winAnimTimer){cancelAnimationFrame(winAnimTimer);winAnimTimer=null}
+  if(winCoinTimer){clearInterval(winCoinTimer);winCoinTimer=null}
+  var ov=$("#winOverlay");if(ov)ov.classList.remove("show");
+}
+function startWinAnimation(){
+  var ov=$("#winOverlay"),cv=$("#winCanvas");
+  if(!ov||!cv)return;
+  ov.classList.add("show");
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  [523,659,784,1047,784,1047,1319,1568].forEach(function(f,i){beep(f,.22,"square",.07,i*.16)});
+  if(reduced)return;
+  coinBurst(90);
+  var ctx=cv.getContext("2d"),parts=[],rockets=[];
+  var colors=["#ffd60a","#ff2e88","#19e3ff","#2ee66b","#ff8c1a","#f4f1de"];
+  function resize(){cv.width=window.innerWidth;cv.height=window.innerHeight}
+  resize();
+  function launch(){
+    rockets.push({x:rnd(cv.width*.12,cv.width*.88),y:cv.height,vy:-rnd(9,13),c:pick(colors)});
+  }
+  for(var i=0;i<5;i++)setTimeout(launch,i*260);
+  var launchIv=setInterval(launch,750);
+  winCoinTimer=setInterval(function(){coinBurst(22)},1800);
+  var startT=Date.now();
+  function frame(){
+    ctx.fillStyle="rgba(5,6,15,.22)";ctx.fillRect(0,0,cv.width,cv.height);
+    rockets=rockets.filter(function(r){
+      r.y+=r.vy;r.vy+=.16;
+      ctx.fillStyle=r.c;ctx.fillRect(r.x-3,r.y-3,6,6);
+      if(r.vy>=-1.6){
+        for(var k=0;k<64;k++){
+          var ang=Math.random()*Math.PI*2,sp=rnd(1.2,6.2);
+          parts.push({x:r.x,y:r.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,life:ri(42,78),c:pick(colors)});
+        }
+        beep(rnd(700,1200),.12,"square",.025);
+        return false;
+      }
+      return true;
+    });
+    parts=parts.filter(function(pt){
+      pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=.055;pt.life--;
+      ctx.globalAlpha=Math.max(0,pt.life/70);ctx.fillStyle=pt.c;
+      ctx.fillRect(pt.x-3,pt.y-3,6,6);ctx.globalAlpha=1;
+      return pt.life>0;
+    });
+    if(Date.now()-startT>26000){clearInterval(launchIv)}
+    winAnimTimer=requestAnimationFrame(frame);
+  }
+  frame();
+  ov._launchIv=launchIv;
+}
 function checkVictory(force){
   if(totalDebt()>0||S.won)return;
   if(!force&&S.bets===0)return;
-  S.won=true;coinBurst(80);sWin();
-  showModal('<div class="px" style="color:var(--yellow);font-size:22px">DEBT FREE!</div>'+
-    "<h2>還清啦！</h2><p><b>"+day()+" 日 · "+S.bets+" 局</b> · 勝 "+S.wins+" · 負 "+S.losses+"<br>現金 "+fmt(S.cash)+"</p>"+
-    '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">'+
-    '<button class="btn gold" onclick="hideModal()">繼續玩</button>'+
-    '<button class="btn primary" onclick="restartGame()">重新開始</button></div>');
-  addLog("<b>還清全部負債！</b>");
+  S.won=true;
+  hideModal();
+  if(typeof collectorTimer!=="undefined"&&collectorTimer){clearInterval(collectorTimer);collectorTimer=null}
+  collectorActive=false;
+  cleanupStage();
+  var sp=$("#speech");if(sp)sp.textContent="還清啦！無債一身輕！";
+  $("#winStats").innerHTML=
+    "<span>總負債 HK$0</span><span>"+day()+" 日 · "+S.bets+" 局</span>"+
+    "<span>勝 "+S.wins+" · 負 "+S.losses+"</span><span>現金 "+fmt(S.cash)+"</span>"+
+    "<span>答滿 "+S.sessionsDone+" 科</span>";
+  addLog("<b>還清全部負債，遊戲完結！</b>");
+  updateHUD();
+  startWinAnimation();
+  var rb=$("#winRestartBtn");if(rb)rb.focus();
 }
+$("#winRestartBtn").addEventListener("click",function(){sClick();restartGame()});
 function restartGame(){
+  stopWinAnimation();
+  var ov=$("#winOverlay");if(ov&&ov._launchIv){clearInterval(ov._launchIv);ov._launchIv=null}
   hideModal();cleanupStage();S=freshState();curCat="全部";usedQuestions={};curLevel=1;
   session=null;excludeNextDrawId=null;pendingLeaveAction=null;pendingChooseId=null;pendingDrawId=null;lastChipLevel=-1;
   if(drawTimer){clearInterval(drawTimer);drawTimer=null}
