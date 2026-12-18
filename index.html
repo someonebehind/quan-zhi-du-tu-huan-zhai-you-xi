@@ -206,17 +206,17 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
 .level-row .seg button small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
 .level-row .seg button.on small{color:inherit}
 #betPanel.locked{opacity:.5;pointer-events:none}
-.draw-panel{border:4px solid var(--yellow);background:var(--panel);box-shadow:6px 6px 0 var(--shadow);padding:18px;margin-bottom:16px}
-.draw-panel h2{margin:0 0 8px;font-size:24px}
+.draw-panel{border:4px solid var(--yellow);background:var(--panel);box-shadow:6px 6px 0 var(--shadow);padding:14px;margin-bottom:14px}
+.draw-panel h2{margin:0 0 10px;font-size:22px}
 .draw-panel p{color:var(--muted);font-weight:700;line-height:1.65;margin:0 0 12px}
 .draw-panel p b{color:var(--ink)}
 .rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
 .rule-box{border:3px solid var(--line);background:var(--input);padding:11px 13px;font-weight:700;line-height:1.6;font-size:14px}
 .rule-box b{display:block;font-size:16px;margin-bottom:3px}
 .draw-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-#drawResult{font-size:21px;font-weight:900;min-height:34px}
+#drawResult{font-size:21px;font-weight:900}
 #drawResult .px{color:var(--yellow)}
-.limit-table{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.limit-table{display:flex;flex-wrap:wrap;gap:8px}
 .limit-table span{border:3px solid var(--line);background:var(--panel2);padding:6px 10px;font-weight:900;font-size:13.5px}
 .session-panel{border:4px solid var(--cyan);background:var(--panel);box-shadow:6px 6px 0 var(--shadow);padding:14px 16px;margin-bottom:14px}
 .session-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-weight:900}
@@ -260,76 +260,65 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
 <body>
 <div class="hud">
   <div class="hud-in">
-    <div class="stat cash"><small>現金 CASH</small><b id="hudCash">HK$1,000</b></div>
-    <div class="stat debt"><small>總負債 DEBT</small><b id="hudDebt">HK$1,000,000</b></div>
-    <div class="stat"><small>淨資產 NET</small><b id="hudNet">-HK$999,000</b></div>
-    <div class="stat day"><small>賭徒生涯</small><b id="hudDay">第 1 日</b></div>
+    <div class="stat cash"><small>現金</small><b id="hudCash">HK$1,000</b></div>
+    <div class="stat debt"><small>總負債</small><b id="hudDebt">HK$1,000,000</b></div>
+    <div class="stat"><small>淨資產</small><b id="hudNet">-HK$999,000</b></div>
+    <div class="stat day"><small>生涯</small><b id="hudDay">第 1 日</b></div>
     <div class="hud-btns">
-      <button class="icon-btn" id="soundBtn" aria-label="開關音效">音效：開</button>
-      <button class="icon-btn" id="restartBtn">重新開始</button>
+      <button class="icon-btn" id="soundBtn" aria-label="開關音效">音效開</button>
+      <button class="icon-btn" id="restartBtn">重開</button>
     </div>
   </div>
-  <div class="progress-row"><span>還債進度</span><div class="bar"><i id="progBar"></i></div><span id="progTxt" class="px" style="font-size:11px">0%</span></div>
+  <div class="progress-row"><span>還債</span><div class="bar"><i id="progBar"></i></div><span id="progTxt" class="px" style="font-size:11px">0%</span></div>
 </div>
 
 <div class="wrap">
   <div class="hero">
     <canvas id="scene" width="960" height="300" aria-label="像素香港夜景：霓虹招牌、電車同賭徒主角"></canvas>
     <div class="hero-overlay">
-      <div class="speech" id="speech">欠人一百萬，今日開始靠知識還債！</div>
-      <div class="goal">最終目標<br><span class="px">HK$1,000,000</span><br>全數清還</div>
+      <div class="speech" id="speech">欠一百萬，靠知識還債！</div>
+      <div class="goal">目標<br><span class="px">HK$1,000,000</span></div>
     </div>
   </div>
 
-  <div class="intro">
-    <p>你係一名<b>全職賭徒</b>，身家得 <b>HK$1,000</b>，但欠落 <b>HK$1,000,000</b>。而家全部改玩<b>知識問答</b>共 <b>13 科</b>，程度由小學到<b>大專</b>。<b>科目唔可以免費任揀：每次有 3 次免費抽科機會，抽完 3 次再抽要付 HK$100，或者付 HK$300 指定科目；每科必須答滿 10 題先可以免費離開，中途離開要付 HK$200，答滿 10 題後免費抽科次數重置返 3 次。</b>每題先下注、後公開題目，唔同程度有唔同注額限額，程度愈高賠率愈高。</p>
-    <button class="btn primary" id="randomBtn">免費抽科目（剩3次）</button>
-    <button class="btn gold" data-goto="loan">唔夠錢？去借貸</button>
-  </div>
 
-  <div class="banner" id="brokeBanner"><span>你現金少過最低注 HK$100，冇錢再答題啦！去借貸中心借返啲本金，或者重新開始。</span><button class="btn gold small" data-goto="loan">去借錢</button></div>
+  <div class="banner" id="brokeBanner"><span>現金不足 HK$100。</span><button class="btn gold small" data-goto="loan">去借錢</button></div>
 
   <nav class="tabs" id="tabs">
-    <button class="tab on" data-view="lobby">知識大廳（13科）</button>
-    <button class="tab" data-view="loan">借貸中心</button>
-    <button class="tab" data-view="finance">還債財務</button>
-    <button class="tab" data-view="stats">成就與紀錄</button>
+    <button class="tab on" data-view="lobby">知識大廳</button>
+    <button class="tab" data-view="loan">借貸</button>
+    <button class="tab" data-view="finance">還債</button>
+    <button class="tab" data-view="stats">成就紀錄</button>
   </nav>
 
   <!-- LOBBY -->
   <section class="view on" id="view-lobby">
     <div class="draw-panel" id="drawPanel">
-      <h2>下一科點決定？抽，定俾錢揀？</h2>
-      <p>科目唔再免費任揀。每次有 <b>3 次免費抽科</b>機會：抽中唔啱心水可以再抽，3 次用完之後再抽每次要<b>付 HK$100</b>；想直接答自己最叻嗰科，就<b>付 HK$300 指定科目</b>。接受抽中嘅科目之後，<b>每科都要答滿 10 題</b>先可以免費離開，未答滿中途離開要<b>付 HK$200 離場費</b>；<b>成功答滿 10 題後，免費抽科次數會重置返 3 次</b>。</p>
-      <div class="rules-grid">
-        <div class="rule-box"><b>免費抽 3 次</b>每次有 3 次免費抽科，抽中唔啱可以再抽；第 4 次起每次付 HK$100。</div>
-        <div class="rule-box"><b>付 HK$300 揀科目</b>喺下面科目卡撳「付 HK$300 揀呢科」，即刻指定嗰科。</div>
-        <div class="rule-box"><b>每科答滿 10 題</b>答滿先免費離開，免費抽科重置返 3 次；中途走要付 HK$200，抽科次數唔會重置。</div>
+      <h2>抽科目</h2>
+      <div class="limit-table" style="margin:0 0 14px">
+        <span>免費抽 ×3，之後 HK$100／次</span>
+        <span>揀科 HK$300</span>
+        <span>每科答滿 10 題，免費抽重置</span>
+        <span>中途離開 HK$200</span>
       </div>
       <div class="draw-row">
-        <button class="btn primary" id="drawBtn" style="font-size:19px;padding:14px 30px">免費抽科目（剩3/3次）</button>
-        <div id="drawResult" aria-live="polite">未抽科：你有 3 次免費抽科機會，或者喺下面付 HK$300 揀科。</div>
+        <button class="btn primary" id="drawBtn" style="font-size:19px;padding:14px 30px">免費抽（剩3次）</button>
+        <div id="drawResult" aria-live="polite"></div>
       </div>
       <div class="draw-row" id="drawActions" style="margin-top:12px"></div>
-      <div class="limit-table" aria-label="各程度注額限額">
-        <span>小學初階／進階：HK$100–300 · x1.8／x2.4</span>
-        <span>初中：HK$200–1,000 · x3.2</span>
-        <span>高中：HK$500–3,000 · x4.5</span>
-        <span>大專：HK$1,000–10,000 · x6.0</span>
-      </div>
     </div>
     <div class="filters" id="catFilters"></div>
     <div class="filters">
-      <input id="search" type="search" placeholder="搜尋想付 HK$300 指定嘅科目，例如：數學、英文…" aria-label="搜尋科目">
+      <input id="search" type="search" placeholder="搜尋科目" aria-label="搜尋科目">
       <select id="sortSel" aria-label="排序">
-        <option value="def">預設排序</option>
-        <option value="countDesc">題庫：多 → 少</option>
-        <option value="countAsc">題庫：少 → 多</option>
-        <option value="nameAsc">科目名稱</option>
+        <option value="def">預設</option>
+        <option value="countDesc">題庫多→少</option>
+        <option value="countAsc">題庫少→多</option>
+        <option value="nameAsc">名稱</option>
       </select>
     </div>
     <div class="grid" id="gameGrid"></div>
-    <p class="empty" id="noResult" style="display:none">搵唔到呢科，試下其他關鍵字。</p>
+    <p class="empty" id="noResult" style="display:none">搵唔到呢科。</p>
   </section>
 
   <!-- PLAY -->
@@ -344,23 +333,23 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
       <div class="level-row">
         <label>程度</label>
         <div class="seg" id="levelSeg">
-          <button data-level="0">小學初階<small>小一至小三 · x1.8<br>注 HK$100–300</small></button>
-          <button data-level="1" class="on">小學進階<small>小四至小六 · x2.4<br>注 HK$100–300</small></button>
-          <button data-level="2">初中程度<small>中一至中三 · x3.2<br>注 HK$200–1,000</small></button>
-          <button data-level="3">高中程度<small>中四至中六 · x4.5<br>注 HK$500–3,000</small></button>
-          <button data-level="4">大專程度<small>大專／大學 · x6.0<br>注 HK$1,000–10,000</small></button>
+          <button data-level="0">小學初階<small>x1.8 · HK$100–300</small></button>
+          <button data-level="1" class="on">小學進階<small>x2.4 · HK$100–300</small></button>
+          <button data-level="2">初中<small>x3.2 · HK$200–1,000</small></button>
+          <button data-level="3">高中<small>x4.5 · HK$500–3,000</small></button>
+          <button data-level="4">大專<small>x6.0 · HK$1,000–10,000</small></button>
         </div>
       </div>
       <div class="bet-row">
         <label for="betInput">注碼</label>
         <div class="bet-input"><span>HK$</span><input id="betInput" type="number" min="100" max="300" step="10" value="100"></div>
         <span id="chipRow" style="display:contents"></span>
-        <button class="chipbtn" data-pct="0.25">現金25%</button>
-        <button class="chipbtn" data-pct="0.5">半副身家</button>
-        <button class="chipbtn" data-pct="1" style="background:var(--pink);color:#fff">上限／ALL-IN</button>
+        <button class="chipbtn" data-pct="0.25">25%</button>
+        <button class="chipbtn" data-pct="0.5">50%</button>
+        <button class="chipbtn" data-pct="1" style="background:var(--pink);color:#fff">上限</button>
       </div>
       <div class="bet-info" id="betInfo"></div>
-      <div class="lock-note">注碼必須喺所揀程度嘅限額之內（小學 HK$100–300、初中 HK$200–1,000、高中 HK$500–3,000、大專 HK$1,000–10,000）。撳「確認下注」先公開題目；題目公開後唔可以改注或改程度。呢科未答滿 10 題就離開，要付 HK$200 離場費，已經落咗注嗰題亦當棄權輸注。</div>
+      <div class="lock-note">下注後公開題目，唔可改注。未答滿 10 題離開：HK$200。</div>
     </div>
     <div class="panel stage" id="stage"></div>
     <div class="result" id="result" aria-live="polite"></div>
@@ -369,10 +358,10 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
   <!-- LOAN -->
   <section class="view" id="view-loan">
     <div class="panel">
-      <h3>借貸中心</h3>
-      <p>揀金額同分期期數，四間機構即時報價。利息會隨金額同年期上升；銀行最平但要審批，大耳窿最貴但即借即有。每期供款喺每 10 局（即一日）自動喺現金扣，唔夠錢供會罰息兼扣信用分。借貸會加落總負債，還清先算贏。</p>
+      <h3>借貸</h3>
+      <p>每 10 局供一期，自動扣款；唔夠錢供會罰息。</p>
       <div class="bet-row" style="margin-bottom:8px">
-        <label>借幾多</label>
+        <label>金額</label>
         <div class="bet-input"><span>HK$</span><input id="loanAmt" type="number" min="1000" max="500000" step="1000" value="10000"></div>
         <button class="chipbtn" data-loan="1000">1千</button>
         <button class="chipbtn" data-loan="5000">5千</button>
@@ -383,14 +372,14 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
         <button class="chipbtn" data-loan="500000">50萬</button>
       </div>
       <input type="range" id="loanRange" min="1000" max="500000" step="1000" value="10000" aria-label="借貸金額">
-      <label style="font-weight:900">分期期數（每期 = 10 局）</label>
+      <label style="font-weight:900">期數</label>
       <div class="seg" id="termSeg" style="margin-top:8px">
         <button data-term="3">3 期</button>
         <button data-term="6" class="on">6 期</button>
         <button data-term="12">12 期</button>
         <button data-term="24">24 期</button>
       </div>
-      <div class="kv" style="margin-top:12px"><span>你嘅信用分</span><b id="creditTxt"></b></div>
+      <div class="kv" style="margin-top:12px"><span>信用分</span><b id="creditTxt"></b></div>
     </div>
     <div class="cols" id="providers"></div>
     <div class="panel" style="margin-top:14px">
@@ -403,11 +392,10 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
   <section class="view" id="view-finance">
     <div class="cols">
       <div class="panel">
-        <h3>還主債（一百萬）</h3>
+        <h3>還債</h3>
         <div class="kv"><span>主債餘額</span><b id="finMain"></b></div>
         <div class="kv"><span>借貸餘額</span><b id="finLoans"></b></div>
         <div class="kv"><span>現金</span><b id="finCash"></b></div>
-        <p>贏到錢記得還債，唔好又輸返出去。還清全部負債（主債＋借貸）即刻勝出。</p>
         <div class="bet-row">
           <div class="bet-input"><span>HK$</span><input id="repayAmt" type="number" min="10" step="10" value="500"></div>
           <button class="chipbtn" data-repay-pct="0.25">現金25%</button>
@@ -416,11 +404,11 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
           <button class="btn green" id="repayBtn">還款</button>
-          <button class="btn gold" id="clearAllBtn">一鍵清還全部負債</button>
+          <button class="btn gold" id="clearAllBtn">清還全部</button>
         </div>
       </div>
       <div class="panel">
-        <h3>賭徒帳簿</h3>
+        <h3>帳簿</h3>
         <div id="ledger"></div>
       </div>
     </div>
@@ -429,10 +417,10 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
   <!-- STATS -->
   <section class="view" id="view-stats">
     <div class="panel"><h3>成就</h3><div class="ach-grid" id="achGrid"></div></div>
-    <div class="panel"><h3>最近紀錄</h3><ul class="log" id="logList"></ul></div>
+    <div class="panel"><h3>紀錄</h3><ul class="log" id="logList"></ul></div>
   </section>
 
-  <footer>本遊戲純屬模擬娛樂，所有金錢都係虛擬，唔涉及真錢賭博。知識題程度由小學至大專，每科題庫逾千題並以不重複方式抽題；科目每次免費抽 3 次、之後每次付 HK$100 再抽，或者付 HK$300 指定；每科答滿 10 題先免費離開並重置免費抽科次數，中途離開付 HK$200；現實中賭博可以令人沉迷同欠債，借錢賭博更加危險——遊戲入面輸清可以借，現實唔好學。</footer>
+  <footer>虛擬金錢，純屬娛樂。現實唔好借錢賭博。</footer>
 </div>
 
 <div id="toasts"></div>
@@ -469,9 +457,9 @@ function sSuspense(){[440,440,554,440].forEach(function(f,i){beep(f,.09,"square"
 var LEVELS=[
  {name:"小學初階",sub:"小一至小三程度",odds:1.8,time:45,diff:1,minBet:100,maxBet:300},
  {name:"小學進階",sub:"小四至小六程度",odds:2.4,time:40,diff:2,minBet:100,maxBet:300},
- {name:"初中程度",sub:"中一至中三程度",odds:3.2,time:35,diff:3,minBet:200,maxBet:1000},
- {name:"高中程度",sub:"中四至中六程度",odds:4.5,time:30,diff:4,minBet:500,maxBet:3000},
- {name:"大專程度",sub:"大專／大學程度",odds:6.0,time:25,diff:5,minBet:1000,maxBet:10000}];
+ {name:"初中",sub:"中一至中三程度",odds:3.2,time:35,diff:3,minBet:200,maxBet:1000},
+ {name:"高中",sub:"中四至中六程度",odds:4.5,time:30,diff:4,minBet:500,maxBet:3000},
+ {name:"大專",sub:"大專／大學程度",odds:6.0,time:25,diff:5,minBet:1000,maxBet:10000}];
 var CHOOSE_FEE=300,LEAVE_FEE=200,DRAW_FEE=100,FREE_DRAWS=3,SESSION_QUESTIONS=10;
 var curLevel=1;
 function rows(s){return s.trim().split("\n").map(function(l){return l.split("|")})}
@@ -2833,7 +2821,7 @@ function day(){return Math.floor(S.bets/10)+1}
 function addLog(html){S.log.unshift(html);S.log=S.log.slice(0,40);renderLog()}
 function toast(msg){var t=document.createElement("div");t.className="toast";t.innerHTML=msg;$("#toasts").appendChild(t);
   setTimeout(function(){t.remove()},5200)}
-var SPEECHES=["欠人一百萬，今日開始靠知識還債！","每次免費抽三次科，抽完再抽要俾一百蚊。","每科答滿十題先可以免費離開，中途走俾二百。","小學注一百至三百，大專注一千至一萬！","先下注，先公開題目，唔好偷睇。","小心收數公司突襲，答錯加利息㗎！","贏錢記得還債，唔好又輸返出去。","答案位置隨機，唔好估位置，要識答。"];
+var SPEECHES=["欠一百萬，靠知識還債！","免費抽科 3 次。","每科答滿 10 題。","先下注，後睇題。","小心收數公司！","贏錢記得還債。"];
 var speechIdx=0;
 setInterval(function(){speechIdx=(speechIdx+1)%SPEECHES.length;$("#speech").textContent=SPEECHES[speechIdx]},6000);
 
@@ -2861,7 +2849,7 @@ function showView(name){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function guardNavigate(view){
-  if(typeof collectorActive!=="undefined"&&collectorActive){toast("收數公司未走，先答完突發事件嗰題啦！");return}
+  if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答完突發題。");return}
   sClick();
   requestLeaveSession(function(){renderGames();showView(view)});
 }
@@ -2886,16 +2874,15 @@ function renderGames(){
   $("#gameGrid").innerHTML=list.map(function(g){
     var pg=S.perGame[g.id];
     var usedN=usedQuestions[g.id]?Object.keys(usedQuestions[g.id]).length:0;
-    var stat=(pg&&pg.played?'<div class="mystat">玩過 '+pg.played+' 局 · 贏 '+pg.won+' 局 · 已抽 '+usedN+' 題不重複</div>':'<div class="mystat">題庫 '+g.count+' 題 · 抽題不重複</div>');
+    var stat=(pg&&pg.played?'<div class="mystat">玩過 '+pg.played+' 局 · 贏 '+pg.won+'</div>':"");
     return '<article class="gcard">'+(g.hot?'<span class="hot">熱門</span>':"")+
-    '<div class="top"><div class="tile" style="background:'+g.color+'">'+g.icon+'</div><div><h3>'+g.name+'</h3><div class="cat">'+g.cat+' · 題庫 '+g.count+' 題 · '+g.chance+'</div></div></div>'+
-    '<p>'+g.desc+'</p>'+stat+
+    '<div class="top"><div class="tile" style="background:'+g.color+'">'+g.icon+'</div><div><h3>'+g.name+'</h3><div class="cat">'+g.cat+' · '+g.count+' 題</div></div></div>'+
+    stat+
     '<div class="meta"><span class="odds">x1.8–6.0</span><span class="diff">小學→大專</span></div>'+
-    '<button class="btn gold small choose-btn" data-choose="'+g.id+'">付 HK$300 揀呢科（答滿10題）</button></article>';
+    '<button class="btn gold small choose-btn" data-choose="'+g.id+'">HK$300 揀呢科</button></article>';
   }).join("");
 }
 $("#gameGrid").addEventListener("click",function(e){var c=e.target.closest("[data-choose]");if(c)askChooseSubject(c.dataset.choose)});
-$("#randomBtn").addEventListener("click",function(){drawSubjectFlow()});
 $("#drawBtn").addEventListener("click",function(){drawSubjectFlow()});
 /* ================= 像素香港夜景 ================= */
 (function(){
@@ -2960,7 +2947,7 @@ function forfeitIfActive(){
   S.bets++;S.losses++;S.lostAmt+=curBet;S.streak=0;
   var pg=S.perGame[curGame.id]||(S.perGame[curGame.id]={played:0,won:0});pg.played++;
   addLog("第 "+day()+" 日 · "+curGame.name+' 注 '+fmt(curBet)+' → <span class="neg">棄權輸注</span>');
-  toast("題目已經公開，中途離開當棄權，注碼 "+fmt(curBet)+" 冇得退。");
+  toast("棄權，注碼 "+fmt(curBet)+" 不退。");
   afterBet();updateHUD();
 }
 function cleanupStage(){stageTimers.forEach(function(id){clearTimeout(id);clearInterval(id)});stageTimers=[];roundActive=false;
@@ -2974,21 +2961,20 @@ function gameById(id){return GAMES.filter(function(g){return g.id===id})[0]}
 function sessionIncomplete(){return !!(session&&!session.completed)}
 function renderSessionPanel(){
   var el=$("#sessionPanel");if(!el)return;
-  if(!session){el.innerHTML='<div class="session-top"><span class="big">未有進行中科目</span><span>抽科（免費剩 "+S.freeDraws+"/3 次），或者付 HK$300 揀科</span></div>';return}
+  if(!session){el.innerHTML='<div class="session-top"><span class="big">未揀科</span><span>免費抽剩 "+S.freeDraws+" 次</span></div>';return}
   var g=gameById(session.gameId),dots="";
   for(var i=1;i<=SESSION_QUESTIONS;i++){
     var cls=i<=session.answered?"done":(i===session.answered+1&&!session.completed?"now":"");
     dots+='<span class="dot '+cls+'">'+i+"</span>";
   }
   el.innerHTML='<div class="session-top"><span class="big">'+g.name+" · "+
-    (session.completed?"已答滿 10 題，完成！":"第 "+(session.answered+1)+" / 10 題")+'</span>'+
-    '<span>'+(session.source==="paid"?"付 HK$300 指定科目":"抽中科目")+" · 本已答啱 "+session.wins+" 題</span></div>"+
+    (session.completed?"完成！":"第 "+(session.answered+1)+" / 10 題")+'</span>'+
+    '<span>答啱 '+session.wins+' 題</span></div>'+
     '<div class="dots" aria-label="本科答題進度">'+dots+"</div>"+
-    '<div class="session-note">'+(session.completed?
-      "呢科已經答滿 10 題，可以<b>免費離開</b>，免費抽科次數已<b>重置返 3 次</b>，可以再抽下一科，或者付 HK$300 指定下一科。":
-      "必須答滿 <b>10 題</b>先可以免費離開（而家仲差 <b>"+(SESSION_QUESTIONS-session.answered)+" 題</b>）。中途離開要付 <b>HK$200 離場費</b>；已經落注未答嗰題會當棄權輸注。")+"</div>";
+    (session.completed?"":
+      '<div class="session-note">仲差 <b>'+(SESSION_QUESTIONS-session.answered)+' 題</b>。中途離開 HK$200。</div>');
   var bb=$("#backBtn");
-  if(bb)bb.textContent=session.completed?"完成，返回大廳":"中途離開（HK$200）";
+  if(bb)bb.textContent=session.completed?"返回大廳":"中途離開（HK$200）";
 }
 function startSession(id,source){
   session={gameId:id,answered:0,wins:0,source:source,completed:false};
@@ -2997,44 +2983,39 @@ function startSession(id,source){
   openGame(id);
 }
 function renderDrawPanel(){
-  var btn=$("#drawBtn"),rbtn=$("#randomBtn"),res=$("#drawResult"),act=$("#drawActions");
+  var btn=$("#drawBtn"),res=$("#drawResult"),act=$("#drawActions");
   if(!btn||!res||!act)return;
   var left=(typeof S!=="undefined"&&S)?S.freeDraws:FREE_DRAWS;
-  btn.disabled=!!drawing;if(rbtn)rbtn.disabled=!!drawing;
+  btn.disabled=!!drawing;
   btn.textContent=pendingDrawId?
-    (left>0?"再抽一次（免費剩"+left+"次）":"再抽一次（付 HK$100）"):
-    (left>0?"免費抽科目（剩"+left+"/3次）":"付 HK$100 抽科目（免費已用完）");
-  if(rbtn)rbtn.textContent=left>0?"免費抽科目（剩"+left+"次）":"付 HK$100 抽科目";
-  if(drawing){act.innerHTML="";return}
+    (left>0?"再抽（免費剩"+left+"次）":"再抽（HK$100）"):
+    (left>0?"免費抽（剩"+left+"次）":"抽科目（HK$100）");
+    if(drawing){act.innerHTML="";return}
   if(pendingDrawId){
     var g=gameById(pendingDrawId);
-    res.innerHTML='抽中科目：<span class="px">'+g.name+"</span>！免費抽科剩 <b>"+left+" / 3 次</b>"+
-      (left>0?"，唔啱心水可以免費再抽。":"，免費次數用完，再抽要付 HK$100。");
-    act.innerHTML='<button class="btn green" id="acceptDrawBtn" style="font-size:18px;padding:13px 28px">接受「'+g.name+'」，開始答 10 題</button>'+
-      '<span style="font-weight:700;color:var(--muted)">唔接受嘅話，撳上面再抽，或者喺下面付 HK$300 指定科目。</span>';
+    res.innerHTML='抽中：<span class="px">'+g.name+"</span>";
+    act.innerHTML='<button class="btn green" id="acceptDrawBtn" style="font-size:18px;padding:13px 28px">答「'+g.name+'」（10 題）</button>';
     $("#acceptDrawBtn").addEventListener("click",acceptDrawnSubject);
   }else{
-    res.innerHTML="未抽科：你有 <b>"+left+" / 3 次</b>免費抽科機會"+
-      (left>0?"，抽中唔啱心水可以再抽。":"，免費次數用完，再抽每次付 HK$100。")+
-      "或者喺下面付 HK$300 揀科。答滿一科 10 題後，免費抽科重置返 3 次。";
+    res.innerHTML=left>0?"":"免費抽已用完。";
     act.innerHTML="";
   }
 }
 function acceptDrawnSubject(){
   if(!pendingDrawId||drawing)return;
-  if(sessionIncomplete()){toast("你已經答緊一科，未答滿 10 題唔可以轉科。");return}
+  if(sessionIncomplete()){toast("未答滿 10 題，唔可轉科。");return}
   if(S.cash<100){
-    toast("現金少過最低注 HK$100，接受咗都冇錢落注。抽中嘅科目會保留，先去借貸中心借錢，返嚟再接受啦。");
+    toast("現金不足 HK$100，先去借錢。");
     showView("loan");return;
   }
   var id=pendingDrawId;
-  addLog("接受抽中科目："+gameById(id).name+"（免費抽科剩 "+S.freeDraws+" 次）。");
+  addLog("抽中科目："+gameById(id).name+"。");
   startSession(id,"draw");
 }
 function endSessionFree(){session=null;cleanupStage()}
 function requestLeaveSession(action){
-  if(drawing){toast("抽緊科目，等抽完先啦。");return}
-  if(typeof collectorActive!=="undefined"&&collectorActive){toast("收數公司未走，先答完突發事件嗰題啦！");return}
+  if(drawing){toast("抽緊…");return}
+  if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答完突發題。");return}
   if(typeof pendingFinish!=="undefined"&&pendingFinish){
     var pf=pendingFinish;pendingFinish=null;pf();
     if(typeof collectorActive!=="undefined"&&collectorActive)return;
@@ -3042,15 +3023,15 @@ function requestLeaveSession(action){
   if(!session||session.completed){endSessionFree();if(action)action();return}
   pendingLeaveAction=action||null;
   var g=gameById(session.gameId),remain=SESSION_QUESTIONS-session.answered;
-  var forfeitNote=roundActive?"<br>而家已經落注嗰題未答，會當棄權，注碼 <b>"+fmt(curBet)+"</b> 冇得退。":"";
+  var forfeitNote=roundActive?"<br>本題棄權，注碼 <b>"+fmt(curBet)+"</b> 不退。":"";
   var cashNote=S.cash>=LEAVE_FEE?
-    "會喺現金扣 <b>"+fmt(LEAVE_FEE)+"</b>，扣完現金剩 "+fmt(S.cash-LEAVE_FEE)+"。":
-    "你現金得 "+fmt(S.cash)+"，唔夠俾離場費：現金會扣清，差額 <b>"+fmt(LEAVE_FEE-S.cash)+"</b> 會加落主債，唔會卡死你。";
-  showModal("<h2>中途離開「"+g.name+"」？</h2><p>你只答咗 <b>"+session.answered+" / 10 題</b>，仲差 "+remain+" 題先答滿。<br>"+
-    "未答滿就離開，要付 <b>HK$200 離場費</b>。"+cashNote+forfeitNote+"<br>離開之後可以再抽科（免費剩 "+S.freeDraws+" 次，抽科次數唔會因為中途離開而重置），或者付 HK$300 指定科目。</p>"+
+    "扣現金 <b>"+fmt(LEAVE_FEE)+"</b>，剩 "+fmt(S.cash-LEAVE_FEE)+"。":
+    "現金不足，差額 <b>"+fmt(LEAVE_FEE-S.cash)+"</b> 加落主債。";
+  showModal("<h2>離開「"+g.name+"」？</h2><p>已答 <b>"+session.answered+" / 10</b>，仲差 "+remain+" 題。<br>"+
+    "離場費 <b>HK$200</b>。"+cashNote+forfeitNote+"</p>"+
     '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">'+
     '<button class="btn primary" onclick="confirmLeaveSession()">付 HK$200 離開</button>'+
-    '<button class="btn green" onclick="hideModal()">唔走，繼續答埋佢</button></div>');
+    '<button class="btn green" onclick="hideModal()">繼續答</button></div>');
 }
 function confirmLeaveSession(){
   hideModal();
@@ -3070,56 +3051,55 @@ function confirmLeaveSession(){
   session=null;
   addLog("中途離開「"+g.name+"」（答咗 "+answered+"/10 題），付離場費 "+fmt(LEAVE_FEE)+
     (short?"（差額 "+fmt(short)+" 加落主債）":"")+"。");
-  toast("已付 "+fmt(LEAVE_FEE)+" 離場費，離開「"+g.name+"」。免費抽科剩 "+S.freeDraws+" 次，或者付 "+fmt(CHOOSE_FEE)+" 揀科。");
+  toast("已離開「"+g.name+"」，付 "+fmt(LEAVE_FEE)+"。");
   beep(330,.2,"triangle",.06);
   updateHUD();renderGames();
   var action=pendingLeaveAction;pendingLeaveAction=null;
   if(action)action();else showView("lobby");
 }
 function askChooseSubject(id){
-  if(drawing){toast("抽緊科目，等抽完先啦。");return}
-  if(typeof collectorActive!=="undefined"&&collectorActive){toast("收數公司未走，先答完突發事件嗰題啦！");return}
+  if(drawing){toast("抽緊…");return}
+  if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答完突發題。");return}
   if(sessionIncomplete()){
-    toast("你而家答緊「"+gameById(session.gameId).name+"」，未答滿 10 題。想轉科要先付 "+fmt(LEAVE_FEE)+" 中途離開。");
+    toast("未答滿 10 題，轉科要先付 "+fmt(LEAVE_FEE)+" 離開。");
     return;
   }
   var g=gameById(id);if(!g)return;
   if(S.cash<CHOOSE_FEE+100){
-    toast("付費揀科要 "+fmt(CHOOSE_FEE)+"，加埋最低注 HK$100，最少要有 HK$400 現金。你而家得 "+fmt(S.cash)+"，可以抽科（免費剩 "+S.freeDraws+" 次），或者去借貸中心借錢。");
+    toast("揀科連最低注要 HK$400，你得 "+fmt(S.cash)+"。");
     beep(220,.2,"square",.06);return;
   }
   pendingChooseId=id;sClick();
-  showModal("<h2>付 HK$300 指定「"+g.name+"」？</h2><p>揀科費用 <b>HK$300</b> 會即刻喺現金扣除，扣完剩 "+fmt(S.cash-CHOOSE_FEE)+"。<br>"+
-    "入科之後必須答滿 <b>10 題</b>先可以免費離開；中途離開要再付 <b>HK$200</b> 離場費。<br>唔想俾錢嘅話，可以抽科（免費剩 "+S.freeDraws+" 次，之後每次付 HK$100 再抽）。</p>"+
+  showModal("<h2>揀「"+g.name+"」？</h2><p>付 <b>HK$300</b>，扣完剩 "+fmt(S.cash-CHOOSE_FEE)+"。<br>答滿 10 題免費離開；中途走 HK$200。</p>"+
     '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">'+
-    '<button class="btn gold" onclick="confirmChooseSubject()">付 HK$300，就揀呢科</button>'+
+    '<button class="btn gold" onclick="confirmChooseSubject()">付 HK$300 揀呢科</button>'+
     '<button class="btn" onclick="hideModal()">取消</button></div>');
 }
 function confirmChooseSubject(){
   var id=pendingChooseId;pendingChooseId=null;hideModal();
   if(!id)return;
-  if(S.cash<CHOOSE_FEE+100){toast("現金唔夠付揀科費加最低注，可以抽科，或者去借錢。");return}
+  if(S.cash<CHOOSE_FEE+100){toast("現金不足。");return}
   var g=gameById(id);
   S.cash-=CHOOSE_FEE;S.feesPaid+=CHOOSE_FEE;
   addLog("付 "+fmt(CHOOSE_FEE)+" 指定科目："+g.name+"。");
-  toast("已付 "+fmt(CHOOSE_FEE)+"，指定科目「"+g.name+"」。答滿 10 題先可以免費離開！");
+  toast("已揀「"+g.name+"」。");
   sCoin();updateHUD();
   startSession(id,"paid");
 }
 function drawSubjectFlow(){
   if(drawing)return;
-  if(typeof collectorActive!=="undefined"&&collectorActive){toast("收數公司未走，先答完突發事件嗰題啦！");return}
+  if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答完突發題。");return}
   if(sessionIncomplete()){requestLeaveSession(function(){drawSubjectFlow()});return}
   var paid=S.freeDraws<=0;
   if(paid&&S.cash<DRAW_FEE){
-    toast("3 次免費抽科已經用完，再抽要付 "+fmt(DRAW_FEE)+"，你現金得 "+fmt(S.cash)+"。先去借貸中心借錢啦。");
+    toast("免費抽已用完，再抽 "+fmt(DRAW_FEE)+"，你得 "+fmt(S.cash)+"。");
     beep(220,.2,"square",.06);endSessionFree();showView("loan");return;
   }
   endSessionFree();showView("lobby");
   if(paid){
     S.cash-=DRAW_FEE;S.feesPaid+=DRAW_FEE;
-    addLog("免費抽科已用完，付 "+fmt(DRAW_FEE)+" 再抽一次科目。");
-    toast("免費抽科用完，付 "+fmt(DRAW_FEE)+" 再抽一次。");
+    addLog("付 "+fmt(DRAW_FEE)+" 再抽科。");
+    toast("付 "+fmt(DRAW_FEE)+" 再抽。");
   }else{
     S.freeDraws--;
   }
@@ -3129,18 +3109,18 @@ function drawSubjectFlow(){
   if(!pool.length)pool=GAMES;
   var picked=pick(pool),ticks=0;
   renderDrawPanel();
-  $("#drawResult").innerHTML="抽緊科目…";
+  $("#drawResult").innerHTML="抽緊…";
   sSuspense();updateHUD();
   drawTimer=setInterval(function(){
     ticks++;
     var g=pick(GAMES);
-    $("#drawResult").innerHTML='抽緊科目… <span class="px">'+g.name+"</span>";
+    $("#drawResult").innerHTML='<span class="px">'+g.name+"</span>";
     beep(600+ticks*45,.05,"square",.03);
     if(ticks>=10){
       clearInterval(drawTimer);drawTimer=null;drawing=false;
       pendingDrawId=picked.id;
       sWin();
-      addLog("抽科抽中："+picked.name+"（"+(paid?"付費再抽":"免費抽科剩 "+S.freeDraws+" 次")+"），未接受之前可以再抽。");
+      addLog("抽中："+picked.name+"。");
       renderDrawPanel();updateHUD();
       var act=$("#drawActions");
       if(act)act.scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -3182,12 +3162,10 @@ function updateBetInfo(){
   var input=$("#betInput");input.min=lv.minBet;input.max=lv.maxBet;
   $$("#levelSeg button").forEach(function(x){x.classList.toggle("on",Number(x.dataset.level)===curLevel)});
   $("#playOdds").textContent="x"+lv.odds;
-  $("#betInfo").innerHTML="現金 "+fmt(S.cash)+" · "+lv.name+"（"+lv.sub+"）賠率 <b>x"+lv.odds+"</b> · 答題時限 "+lv.time+
-    " 秒 · 本程度注額限額 <b>"+fmt(lv.minBet)+" – "+fmt(lv.maxBet)+"</b> · 答啱總共收返 <b>"+fmt(b*lv.odds)+"</b>（淨賺 "+fmt(b*(lv.odds-1))+"）"+
-    (b<lv.minBet?' <b style="color:var(--red)">注碼低過'+lv.name+"最低注 "+fmt(lv.minBet)+"！</b>":"")+
-    (b>lv.maxBet?' <b style="color:var(--red)">注碼高過'+lv.name+"最高注 "+fmt(lv.maxBet)+"！</b>":"")+
-    (b>S.cash?' <b style="color:var(--red)">注碼大過現金，唔夠錢落注！</b>':"")+
-    (S.cash<100?' <b style="color:var(--red)">現金少過最低注 HK$100，要中途離開去借錢（離場費 HK$200）。</b>':"");
+  $("#betInfo").innerHTML="賠率 <b>x"+lv.odds+"</b> · "+lv.time+" 秒 · 注 <b>"+fmt(lv.minBet)+"–"+fmt(lv.maxBet)+"</b> · 答啱收 <b>"+fmt(b*lv.odds)+"</b>"+
+    (b<lv.minBet?' <b style="color:var(--red)">低過最低注！</b>':"")+
+    (b>lv.maxBet?' <b style="color:var(--red)">高過最高注！</b>':"")+
+    (b>S.cash?' <b style="color:var(--red)">現金不足！</b>':"");
 }
 $("#betInput").addEventListener("input",function(){if(!roundActive)updateBetInfo()});
 $("#levelSeg").addEventListener("click",function(e){
@@ -3210,9 +3188,9 @@ function renderStageIntro(){
   if(session.completed){
     unlockBetPanel();
     stage().innerHTML='<div class="lock-big" aria-hidden="true">滿</div>'+
-      '<div class="q">「'+g.name+'」已答滿 10 題！</div>'+
-      '<div class="sub">本科答啱 '+session.wins+' / 10 題。免費抽科次數已重置返 3 次，而家可以免費離開再抽下一科（唔會即刻抽返同一科），或者返回大廳付 HK$300 指定下一科。</div>'+
-      '<button class="btn primary" id="drawNextBtn" style="font-size:19px;padding:14px 34px">抽下一科（免費3次）</button>'+
+      '<div class="q">「'+g.name+'」完成！</div>'+
+      '<div class="sub">答啱 '+session.wins+' / 10 · 免費抽已重置 3 次</div>'+
+      '<button class="btn primary" id="drawNextBtn" style="font-size:19px;padding:14px 34px">抽下一科</button>'+
       '<button class="btn" id="doneLobbyBtn">返回大廳</button>';
     $("#drawNextBtn").addEventListener("click",function(){drawSubjectFlow()});
     $("#doneLobbyBtn").addEventListener("click",function(){
@@ -3225,14 +3203,10 @@ function renderStageIntro(){
   unlockBetPanel();
   stage().innerHTML=
     illusSVG({q:g.id+"-locked",art:artMap[g.id]||"scroll",artLabel:g.name,artData:{shape:"polygon",n:5}})+
-    '<div class="lock-big" aria-hidden="true">鎖</div>'+
-    '<div class="q">題目已鎖定，未公開</div>'+
-    '<div class="sub">'+g.desc+'</div>'+
-    '<div class="sub">科目：<b>'+g.name+'</b>（本科第 <b>'+(session.answered+1)+' / 10 題</b>）· 程度：<b>'+lv.name+'（'+lv.sub+'）</b> · 賠率 <b style="color:var(--yellow)">x'+lv.odds+'</b> · 時限 '+lv.time+' 秒<br>'+
-    '本程度注額限額 <b>'+fmt(lv.minBet)+' – '+fmt(lv.maxBet)+'</b> · 題庫 '+g.count+' 題 · 本次已抽 '+usedN+' 題，抽過嘅唔會重複 · 答案位置隨機</div>'+
-    '<div class="sub">喺上面揀好程度同注碼（注碼要喺限額之內），撳確認下注之後，先會公開題目同相關插圖。未答滿 10 題中途離開要付 HK$200。</div>'+
-    '<button class="btn primary" id="startBtn" style="font-size:19px;padding:14px 34px">確認下注，公開第 '+(session.answered+1)+' / 10 題</button>'+
-    (S.cash<100?'<button class="btn gold" id="leaveLoanBtn">現金唔夠最低注，付 HK$200 離開去借錢</button>':"");
+    '<div class="q">第 '+(session.answered+1)+' / 10 題 · 未公開</div>'+
+    '<div class="sub">'+lv.name+' · x'+lv.odds+' · '+lv.time+' 秒 · 注 '+fmt(lv.minBet)+'–'+fmt(lv.maxBet)+'</div>'+
+    '<button class="btn primary" id="startBtn" style="font-size:19px;padding:14px 34px">下注，公開題目</button>'+
+    (S.cash<100?'<button class="btn gold" id="leaveLoanBtn">付 HK$200 離開去借錢</button>':"");
   $("#startBtn").addEventListener("click",startRound);
   var llb=$("#leaveLoanBtn");
   if(llb)llb.addEventListener("click",function(){requestLeaveSession(function(){showView("loan")})});
@@ -3240,12 +3214,12 @@ function renderStageIntro(){
 function startRound(){
   if(roundActive)return;
   if(!session||session.completed||!curGame||session.gameId!==curGame.id){
-    toast("未有進行中科目：先抽科並接受，或者付 HK$300 揀科。");return;
+    toast("先抽科或揀科。");return;
   }
   var lv=LEVELS[curLevel],b=betAmount();
-  if(b<lv.minBet){toast(lv.name+"最低注 "+fmt(lv.minBet)+"，你入咗 "+fmt(b)+"，注碼太細。");beep(220,.2,"square",.06);return}
-  if(b>lv.maxBet){toast(lv.name+"最高注 "+fmt(lv.maxBet)+"，你入咗 "+fmt(b)+"，注碼太大。");beep(220,.2,"square",.06);return}
-  if(b>S.cash){toast("唔夠現金落注！減細注碼、揀低啲程度，或者付 HK$200 中途離開去借錢。");beep(220,.2,"square",.06);return}
+  if(b<lv.minBet){toast("最低注 "+fmt(lv.minBet)+"。");beep(220,.2,"square",.06);return}
+  if(b>lv.maxBet){toast("最高注 "+fmt(lv.maxBet)+"。");beep(220,.2,"square",.06);return}
+  if(b>S.cash){toast("現金不足。");beep(220,.2,"square",.06);return}
   curBet=b;S.cash-=b;S.wagered+=b;roundActive=true;roundAnswered=false;
   $("#betPanel").classList.add("locked");
   $("#result").className="result";$("#result").innerHTML="";
@@ -3271,7 +3245,7 @@ function finish(mult,title,detail){
     if(session.answered>=SESSION_QUESTIONS){
       session.completed=true;S.sessionsDone++;excludeNextDrawId=curGame.id;
       S.freeDraws=FREE_DRAWS;pendingDrawId=null;
-      toast("答滿 10 題！免費抽科次數重置返 3 次，可以再抽下一科。");
+      toast("答滿 10 題！免費抽重置 3 次。");
     }
   }
   addLog("第 "+day()+" 日 · "+curGame.name+" 注 "+fmt(curBet)+" → "+
@@ -3282,22 +3256,22 @@ function finish(mult,title,detail){
   r.innerHTML='<div class="px">'+(kind==="win"?"YOU WIN!":kind==="draw"?"DRAW":"YOU LOSE")+'</div>'+
     '<div class="amt" style="color:'+(kind==="win"?"var(--green)":kind==="draw"?"var(--cyan)":"var(--red)")+'">'+
     (kind==="win"?"+"+fmt(profit):kind==="draw"?"退返 "+fmt(curBet):"-"+fmt(curBet))+'</div>'+
-    '<p><b>'+title+"</b><br>"+(detail||"")+"<br>而家現金："+fmt(S.cash)+" · 總負債："+fmt(totalDebt())+
-    (session?"<br>本科進度：<b>"+session.answered+" / 10 題</b>（答啱 "+session.wins+" 題）"+
-      (session.completed?" — 答滿啦，可以免費離開，免費抽科重置返 3 次，再抽下一科！":" — 仲差 "+(SESSION_QUESTIONS-session.answered)+" 題先可以免費離開，中途走要付 HK$200。"):"")+
-    (S.streak>=2?"<br>連贏 "+S.streak+" 局，手風順呀！":"")+"</p>"+
+    '<p><b>'+title+"</b>"+(detail?"<br>"+detail:"")+"<br>現金 "+fmt(S.cash)+" · 負債 "+fmt(totalDebt())+
+    (session?" · 本科 "+session.answered+"/10（啱 "+session.wins+"）"+
+      (session.completed?" · 完成！":" · 仲差 "+(SESSION_QUESTIONS-session.answered)+" 題"):"")+
+    (S.streak>=2?" · 連贏 "+S.streak:"")+"</p>"+
     '<div class="row"><button class="btn primary" id="againBtn">'+
-      (session&&session.completed?"抽下一科（免費3次）":"下一題（第 "+((session?session.answered:0)+1)+" / 10 題，先下注）")+"</button>"+
-    '<button class="btn" id="toLobbyBtn">'+(session&&session.completed?"完成，返回大廳":"中途離開（HK$200）")+"</button>"+
+      (session&&session.completed?"抽下一科":"下一題（第 "+((session?session.answered:0)+1)+" / 10 題）")+"</button>"+
+    '<button class="btn" id="toLobbyBtn">'+(session&&session.completed?"返回大廳":"中途離開（HK$200）")+"</button>"+
     (session&&session.completed&&totalDebt()>0?'<button class="btn green" data-goto="finance">去還債</button>':"")+
     (S.cash<100?'<button class="btn gold" data-goto="loan">'+
-      (session&&session.completed?"冇錢啦，去借錢":"付 HK$200 離開去借錢")+"</button>":"")+"</div>";
+      (session&&session.completed?"去借錢":"付 HK$200 離開去借錢")+"</button>":"")+"</div>";
   $("#againBtn").addEventListener("click",function(){
     if(session&&session.completed){drawSubjectFlow();return}
-    if(S.cash<100){toast("現金少過最低注 HK$100。想去借錢要付 HK$200 中途離開，或者撳下面嗰個掣。");return}
+    if(S.cash<100){toast("現金不足 HK$100。");return}
     if(betAmount()>S.cash){
       var lv=LEVELS[curLevel];
-      if(lv.minBet>S.cash){curLevel=1;$("#betInput").value=100;toast("現金唔夠"+lv.name+"最低注，自動轉返小學進階（注 HK$100–300）。")}
+      if(lv.minBet>S.cash){curLevel=1;$("#betInput").value=100;toast("現金不足，轉返小學進階。")}
       else $("#betInput").value=clamp(S.cash,lv.minBet,lv.maxBet);
     }
     clampBetToLevel();
@@ -3317,10 +3291,10 @@ function finish(mult,title,detail){
 /* ================= 突發事件：收數公司上門（額外一題，唔計入本科10題） ================= */
 var collectorActive=false,collectorTimer=null;
 var COLLECTORS=[
- {name:"收數公司「迅達財務」",line:"「你條數拖咗好耐啦！」收數員拍枱話：答得啱下面呢題，今日就唔加收利息；答錯或者唔答，即刻加收利息落你條數度！"},
- {name:"銀行追收部",line:"銀行追收部打嚟：「先生，你嘅欠款已經逾期。」佢俾你一個機會：答啱呢題就暫緩加息，答錯就即刻加收利息！"},
- {name:"豪哥派嚟嘅收數佬",line:"豪哥兩個手下企喺門口：「豪哥話，答啱呢題就當冇事；答錯，利息照加，冇得傾！」"},
- {name:"財務公司催收專員",line:"催收專員拎住你份合約：「逾期利息本來要即刻加落去。你答啱呢題，我幫你豁免；答錯就照加！」"}];
+ {name:"收數公司「迅達財務」",line:"「條數拖咗好耐啦！答啱唔加息，答錯即加！」"},
+ {name:"銀行追收部",line:"「欠款已逾期。答啱暫緩加息，答錯即加！」"},
+ {name:"豪哥派嚟嘅收數佬",line:"「豪哥話：答啱冇事，答錯加息！」"},
+ {name:"財務公司催收專員",line:"「答啱豁免利息，答錯照加！」"}];
 function maybeCollectorEvent(){
   if(collectorActive||S.won||totalDebt()<=0)return;
   if(S.bets<S.nextCollector)return;
@@ -3340,24 +3314,21 @@ function startCollectorEvent(){
   showModal('<div class="px" style="color:var(--red);font-size:20px">突發事件！</div>'+
     "<h2>"+c.name+"上門收數</h2>"+
     "<p>"+c.line+"</p>"+
-    '<div class="explain" style="margin:0 auto;text-align:left"><b>突發事件說明</b><br>'+
-    "・收數員會出<b>一條額外題目</b>考你，科目同題型隨機，難度極高（唔會顯示程度）。<br>"+
-    "・呢題<b>唔使落注</b>，亦<b>唔計入本科 10 題</b>。<br>"+
-    "・答啱：安全，唔加收利息。<br>"+
-    '・答錯／夠鐘未答：加收利息 <b style="color:var(--red)">'+fmt(penalty)+"</b> 落負債（每次上限 HK$10,000）。<br>"+
-    "・題目同科目而家<b>未公開</b>，計時亦未開始。你撳下面個掣確認之後，先會公開題目並開始 "+secs+" 秒倒數。</div>"+
-    '<div style="margin-top:16px"><button class="btn primary" id="collectorConfirmBtn" style="font-size:18px;padding:13px 28px">我明白，公開題目</button></div>');
+    '<div class="explain" style="margin:0 auto;text-align:left">'+
+    "一條額外題，隨機科目，難度極高。唔使落注，唔計本科。<br>"+
+    '答啱安全；答錯／夠鐘：負債 +<b style="color:var(--red)">'+fmt(penalty)+"</b>。<br>"+
+    "確認後公開題目，開始 "+secs+" 秒倒數。</div>"+
+    '<div style="margin-top:16px"><button class="btn primary" id="collectorConfirmBtn" style="font-size:18px;padding:13px 28px">公開題目</button></div>');
   var confirmBtn=$("#collectorConfirmBtn");
   if(confirmBtn)confirmBtn.addEventListener("click",function(){sClick();showCollectorQuestion()});
   function showCollectorQuestion(){
   showModal('<div class="px" style="color:var(--red);font-size:20px">突發事件！</div>'+
     "<h2>"+c.name+"上門收數</h2>"+
-    "<p>額外題目科目：<b>"+g.name+"</b>（隨機抽中，只有一題，唔使落注，唔計入本科 10 題）<br>"+
-    '答啱：安全，唔加收利息。答錯／夠鐘未答：加收利息 <b style="color:var(--red)">'+fmt(penalty)+"</b> 落負債（每次上限 HK$10,000）。</p>"+
+    "<p>科目：<b>"+g.name+'</b> · 答錯負債 +<b style="color:var(--red)">'+fmt(penalty)+"</b></p>"+
     '<div style="display:flex;justify-content:center">'+illusSVG(item)+"</div>"+
     '<div style="font-size:19px;font-weight:900;line-height:1.55;margin:14px 0">'+esc(item.q)+"</div>"+
     '<div class="timerbar" style="margin:0 auto"><i id="collectorBar" style="width:100%"></i></div>'+
-    '<div style="color:var(--muted);font-weight:700;margin:8px 0" id="collectorTime">'+secs+" 秒內作答，答啱先安全</div>"+
+    '<div style="color:var(--muted);font-weight:700;margin:8px 0" id="collectorTime">剩 '+secs+" 秒</div>"+
     '<div class="opts quiz-opts" id="collectorOpts">'+
     item.opts.map(function(o,i){
       return '<button class="opt" data-copt="'+i+'"><span class="opt-letter">'+letters[i]+"</span>"+esc(o)+"</button>";
@@ -3366,7 +3337,7 @@ function startCollectorEvent(){
   collectorTimer=setInterval(function(){
     left-=.2;
     var bar=$("#collectorBar");if(bar)bar.style.width=Math.max(0,left/secs*100)+"%";
-    var ct=$("#collectorTime");if(ct)ct.textContent=Math.max(0,Math.ceil(left))+" 秒內作答，答啱先安全";
+    var ct=$("#collectorTime");if(ct)ct.textContent="剩 "+Math.max(0,Math.ceil(left))+" 秒";
     if(left<=0)revealCollector(-1);
   },200);
   function revealCollector(chosenIdx){
@@ -3383,18 +3354,17 @@ function startCollectorEvent(){
     var ex=$("#collectorExplain");
     if(ok){
       S.collectorWins++;sWin();
-      addLog("突發事件："+c.name+"上門收數，答啱「"+g.name+"」額外題，免加收利息 "+fmt(penalty)+"，安全過關。");
+      addLog("收數突襲：答啱，免加息。");
       if(ex){ex.style.display="block";
-        ex.innerHTML="<b>答啱啦，安全！</b>正確答案係 "+letters[correctIdx]+". "+esc(item.a)+"<br>"+esc(item.note)+
-        "<br>收數員收起份合約走人，今次唔加收利息，負債維持 "+fmt(totalDebt())+"。"+
-        '<div style="margin-top:12px;text-align:center"><button class="btn green" id="collectorDoneBtn">繼續遊戲</button></div>';}
+        ex.innerHTML="<b>答啱，安全！</b>答案 "+letters[correctIdx]+". "+esc(item.a)+"<br>"+esc(item.note)+
+        '<div style="margin-top:12px;text-align:center"><button class="btn green" id="collectorDoneBtn">繼續</button></div>';}
     }else{
       S.mainDebt+=penalty;S.collectorDebt+=penalty;sLose();
       addLog('突發事件：'+c.name+'上門收數，'+(chosenIdx<0?"夠鐘未答":"答錯")+'「'+g.name+'」額外題，加收利息 <span class="neg">'+fmt(penalty)+"</span> 落負債。");
       if(ex){ex.style.display="block";
-        ex.innerHTML="<b>"+(chosenIdx<0?"時間到！":"答錯啦。")+"正確答案係 "+letters[correctIdx]+". "+esc(item.a)+"</b><br>"+esc(item.note)+
-        '<br>收數員即刻加收利息 <b style="color:var(--red)">'+fmt(penalty)+"</b> 落你條數度，而家總負債 "+fmt(totalDebt())+"。"+
-        '<div style="margin-top:12px;text-align:center"><button class="btn primary" id="collectorDoneBtn">認命，繼續遊戲</button></div>';}
+        ex.innerHTML="<b>"+(chosenIdx<0?"時間到！":"答錯。")+"答案 "+letters[correctIdx]+". "+esc(item.a)+"</b><br>"+esc(item.note)+
+        '<br>負債 +<b style="color:var(--red)">'+fmt(penalty)+"</b>，總負債 "+fmt(totalDebt())+"。"+
+        '<div style="margin-top:12px;text-align:center"><button class="btn primary" id="collectorDoneBtn">繼續</button></div>';}
     }
     updateHUD();checkAch();
     var db=$("#collectorDoneBtn");
@@ -3422,41 +3392,41 @@ function coinBurst(n){
 function afterBet(){
   if(S.bets%10===0){
     var cost=180;
-    if(S.cash>=cost){S.cash-=cost;S.livingPaid+=cost;toast("過咗一日：食飯交通生活費 -"+fmt(cost)+"。現金剩 "+fmt(S.cash)+"。")}
+    if(S.cash>=cost){S.cash-=cost;S.livingPaid+=cost;toast("新一日：生活費 -"+fmt(cost)+"。")}
     else{var short=cost-S.cash;S.livingPaid+=S.cash;S.cash=0;S.mainDebt+=short;
-      toast("過咗一日，但你冇錢俾生活費，欠多 "+fmt(short)+" 落主債。去借錢啦！")}
+      toast("生活費不足，欠多 "+fmt(short)+"。")}
     addLog("第 "+day()+" 日開始，生活費 "+fmt(cost)+"。");
   }
   S.loans.slice().forEach(function(l){
     if(S.bets>=l.nextDue&&l.remaining>0){
       var due=Math.min(l.per,l.remaining);
       if(S.cash>=due){S.cash-=due;l.remaining-=due;S.repaid+=due;
-        toast("自動供款："+l.provider+" 第 "+(l.paid+1)+" 期 -"+fmt(due)+"。");l.paid++;}
+        toast("供款 "+l.provider+" -"+fmt(due)+"。");l.paid++;}
       else{
         var pay=S.cash;S.cash=0;l.remaining-=pay;S.repaid+=pay;
         var penalty=Math.round((due-pay)*.15);l.remaining+=penalty;l.paid++;
         S.credit=Math.max(300,S.credit-45);
-        toast("唔夠錢供款！"+l.provider+" 罰息 +"+fmt(penalty)+"，信用分跌到 "+S.credit+"。");
+        toast("拖欠供款，罰息 +"+fmt(penalty)+"。");
         addLog('<span class="neg">拖欠供款，罰息 '+fmt(penalty)+"</span>");
       }
       l.nextDue+=10;
       if(l.remaining<=0){S.loans=S.loans.filter(function(x){return x!==l});S.credit=Math.min(1000,S.credit+30);
-        toast(l.provider+" 嗰筆借貸供完啦！信用分升到 "+S.credit+"。");addLog("供完一筆借貸（"+l.provider+"）。")}
+        toast(l.provider+" 供完啦！");addLog("供完一筆借貸（"+l.provider+"）。")}
     }
   });
   if(S.bets>=S.nextEvent){S.nextEvent=S.bets+ri(12,20);randomEvent()}
 }
 function randomEvent(){
   var evs=[
-    function(){var a=pick([88,188,288,388,888]);S.cash+=a;return "新年流流，茶記老闆派利是俾你：+"+fmt(a)+"！" },
-    function(){var a=ri(50,300);S.cash+=a;return "你喺街執到個銀包，交俾差館有好心人俾酬金：+"+fmt(a)+"。" },
-    function(){var a=ri(80,400);S.cash+=a;return "舊同學請你食飯，仲塞咗封利是：+"+fmt(a)+"。" },
-    function(){var a=Math.min(S.cash,ri(30,150));S.cash-=a;return "你跌咗錢，唔見咗 "+fmt(a)+"。小心啲啦。" },
-    function(){return "追數電話打嚟：「幾時還錢呀？」你話：「就快就快。」冇事發生。" },
-    function(){var a=ri(100,500);S.cash+=a;return "你幫街坊搬屋，賺咗外快：+"+fmt(a)+"（唔係賭錢，但都係錢）。" },
-    function(){S.credit=Math.min(1000,S.credit+15);return "你準時交租，信用分 +15，而家 "+S.credit+"。" }
+    function(){var a=pick([88,188,288,388,888]);S.cash+=a;return "茶記老闆派利是：+"+fmt(a) },
+    function(){var a=ri(50,300);S.cash+=a;return "執銀包交差館，酬金 +"+fmt(a)+"。" },
+    function(){var a=ri(80,400);S.cash+=a;return "舊同學俾利是：+"+fmt(a)+"。" },
+    function(){var a=Math.min(S.cash,ri(30,150));S.cash-=a;return "唔見咗 "+fmt(a)+"。" },
+    function(){return "追數電話，冇事發生。" },
+    function(){var a=ri(100,500);S.cash+=a;return "幫街坊搬屋：+"+fmt(a)+"。" },
+    function(){S.credit=Math.min(1000,S.credit+15);return "準時交租，信用分 +15。" }
   ];
-  var msg=pick(evs)();toast("隨機事件："+msg);addLog("事件："+msg);beep(1047,.15,"square",.05);
+  var msg=pick(evs)();toast(msg);addLog("事件："+msg);beep(1047,.15,"square",.05);
 }
 /* ================= 插圖（按題目主題程序繪製 SVG） ================= */
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -3769,8 +3739,7 @@ function illusSVG(item){
     R(0,0,360,200,"#141a4d")+
     '<circle cx="30" cy="28" r="3" fill="#f4f1de"/><circle cx="92" cy="18" r="2" fill="#f4f1de"/>'+
     '<circle cx="250" cy="24" r="3" fill="#f4f1de"/><circle cx="332" cy="86" r="2" fill="#f4f1de"/>'+
-    inner+"</svg>"+
-    '<div class="illus-cap">插圖 · '+esc(item.artLabel||"知識題目")+"</div></div>";
+    inner+"</svg></div>";
 }
 /* ================= 知識問答引擎 ================= */
 var ENGINES={};
@@ -3780,12 +3749,11 @@ ENGINES.quiz=function(g,item){
   roundAnswered=false;pendingFinish=null;
   var letters=["A","B","C","D"];
   stage().innerHTML=
-    '<div class="qmeta">'+esc(g.name)+" · 本科第 "+(session?session.answered+1:1)+" / 10 題 · "+esc(level.name)+"（"+esc(level.sub)+"）· 賠率 x"+level.odds+
-    " · 題庫 "+g.count+" 題 · 本次已抽 "+item.usedCount+" 題（不重複）</div>"+
+    '<div class="qmeta">'+esc(g.name)+" · 第 "+(session?session.answered+1:1)+" / 10 題 · "+esc(level.name)+" · x"+level.odds+"</div>"+
     illusSVG(item)+
     '<div class="q">'+esc(item.q)+"</div>"+
     '<div class="timerbar"><i id="qt" style="width:100%"></i></div>'+
-    '<div class="sub" id="qtime">'+secs+" 秒內答啱贏 x"+level.odds+" · 答案位置隨機排列</div>"+
+    '<div class="sub" id="qtime">剩 '+secs+' 秒</div>'+
     '<div class="opts quiz-opts">'+
     item.opts.map(function(o,i){
       return '<button class="opt" data-opt="'+i+'"><span class="opt-letter">'+letters[i]+"</span>"+esc(o)+"</button>";
@@ -3796,7 +3764,7 @@ ENGINES.quiz=function(g,item){
   var iv=every(function(){
     left-=.2;
     var bar=$("#qt");if(bar)bar.style.width=Math.max(0,left/secs*100)+"%";
-    var qt=$("#qtime");if(qt)qt.textContent=Math.max(0,Math.ceil(left))+" 秒內答啱贏 x"+level.odds+" · 答案位置隨機排列";
+    var qt=$("#qtime");if(qt)qt.textContent="剩 "+Math.max(0,Math.ceil(left))+" 秒";
     if(left<=0&&!done){done=true;clearInterval(iv);reveal(-1)}
   },200);
   function reveal(chosenIdx){
@@ -3811,16 +3779,16 @@ ENGINES.quiz=function(g,item){
     var ex=$("#explain");
     if(ex){
       ex.style.display="block";
-      ex.innerHTML="<b>"+(chosenIdx===correctIdx?"答啱啦！":chosenIdx<0?"時間到！":"答錯啦。")+
-        " 正確答案係 "+letters[correctIdx]+". "+esc(item.a)+"</b><br>"+esc(item.note);
+      ex.innerHTML="<b>"+(chosenIdx===correctIdx?"答啱！":chosenIdx<0?"時間到！":"答錯。")+
+        " 答案 "+letters[correctIdx]+". "+esc(item.a)+"</b><br>"+esc(item.note);
     }
     if(chosenIdx===correctIdx)beep(1047,.18,"square",.06);else beep(262,.25,"triangle",.07);
     pendingFinish=function(){
       pendingFinish=null;
       if(chosenIdx===correctIdx)
-        finish(level.odds,"答啱！正確答案：「"+item.a+"」",item.note);
+        finish(level.odds,"答啱！",item.note);
       else
-        finish(0,(chosenIdx<0?"時間到！":"答錯，")+"正確答案係「"+item.a+"」。",item.note);
+        finish(0,(chosenIdx<0?"時間到。":"答錯。")+"答案：「"+item.a+"」",item.note);
     };
     later(function(){if(pendingFinish)pendingFinish()},1500);
   }
@@ -3833,10 +3801,10 @@ ENGINES.quiz=function(g,item){
 
 /* ================= 借貸 ================= */
 var PROVIDERS=[
- {id:"mutual",name:"街坊互助會",tag:"街坊價 · 小額首選",max:5000,base:.03,desc:"陳婆婆主理，借俾街坊應急。金額細、利息低，但最多借 5 千。"},
- {id:"bank",name:"大銀行私人貸款",tag:"利息最低 · 要審批",max:300000,base:.05,desc:"正規銀行，利息最平，但信用分低過 600 或者借得太多會拒批。"},
- {id:"finance",name:"快易借財務公司",tag:"批核快 · 中等利息",max:150000,base:.11,desc:"唔使入息證明，批核快。利息比銀行高，但唔使求人。"},
- {id:"shark",name:"豪哥（大耳窿）",tag:"即借即有 · 利息最貴",max:500000,base:.26,desc:"豪哥一句話就借，唔問用途。但利息辣，拖欠後果自負。"}];
+ {id:"mutual",name:"街坊互助會",tag:"小額 · 低息",max:5000,base:.03,desc:"最多借 5 千。"},
+ {id:"bank",name:"大銀行私人貸款",tag:"最低息 · 要審批",max:300000,base:.05,desc:"信用分低過 600 可能拒批。"},
+ {id:"finance",name:"快易借財務公司",tag:"批核快",max:150000,base:.11,desc:"唔使入息證明。"},
+ {id:"shark",name:"豪哥（大耳窿）",tag:"即借 · 最貴",max:500000,base:.26,desc:"利息最辣。"}];
 var loanTerm=6;
 function loanQuote(p,amt,term){
   var amtRate=amt<=5000?0:amt<=50000?.02:amt<=150000?.045:.08;
@@ -3849,17 +3817,16 @@ function loanQuote(p,amt,term){
 function loanAmount(){return clamp(Math.floor(Number($("#loanAmt").value)||0),0,500000)}
 function renderProviders(){
   var amt=loanAmount();
-  $("#creditTxt").textContent=S.credit+" 分"+(S.credit>=750?"（優良）":S.credit>=600?"（一般）":"（差，銀行未必批）");
+  $("#creditTxt").textContent=S.credit+" 分"+(S.credit>=750?"（優良）":S.credit>=600?"（一般）":"（差）");
   $("#providers").innerHTML=PROVIDERS.map(function(p){
     var over=amt>p.max,q=loanQuote(p,Math.min(amt,p.max),loanTerm);
     return '<div class="provider"><div class="tag">'+p.tag+'</div><h4>'+p.name+"</h4><p>"+p.desc+"</p>"+
       '<div class="kv"><span>上限</span><b>'+fmt(p.max)+"</b></div>"+
-      '<div class="kv"><span>總利息率</span><b class="rate">'+(q.rate*100).toFixed(1)+"%</b></div>"+
-      '<div class="kv"><span>借 '+fmt(Math.min(amt,p.max))+"（"+loanTerm+" 期）</span><b>共還 "+fmt(q.total)+"</b></div>"+
-      '<div class="kv"><span>每期供款</span><b>'+fmt(q.per)+" / 期</b></div>"+
-      '<div class="kv"><span>利息總額</span><b>'+fmt(q.interest)+"</b></div>"+
+      '<div class="kv"><span>利率</span><b class="rate">'+(q.rate*100).toFixed(1)+"%</b></div>"+
+      '<div class="kv"><span>共還（'+loanTerm+' 期）</span><b>'+fmt(q.total)+"</b></div>"+
+      '<div class="kv"><span>每期</span><b>'+fmt(q.per)+"</b></div>"+
       '<button class="btn '+(p.id==="shark"?"primary":p.id==="bank"?"cyan":"gold")+'" data-borrow="'+p.id+'" '+(over||amt<1000?"disabled":"")+">"+
-      (over?"超出上限 "+fmt(p.max):"向"+p.name+"借 "+fmt(amt))+"</button></div>";
+      (over?"超出上限":"借 "+fmt(amt))+"</button></div>";
   }).join("");
 }
 $("#providers").addEventListener("click",function(e){
@@ -3868,14 +3835,14 @@ $("#providers").addEventListener("click",function(e){
   var amt=loanAmount();if(amt<1000||amt>p.max)return;
   if(p.id==="bank"){
     var reject=S.credit<600||S.loans.length>=3||totalDebt()>1400000;
-    if(reject){toast("銀行拒批：「唔好意思，你嘅信貸評級未符合要求。」試下財務公司或者豪哥。");beep(220,.25,"square",.06);return}
+    if(reject){toast("銀行拒批。");beep(220,.25,"square",.06);return}
   }
   var q=loanQuote(p,amt,loanTerm);
   S.loanSeq++;
   S.loans.push({id:S.loanSeq,provider:p.name,principal:amt,remaining:q.total,per:q.per,term:loanTerm,paid:0,nextDue:S.bets+10});
   S.cash+=amt;S.borrowed+=amt;
   if(p.id==="shark")S.credit=Math.max(300,S.credit-20);
-  sCoin();toast("借到 "+fmt(amt)+"！"+p.name+"，分 "+loanTerm+" 期，每期供 "+fmt(q.per)+"，第一期喺 10 局後自動扣。");
+  sCoin();toast("借到 "+fmt(amt)+"，每期供 "+fmt(q.per)+"。");
   addLog("向"+p.name+"借 "+fmt(amt)+"（"+loanTerm+" 期，共還 "+fmt(q.total)+"）。");
   updateHUD();checkAch();
 });
@@ -3891,21 +3858,21 @@ $("#termSeg").addEventListener("click",function(e){
 });
 function renderLoans(){
   var el=$("#loanList");if(!el)return;
-  if(!S.loans.length){el.innerHTML='<div class="empty">而家冇借貸，唔使供款。最好唔好借啦。</div>';return}
+  if(!S.loans.length){el.innerHTML='<div class="empty">冇借貸。</div>';return}
   el.innerHTML=S.loans.map(function(l){
     return '<div class="loan-item"><div class="kv"><span><b>'+l.provider+"</b>（借 "+fmt(l.principal)+"）</span><b>尚欠 "+fmt(l.remaining)+"</b></div>"+
-      '<div class="kv"><span>已供 '+l.paid+" / "+l.term+" 期 · 每期 "+fmt(l.per)+"</span><b>下期供款："+Math.max(0,l.nextDue-S.bets)+" 局後</b></div>"+
-      '<button class="btn small green" data-repay-loan="'+l.id+'" style="margin-top:9px">提早清還呢筆（'+fmt(l.remaining)+"）</button></div>";
+      '<div class="kv"><span>已供 '+l.paid+" / "+l.term+" 期 · 每期 "+fmt(l.per)+"</span><b>"+Math.max(0,l.nextDue-S.bets)+" 局後供款</b></div>"+
+      '<button class="btn small green" data-repay-loan="'+l.id+'" style="margin-top:9px">清還（'+fmt(l.remaining)+"）</button></div>";
   }).join("");
 }
 $("#loanList").addEventListener("click",function(e){
   var b=e.target.closest("[data-repay-loan]");if(!b)return;
   var l=S.loans.filter(function(x){return x.id===Number(b.dataset.repayLoan)})[0];if(!l)return;
-  if(S.cash<l.remaining){toast("現金唔夠清還呢筆借貸（要 "+fmt(l.remaining)+"）。");return}
+  if(S.cash<l.remaining){toast("現金不足，要 "+fmt(l.remaining)+"。");return}
   S.cash-=l.remaining;S.repaid+=l.remaining;
   S.loans=S.loans.filter(function(x){return x!==l});
   S.credit=Math.min(1000,S.credit+25);sCoin();
-  toast("清還咗"+l.provider+"嗰筆借貸！信用分升到 "+S.credit+"。");
+  toast("已清還"+l.provider+"。");
   addLog("提早清還借貸（"+l.provider+"）。");
   updateHUD();checkAch();checkVictory();
 });
@@ -3916,20 +3883,20 @@ function renderFinance(){
   $("#finCash").textContent=fmt(S.cash);
   var winRate=S.bets?Math.round(S.wins/S.bets*100):0;
   $("#ledger").innerHTML=
-    '<div class="kv"><span>賭徒生涯</span><b>第 '+day()+" 日 · "+S.bets+" 局</b></div>"+
+    '<div class="kv"><span>生涯</span><b>第 '+day()+" 日 · "+S.bets+" 局</b></div>"+
     '<div class="kv"><span>勝 / 負 / 和</span><b>'+S.wins+" / "+S.losses+" / "+S.draws+"（勝率 "+winRate+"%）</b></div>"+
-    '<div class="kv"><span>總投注額</span><b>'+fmt(S.wagered)+"</b></div>"+
-    '<div class="kv"><span>累計淨贏 / 淨輸</span><b>'+fmt(S.wonAmt)+" / "+fmt(S.lostAmt)+"</b></div>"+
-    '<div class="kv"><span>單局最大淨贏</span><b>'+fmt(S.biggestWin)+"</b></div>"+
+    '<div class="kv"><span>總投注</span><b>'+fmt(S.wagered)+"</b></div>"+
+    '<div class="kv"><span>淨贏 / 淨輸</span><b>'+fmt(S.wonAmt)+" / "+fmt(S.lostAmt)+"</b></div>"+
+    '<div class="kv"><span>最大單局淨贏</span><b>'+fmt(S.biggestWin)+"</b></div>"+
     '<div class="kv"><span>最長連贏</span><b>'+S.bestStreak+" 局</b></div>"+
-    '<div class="kv"><span>已還債總額</span><b>'+fmt(S.repaid)+"</b></div>"+
-    '<div class="kv"><span>累計借貸</span><b>'+fmt(S.borrowed)+"</b></div>"+
-    '<div class="kv"><span>已俾生活費</span><b>'+fmt(S.livingPaid)+"</b></div>"+
-    '<div class="kv"><span>揀科／離場費</span><b>'+fmt(S.feesPaid)+"</b></div>"+
-    '<div class="kv"><span>答滿 10 題科目</span><b>'+S.sessionsDone+" 科</b></div>"+
-    '<div class="kv"><span>免費抽科剩餘</span><b>'+S.freeDraws+" / 3 次</b></div>"+
-    '<div class="kv"><span>收數突襲（擊退／總數）</span><b>'+S.collectorWins+" / "+S.collectorEvents+"</b></div>"+
-    '<div class="kv"><span>收數加收利息總額</span><b>'+fmt(S.collectorDebt)+"</b></div>"+
+    '<div class="kv"><span>已還債</span><b>'+fmt(S.repaid)+"</b></div>"+
+    '<div class="kv"><span>已借貸</span><b>'+fmt(S.borrowed)+"</b></div>"+
+    '<div class="kv"><span>生活費</span><b>'+fmt(S.livingPaid)+"</b></div>"+
+    '<div class="kv"><span>科費／離場費</span><b>'+fmt(S.feesPaid)+"</b></div>"+
+    '<div class="kv"><span>答滿科目</span><b>'+S.sessionsDone+" 科</b></div>"+
+    '<div class="kv"><span>免費抽剩</span><b>'+S.freeDraws+" / 3 次</b></div>"+
+    '<div class="kv"><span>收數擊退</span><b>'+S.collectorWins+" / "+S.collectorEvents+"</b></div>"+
+    '<div class="kv"><span>收數利息</span><b>'+fmt(S.collectorDebt)+"</b></div>"+
     '<div class="kv"><span>信用分</span><b>'+S.credit+" 分</b></div>";
 }
 document.addEventListener("click",function(e){
@@ -3938,42 +3905,42 @@ document.addEventListener("click",function(e){
 });
 $("#repayBtn").addEventListener("click",function(){
   var amt=Math.floor(Number($("#repayAmt").value)||0);
-  if(amt<=0){toast("入個還款金額先。");return}
-  if(S.mainDebt<=0){toast("主債已經還清，去借貸中心清還借貸啦。");return}
+  if(amt<=0){toast("入還款金額。");return}
+  if(S.mainDebt<=0){toast("主債已清。");return}
   amt=Math.min(amt,S.cash,S.mainDebt);
-  if(amt<=0){toast("現金唔夠還款，贏多啲先啦。");return}
+  if(amt<=0){toast("現金不足。");return}
   S.cash-=amt;S.mainDebt-=amt;S.repaid+=amt;sCoin();coinBurst(18);
-  toast("還咗 "+fmt(amt)+" 主債！主債剩 "+fmt(S.mainDebt)+"。");
+  toast("還咗 "+fmt(amt)+"，主債剩 "+fmt(S.mainDebt)+"。");
   addLog("還主債 "+fmt(amt)+"，剩 "+fmt(S.mainDebt)+"。");
   updateHUD();checkAch();checkVictory();
 });
 $("#clearAllBtn").addEventListener("click",function(){
   var td=totalDebt();
-  if(td<=0){toast("你已經冇負債啦！");return}
-  if(S.cash<td){toast("現金唔夠清還全部負債（要 "+fmt(td)+"，你得 "+fmt(S.cash)+"）。繼續賭啦！");beep(220,.25,"square",.06);return}
+  if(td<=0){toast("已冇負債。");return}
+  if(S.cash<td){toast("現金不足，要 "+fmt(td)+"。");beep(220,.25,"square",.06);return}
   S.cash-=td;S.repaid+=td;S.mainDebt=0;S.loans=[];
   sWin();coinBurst(60);updateHUD();checkAch();checkVictory(true);
 });
 /* ================= 成就 ================= */
 var ACHS=[
  {id:"firstwin",name:"第一桶金",desc:"贏第一局",test:function(){return S.wins>=1}},
- {id:"cash10k",name:"小有積蓄",desc:"現金達到 HK$10,000",test:function(){return S.cash>=10000}},
- {id:"cash100k",name:"賭場新星",desc:"現金達到 HK$100,000",test:function(){return S.cash>=100000}},
- {id:"cash500k",name:"半百萬富翁",desc:"現金達到 HK$500,000",test:function(){return S.cash>=500000}},
+ {id:"cash10k",name:"小有積蓄",desc:"現金 HK$10,000",test:function(){return S.cash>=10000}},
+ {id:"cash100k",name:"賭場新星",desc:"現金 HK$100,000",test:function(){return S.cash>=100000}},
+ {id:"cash500k",name:"半百萬富翁",desc:"現金 HK$500,000",test:function(){return S.cash>=500000}},
  {id:"repay100k",name:"還債有道",desc:"累計還債 HK$100,000",test:function(){return S.repaid>=100000}},
  {id:"repay500k",name:"還咗一半",desc:"累計還債 HK$500,000",test:function(){return S.repaid>=500000}},
  {id:"streak5",name:"連贏五鋪",desc:"連續贏 5 局",test:function(){return S.bestStreak>=5}},
- {id:"bigwin",name:"一鋪翻身",desc:"單局淨贏 HK$50,000 或以上",test:function(){return S.biggestWin>=50000}},
- {id:"borrow",name:"借錢賭博",desc:"第一次借貸（現實唔好學）",test:function(){return S.borrowed>0}},
- {id:"debtfree",name:"無債一身輕",desc:"還清全部負債，贏出遊戲",test:function(){return totalDebt()<=0&&S.bets>0}},
+ {id:"bigwin",name:"一鋪翻身",desc:"單局淨贏 HK$50,000+",test:function(){return S.biggestWin>=50000}},
+ {id:"borrow",name:"借錢賭博",desc:"第一次借貸",test:function(){return S.borrowed>0}},
+ {id:"debtfree",name:"無債一身輕",desc:"還清全部負債",test:function(){return totalDebt()<=0&&S.bets>0}},
  {id:"veteran",name:"資深賭徒",desc:"賭滿 100 局",test:function(){return S.bets>=100}},
- {id:"allgames",name:"博學多才",desc:"玩過 10 科唔同知識題",test:function(){return Object.keys(S.perGame).length>=10}},
- {id:"session10",name:"專心一科",desc:"第一次將一科答滿 10 題",test:function(){return S.sessionsDone>=1}},
- {id:"tertiary",name:"大專挑戰",desc:"答啱一題大專程度題目",test:function(){return S.tertiaryWins>=1}},
- {id:"collector",name:"擊退收數佬",desc:"突發收數事件答啱額外題，免加利息",test:function(){return S.collectorWins>=1}}];
+ {id:"allgames",name:"博學多才",desc:"玩過 10 科",test:function(){return Object.keys(S.perGame).length>=10}},
+ {id:"session10",name:"專心一科",desc:"一科答滿 10 題",test:function(){return S.sessionsDone>=1}},
+ {id:"tertiary",name:"大專挑戰",desc:"答啱大專題",test:function(){return S.tertiaryWins>=1}},
+ {id:"collector",name:"擊退收數佬",desc:"收數突襲答啱",test:function(){return S.collectorWins>=1}}];
 function checkAch(){
   ACHS.forEach(function(a){
-    if(!S.ach[a.id]&&a.test()){S.ach[a.id]=true;toast("成就解鎖：<b>"+a.name+"</b> — "+a.desc);beep(1568,.18,"square",.06)}
+    if(!S.ach[a.id]&&a.test()){S.ach[a.id]=true;toast("成就：<b>"+a.name+"</b>");beep(1568,.18,"square",.06)}
   });
   renderAch();
 }
@@ -3983,14 +3950,14 @@ function renderAch(){
   }).join("");
 }
 function renderLog(){
-  $("#logList").innerHTML=S.log.length?S.log.map(function(l){return "<li>"+l+"</li>"}).join(""):'<li>未有紀錄，去知識大廳開第一局啦。</li>';
+  $("#logList").innerHTML=S.log.length?S.log.map(function(l){return "<li>"+l+"</li>"}).join(""):'<li>未有紀錄。</li>';
 }
 /* ================= 勝出 / 重新開始 ================= */
 function showModal(html){$("#modalBox").innerHTML=html;$("#modalBg").classList.add("show")}
 function hideModal(){$("#modalBg").classList.remove("show")}
 $("#modalBg").addEventListener("click",function(e){
   if(e.target!==this)return;
-  if(typeof collectorActive!=="undefined"&&collectorActive){toast("收數公司未走，唔可以唔答！");return}
+  if(typeof collectorActive!=="undefined"&&collectorActive){toast("先答突發題。");return}
   hideModal();
 });
 function checkVictory(force){
@@ -3998,38 +3965,37 @@ function checkVictory(force){
   if(!force&&S.bets===0)return;
   S.won=true;coinBurst(80);sWin();
   showModal('<div class="px" style="color:var(--yellow);font-size:22px">DEBT FREE!</div>'+
-    "<h2>還清一百萬啦！</h2><p>你用咗 <b>"+day()+" 日、"+S.bets+" 局</b>，由 HK$1,000 起手，靠 13 科知識問答還清全部負債。<br>"+
-    "勝 "+S.wins+" 局 · 負 "+S.losses+" 局 · 最大單局淨贏 "+fmt(S.biggestWin)+"<br>而家現金 "+fmt(S.cash)+"，無債一身輕！</p>"+
+    "<h2>還清啦！</h2><p><b>"+day()+" 日 · "+S.bets+" 局</b> · 勝 "+S.wins+" · 負 "+S.losses+"<br>現金 "+fmt(S.cash)+"</p>"+
     '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">'+
-    '<button class="btn gold" onclick="hideModal()">繼續賭（無債模式）</button>'+
-    '<button class="btn primary" onclick="restartGame()">重新開始新人生</button></div>');
-  addLog("<b>還清全部負債，贏出遊戲！</b>");
+    '<button class="btn gold" onclick="hideModal()">繼續玩</button>'+
+    '<button class="btn primary" onclick="restartGame()">重新開始</button></div>');
+  addLog("<b>還清全部負債！</b>");
 }
 function restartGame(){
   hideModal();cleanupStage();S=freshState();curCat="全部";usedQuestions={};curLevel=1;
   session=null;excludeNextDrawId=null;pendingLeaveAction=null;pendingChooseId=null;pendingDrawId=null;lastChipLevel=-1;
   if(drawTimer){clearInterval(drawTimer);drawTimer=null}
-  drawing=false;$("#drawBtn").disabled=false;$("#randomBtn").disabled=false;
+  drawing=false;$("#drawBtn").disabled=false;
   renderDrawPanel();
   if(collectorTimer){clearInterval(collectorTimer);collectorTimer=null}
   collectorActive=false;curGame=null;
   $$("#catFilters .chip").forEach(function(c){c.classList.toggle("on",c.dataset.cat==="全部")});
   $("#betInput").value=100;$("#search").value="";
   renderGames();renderLog();renderAch();updateHUD();updateBetInfo();renderDrawPanel();showView("lobby");
-  toast("新人生開始：現金 HK$1,000，負債 HK$1,000,000。祝好運！");
+  toast("重新開始：現金 HK$1,000，負債 HK$1,000,000。");
 }
 $("#restartBtn").addEventListener("click",function(){
-  showModal("<h2>重新開始？</h2><p>而家嘅現金、負債、借貸同紀錄會全部清零，返去 HK$1,000 起手、欠一百萬嘅第一日。</p>"+
+  showModal("<h2>重新開始？</h2><p>進度全部清零。</p>"+
     '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">'+
-    '<button class="btn primary" onclick="restartGame()">係，重新開始</button>'+
+    '<button class="btn primary" onclick="restartGame()">重新開始</button>'+
     '<button class="btn" onclick="hideModal()">取消</button></div>');
 });
 $("#soundBtn").addEventListener("click",function(){
-  soundOn=!soundOn;this.textContent="音效："+(soundOn?"開":"關");if(soundOn)sClick();
+  soundOn=!soundOn;this.textContent="音效"+(soundOn?"開":"關");if(soundOn)sClick();
 });
 /* ================= 初始化 ================= */
 renderGames();renderLog();renderAch();updateHUD();updateBetInfo();
-addLog("賭徒人生開始：現金 HK$1,000，負債 HK$1,000,000。每次免費抽科 3 次，之後每次付 HK$100 再抽，或者付 HK$300 指定科目；每科答滿 10 題先免費離開並重置免費抽科。");
+addLog("開始：現金 HK$1,000，負債 HK$1,000,000。");
 </script>
 </body>
 </html>
