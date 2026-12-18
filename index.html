@@ -101,6 +101,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .bet-input input{background:transparent;border:0;width:110px;font-weight:900;font-size:19px;outline:none;min-height:36px}
 .chipbtn{background:var(--panel2);border:3px solid var(--line);box-shadow:3px 3px 0 var(--shadow);padding:6px 12px;font-weight:900}
 .chipbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.chipbtn.allin{background:var(--pink);color:#fff;border-color:#7a0f3e}
+.chipbtn.special-bet.on{outline:3px solid var(--yellow);outline-offset:2px}
 .bet-info{margin-top:10px;color:var(--muted);font-weight:700;font-size:14px;line-height:1.6}
 .bet-info b{color:var(--yellow)}
 .stage{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:22px 16px;
@@ -336,17 +338,17 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
           <button data-level="0">小學初階<small>x1.8 · HK$100–300</small></button>
           <button data-level="1" class="on">小學進階<small>x2.4 · HK$100–300</small></button>
           <button data-level="2">初中<small>x3.2 · HK$200–1,000</small></button>
-          <button data-level="3">高中<small>x4.5 · HK$500–3,000</small></button>
-          <button data-level="4">大專<small>x6.0 · HK$1,000–10,000</small></button>
+          <button data-level="3">高中<small>x4.5 · HK$500–3,000 · All in</small></button>
+          <button data-level="4">大專<small>x6.0 · HK$1,000–10,000 · All in</small></button>
         </div>
       </div>
       <div class="bet-row">
         <label for="betInput">注碼</label>
         <div class="bet-input"><span>HK$</span><input id="betInput" type="number" min="100" max="300" step="10" value="100"></div>
         <span id="chipRow" style="display:contents"></span>
-        <button class="chipbtn" data-pct="0.25">25%</button>
-        <button class="chipbtn" data-pct="0.5">50%</button>
-        <button class="chipbtn" data-pct="1" style="background:var(--pink);color:#fff">上限</button>
+        <button class="chipbtn special-bet" data-pct="0.25" title="只限高中至大專" disabled>25%</button>
+        <button class="chipbtn special-bet" data-pct="0.5" title="只限高中至大專" disabled>半副身家</button>
+        <button class="chipbtn special-bet allin" data-pct="1" title="只限高中至大專" disabled>All in</button>
       </div>
       <div class="bet-info" id="betInfo"></div>
       <div class="lock-note">下注後公開題目，唔可改注。未答滿 10 題離開：HK$200。</div>
@@ -3140,10 +3142,24 @@ function openGame(id){
 $("#backBtn").addEventListener("click",function(){
   requestLeaveSession(function(){renderGames();showView("lobby")});
 });
+/* 25%／半副身家／All in：只限高中（3）至大專（4），按現金比例計，可超一般注額上限 */
+function specialBaseCash(){return roundActive?S.cash+curBet:S.cash}
+function specialBetAmount(pct){
+  var cash=specialBaseCash();
+  return pct>=1?Math.floor(cash):Math.floor(cash*pct/10)*10;
+}
+function specialBetName(b){
+  if(curLevel<3||b<LEVELS[curLevel].minBet)return "";
+  if(b===specialBetAmount(1))return "All in";
+  if(b===specialBetAmount(0.5))return "半副身家";
+  if(b===specialBetAmount(0.25))return "25%身家";
+  return "";
+}
+function isSpecialBet(b){return !!specialBetName(b)}
 function clampBetToLevel(){
   var lv=LEVELS[curLevel],b=betAmount();
   if(b<lv.minBet)$("#betInput").value=lv.minBet;
-  else if(b>lv.maxBet)$("#betInput").value=lv.maxBet;
+  else if(b>lv.maxBet&&!isSpecialBet(b))$("#betInput").value=lv.maxBet;
 }
 function renderChips(){
   if(lastChipLevel===curLevel)return;
@@ -3157,15 +3173,26 @@ function renderChips(){
   }).join("");
 }
 function updateBetInfo(){
-  var b=betAmount(),lv=LEVELS[curLevel];
+  var b=betAmount(),lv=LEVELS[curLevel],special=specialBetName(b),baseCash=specialBaseCash();
   renderChips();
-  var input=$("#betInput");input.min=lv.minBet;input.max=lv.maxBet;
+  var input=$("#betInput");input.min=lv.minBet;
+  input.max=curLevel>=3?Math.max(lv.maxBet,Math.floor(baseCash)):lv.maxBet;
   $$("#levelSeg button").forEach(function(x){x.classList.toggle("on",Number(x.dataset.level)===curLevel)});
+  $$(".special-bet").forEach(function(btn){
+    var pct=Number(btn.dataset.pct),amt=specialBetAmount(pct);
+    var label=pct>=1?"All in":(pct===0.5?"半副身家":"25%");
+    btn.textContent=label+" · "+amt.toLocaleString("en-HK");
+    btn.disabled=curLevel<3||amt<lv.minBet||amt<=0;
+    btn.title=curLevel<3?"只限高中至大專":(amt<lv.minBet?"低過最低注 "+fmt(lv.minBet):label+" "+fmt(amt));
+    btn.classList.toggle("on",!!special&&amt===b);
+  });
   $("#playOdds").textContent="x"+lv.odds;
   $("#betInfo").innerHTML="賠率 <b>x"+lv.odds+"</b> · "+lv.time+" 秒 · 注 <b>"+fmt(lv.minBet)+"–"+fmt(lv.maxBet)+"</b> · 答啱收 <b>"+fmt(b*lv.odds)+"</b>"+
+    (special?" · <b>"+special+"</b>":"")+
+    (curLevel>=3?" · 25%／半副身家／All in 可超上限":" · 25%／半副身家／All in：高中／大專限定")+
     (b<lv.minBet?' <b style="color:var(--red)">低過最低注！</b>':"")+
-    (b>lv.maxBet?' <b style="color:var(--red)">高過最高注！</b>':"")+
-    (b>S.cash?' <b style="color:var(--red)">現金不足！</b>':"");
+    (b>lv.maxBet&&!special?' <b style="color:var(--red)">高過最高注！</b>':"")+
+    (b>baseCash?' <b style="color:var(--red)">現金不足！</b>':"");
 }
 $("#betInput").addEventListener("input",function(){if(!roundActive)updateBetInfo()});
 $("#levelSeg").addEventListener("click",function(e){
@@ -3178,7 +3205,10 @@ document.addEventListener("click",function(e){
   var c=e.target.closest("[data-chip]"),p=e.target.closest("[data-pct]");
   if(c){$("#betInput").value=c.dataset.chip;sClick();updateBetInfo()}
   if(p){var lv=LEVELS[curLevel];
-    $("#betInput").value=clamp(Math.floor(S.cash*Number(p.dataset.pct)/10)*10,lv.minBet,lv.maxBet);
+    if(curLevel<3){toast("25%／半副身家／All in 只限高中至大專。");beep(220,.2,"square",.06);return}
+    var amt=specialBetAmount(Number(p.dataset.pct));
+    if(amt<lv.minBet){toast("低過最低注 "+fmt(lv.minBet)+"。");beep(220,.2,"square",.06);return}
+    $("#betInput").value=amt;
     sClick();updateBetInfo()}
 });
 function renderStageIntro(){
@@ -3218,7 +3248,7 @@ function startRound(){
   }
   var lv=LEVELS[curLevel],b=betAmount();
   if(b<lv.minBet){toast("最低注 "+fmt(lv.minBet)+"。");beep(220,.2,"square",.06);return}
-  if(b>lv.maxBet){toast("最高注 "+fmt(lv.maxBet)+"。");beep(220,.2,"square",.06);return}
+  if(b>lv.maxBet&&!isSpecialBet(b)){toast("最高注 "+fmt(lv.maxBet)+"（25%／半副身家／All in 除外）。");beep(220,.2,"square",.06);return}
   if(b>S.cash){toast("現金不足。");beep(220,.2,"square",.06);return}
   curBet=b;S.cash-=b;S.wagered+=b;roundActive=true;roundAnswered=false;
   $("#betPanel").classList.add("locked");
