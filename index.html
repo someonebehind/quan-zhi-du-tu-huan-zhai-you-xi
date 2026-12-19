@@ -322,6 +322,8 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
         <span>中途離開 HK$200</span>
         <span>突發事件答啱免開支／扣利息，答錯可能扣現金</span>
         <span>每五日負債利息 +HK$15,000</span>
+        <span>注碼逾 HK$5,000：難度幾何級上升</span>
+        <span>All in：終極專家級，難過任何程度</span>
       </div>
       <div class="draw-row">
         <button class="btn primary" id="drawBtn" style="font-size:19px;padding:14px 30px">免費抽（剩3次）</button>
@@ -371,7 +373,7 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
         <button class="chipbtn special-bet allin" data-pct="1" title="只限高中至大專" disabled>All in</button>
       </div>
       <div class="bet-info" id="betInfo"></div>
-      <div class="lock-note">下注後公開題目，唔可改注。未答滿 10 題離開：HK$200。</div>
+      <div class="lock-note">下注後公開題目，唔可改注。注碼逾 HK$5,000 後每翻一倍，難度升一級專家；All in 直接終極專家級。未答滿 10 題離開：HK$200。</div>
     </div>
     <div class="panel stage" id="stage"></div>
     <div class="result" id="result" aria-live="polite"></div>
@@ -561,6 +563,27 @@ var CHOOSE_FEE_BASE=500,LEAVE_FEE=200,DRAW_FEE=100,FREE_DRAWS=3,SESSION_QUESTION
 /* 付費揀科遞增收費：第1次 HK$500、第2次 HK$1,000、第3次 HK$1,500，如此類推（成局累計，重開重置） */
 function chooseFee(){var n=(typeof S!=="undefined"&&S&&S.chooseCount)?S.chooseCount:0;return CHOOSE_FEE_BASE*(n+1)}
 var curLevel=1;
+/* ===== 注碼難度：注碼逾 HK$5,000 後，注碼每翻一倍難度升一級（幾何級上升）=====
+   HK$5,001–10,000 專家級 I、10,001–20,000 專家級 II、20,001–40,000 專家級 III，如此類推，
+   全部高過大專（level 4）；All in 無論金額直接跳到終極專家級（level 12 起，
+   若注碼本身已推到更高級數就再高一級），難過任何可揀程度。
+   專家級同時縮短答題時間、收窄年份／數值干擾項距離，唔係只改標籤。
+   賠率仍然按所揀程度計（大注唔會換到更高賠率，只會換到更難嘅題）。 */
+var STAKE_EXPERT_THRESHOLD=5000;
+function romanNum(n){var t=[[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]],out="";t.forEach(function(x){while(n>=x[0]){out+=x[1];n-=x[0]}});return out||"I"}
+function stakeTier(bet){return bet<=STAKE_EXPERT_THRESHOLD?0:Math.ceil(Math.log(bet/STAKE_EXPERT_THRESHOLD)/Math.LN2)}
+function difficultyForBet(bet,chosenLevel,isAllIn){
+  var tier=stakeTier(bet),eff=chosenLevel;
+  if(tier>0)eff=Math.max(eff,4+tier);
+  if(isAllIn)eff=Math.max(12,eff+1);
+  var expertTier=Math.max(0,eff-4);
+  var secs=eff<=4?LEVELS[chosenLevel].time:Math.max(12,27-2*expertTier);
+  var enLevels=["Primary P1-P3","Primary P4-P6","Junior Secondary","Senior Secondary (HKDSE)","Tertiary"];
+  return {bet:bet,chosenLevel:chosenLevel,eff:eff,tier:tier,expertTier:expertTier,isAllIn:!!isAllIn,secs:secs,
+    label:eff<=4?LEVELS[eff].name:(isAllIn?"終極專家級（All in）":"專家級 "+romanNum(expertTier)),
+    enLabel:eff<=4?enLevels[eff]:(isAllIn?"Ultimate Expert (All in)":"Expert "+romanNum(expertTier)),
+    nextThreshold:STAKE_EXPERT_THRESHOLD*Math.pow(2,Math.max(tier,0))};
+}
 function rows(s){return s.trim().split("\n").map(function(l){return l.split("|")})}
 function uniq(a){var o=[],seen={};a.forEach(function(x){if(x!==undefined&&x!==null&&x!==""&&!seen[x]){seen[x]=1;o.push(x)}});return o}
 function sampleN(arr,n,filter){var pool=filter?arr.filter(filter):arr.slice();return shuffle(pool).slice(0,n)}
@@ -4965,20 +4988,20 @@ function genChinese(level){
 }
 /* ================= 十四科 ================= */
 var GAMES=[
-{id:"hkhist",name:"香港歷史",cat:"香港",odds:6.0,diff:5,icon:"港",color:"#d90429",type:"quiz",count:"1,500+",hot:1,chance:"小學至大專程度",desc:"開埠、日佔、回歸：人物、條約、制度、原因影響，唔止考年份。",gen:function(l){return eventQuestion(HK_EVENTS,l,"harbour","香港歷史",HK_FACTS)}},
-{id:"hkmusic",name:"香港樂壇歷史",cat:"香港",odds:6.0,diff:5,icon:"樂",color:"#ff2e88",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"按程度分級：小學識歌手金曲、初中樂壇歷史同詞曲編監、高中粵語協音同社會語境、大專產業同文化研究。",gen:genMusic},
-{id:"hkmap",name:"香港地圖",cat:"香港",odds:6.0,diff:5,icon:"圖",color:"#00b8a9",type:"quiz",count:"2,500+",hot:1,chance:"小學至大專程度",desc:"十八區地標、鄰近地區、港鐵站序、轉車規劃同方位，選項全部係相近地區同附近車站，唔靠排除法。",gen:genMap},
-{id:"hkfilm",name:"香港電影",cat:"香港",odds:6.0,diff:5,icon:"影",color:"#e84393",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專程度",desc:"按程度分級：小學識角色巨星、初中港片史同視聽語言、高中類型美學同作者論、大專產業理論同跨文化研究。",gen:genFilm},
-{id:"worldhist",name:"世界歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"世",color:"#3867d6",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"奧運、工業革命、兩次大戰、登月：人物、制度、導火線同影響。",gen:function(l){return eventQuestion(WORLD_EVENTS,l,"globe","世界歷史",WORLD_FACTS)}},
-{id:"chinahist",name:"中國歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"中",color:"#e84118",type:"quiz",count:"1,800+",chance:"小學至大專程度",desc:"夏商周到改革開放：朝代、制度、改革、戰爭同科技文化。",gen:function(l){return eventQuestion(CHINA_EVENTS,l,"palace","中國歷史",CHINA_FACTS)}},
-{id:"figures",name:"歷史人物功績",cat:"歷史人物",odds:6.0,diff:5,icon:"人",color:"#8854d0",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"孔子、牛頓、居里夫人、袁隆平……邊位做過咩功績，邊位出生得早。",gen:genFigures},
-{id:"math",name:"數學",cat:"語文數學",odds:6.0,diff:5,icon:"數",color:"#f7b731",type:"quiz",count:"10,000+",hot:1,chance:"小學至大專程度",desc:"按課程分級：小學運算度量、初中代數幾何概率、高中函數圓排列組合同 M1/M2、大專微積分線代統計。",gen:genMath},
-{id:"english",name:"英文",cat:"語文數學",odds:6.0,diff:5,icon:"英",color:"#2d98da",type:"quiz",count:"4,000+",chance:"小學至大專程度",desc:"全英文提問同作答：小學詞彙文法、初中時態被動條件句、高中倒裝分詞同語氣推斷、大專學術英語，另加英文文言文（古英文／莎士比亞）。",gen:genEnglish},
-{id:"chinese",name:"中文",cat:"語文數學",odds:6.0,diff:5,icon:"文",color:"#c0392b",type:"quiz",count:"1,000+",hot:1,chance:"小學至大專程度",desc:"量詞配對、成語填空、修辭反問、文言文、名句出處，去到大專學術中文、語域同邏輯謬誤情境。",gen:genChinese},
-{id:"physics",name:"物理",cat:"科學科技",odds:6.0,diff:5,icon:"物",color:"#6c5ce7",type:"quiz",count:"3,000+",chance:"小學至大專程度",desc:"速度、電路、波動、力學、能量同半衰期，大專程度加圓周運動同電容器。",gen:genPhysics},
-{id:"biology",name:"生物",cat:"科學科技",odds:6.0,diff:5,icon:"生",color:"#20bf6b",type:"quiz",count:"2,000+",chance:"小學至大專程度",desc:"動物分類、人體器官、細胞、食物鏈、遺傳概率同 DNA 轉錄。",gen:genBiology},
-{id:"chemistry",name:"化學",cat:"科學科技",odds:6.0,diff:5,icon:"化",color:"#fa8231",type:"quiz",count:"1,500+",chance:"小學至大專程度",desc:"元素符號、化合物、酸鹼 pH 計算、氧化數、電子排佈同摩爾計算。",gen:genChemistry},
-{id:"computer",name:"電腦",cat:"科學科技",odds:6.0,diff:5,icon:"腦",color:"#00a8ff",type:"quiz",count:"3,000+",chance:"小學至大專程度",desc:"硬件功能、檔案類型、進制換算、邏輯閘，大專程度加複雜度同子網計算。",gen:genComputer}
+{id:"hkhist",name:"香港歷史",cat:"香港",odds:6.0,diff:5,icon:"港",color:"#d90429",type:"quiz",count:"1,500+",hot:1,chance:"小學至大專 · 大注專家級",desc:"開埠、日佔、回歸：人物、條約、制度、原因影響，唔止考年份。",gen:function(l){return eventQuestion(HK_EVENTS,l,"harbour","香港歷史",HK_FACTS)}},
+{id:"hkmusic",name:"香港樂壇歷史",cat:"香港",odds:6.0,diff:5,icon:"樂",color:"#ff2e88",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專 · 大注專家級",desc:"按程度分級：小學識歌手金曲、初中樂壇歷史同詞曲編監、高中粵語協音同社會語境、大專產業同文化研究。",gen:genMusic},
+{id:"hkmap",name:"香港地圖",cat:"香港",odds:6.0,diff:5,icon:"圖",color:"#00b8a9",type:"quiz",count:"2,500+",hot:1,chance:"小學至大專 · 大注專家級",desc:"十八區地標、鄰近地區、港鐵站序、轉車規劃同方位，選項全部係相近地區同附近車站，唔靠排除法。",gen:genMap},
+{id:"hkfilm",name:"香港電影",cat:"香港",odds:6.0,diff:5,icon:"影",color:"#e84393",type:"quiz",count:"3,500+",hot:1,chance:"小學至大專 · 大注專家級",desc:"按程度分級：小學識角色巨星、初中港片史同視聽語言、高中類型美學同作者論、大專產業理論同跨文化研究。",gen:genFilm},
+{id:"worldhist",name:"世界歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"世",color:"#3867d6",type:"quiz",count:"1,800+",chance:"小學至大專 · 大注專家級",desc:"奧運、工業革命、兩次大戰、登月：人物、制度、導火線同影響。",gen:function(l){return eventQuestion(WORLD_EVENTS,l,"globe","世界歷史",WORLD_FACTS)}},
+{id:"chinahist",name:"中國歷史",cat:"歷史人物",odds:6.0,diff:5,icon:"中",color:"#e84118",type:"quiz",count:"1,800+",chance:"小學至大專 · 大注專家級",desc:"夏商周到改革開放：朝代、制度、改革、戰爭同科技文化。",gen:function(l){return eventQuestion(CHINA_EVENTS,l,"palace","中國歷史",CHINA_FACTS)}},
+{id:"figures",name:"歷史人物功績",cat:"歷史人物",odds:6.0,diff:5,icon:"人",color:"#8854d0",type:"quiz",count:"2,000+",chance:"小學至大專 · 大注專家級",desc:"孔子、牛頓、居里夫人、袁隆平……邊位做過咩功績，邊位出生得早。",gen:genFigures},
+{id:"math",name:"數學",cat:"語文數學",odds:6.0,diff:5,icon:"數",color:"#f7b731",type:"quiz",count:"10,000+",hot:1,chance:"小學至大專 · 大注專家級",desc:"按課程分級：小學運算度量、初中代數幾何概率、高中函數圓排列組合同 M1/M2、大專微積分線代統計。",gen:genMath},
+{id:"english",name:"英文",cat:"語文數學",odds:6.0,diff:5,icon:"英",color:"#2d98da",type:"quiz",count:"4,000+",chance:"小學至大專 · 大注專家級",desc:"全英文提問同作答：小學詞彙文法、初中時態被動條件句、高中倒裝分詞同語氣推斷、大專學術英語，另加英文文言文（古英文／莎士比亞）。",gen:genEnglish},
+{id:"chinese",name:"中文",cat:"語文數學",odds:6.0,diff:5,icon:"文",color:"#c0392b",type:"quiz",count:"1,000+",hot:1,chance:"小學至大專 · 大注專家級",desc:"量詞配對、成語填空、修辭反問、文言文、名句出處，去到大專學術中文、語域同邏輯謬誤情境。",gen:genChinese},
+{id:"physics",name:"物理",cat:"科學科技",odds:6.0,diff:5,icon:"物",color:"#6c5ce7",type:"quiz",count:"3,000+",chance:"小學至大專 · 大注專家級",desc:"速度、電路、波動、力學、能量同半衰期，大專程度加圓周運動同電容器。",gen:genPhysics},
+{id:"biology",name:"生物",cat:"科學科技",odds:6.0,diff:5,icon:"生",color:"#20bf6b",type:"quiz",count:"2,000+",chance:"小學至大專 · 大注專家級",desc:"動物分類、人體器官、細胞、食物鏈、遺傳概率同 DNA 轉錄。",gen:genBiology},
+{id:"chemistry",name:"化學",cat:"科學科技",odds:6.0,diff:5,icon:"化",color:"#fa8231",type:"quiz",count:"1,500+",chance:"小學至大專 · 大注專家級",desc:"元素符號、化合物、酸鹼 pH 計算、氧化數、電子排佈同摩爾計算。",gen:genChemistry},
+{id:"computer",name:"電腦",cat:"科學科技",odds:6.0,diff:5,icon:"腦",color:"#00a8ff",type:"quiz",count:"3,000+",chance:"小學至大專 · 大注專家級",desc:"硬件功能、檔案類型、進制換算、邏輯閘，大專程度加複雜度同子網計算。",gen:genComputer}
 ];
 var CATS=["全部","香港","歷史人物","語文數學","科學科技"];
 var usedQuestions={};
@@ -5039,6 +5062,597 @@ function questionTypeKey(item){
   if(t&&!/:(bank|fact)$/.test(t))return t;
   return t+"|"+questionSignature(item.q);
 }
+/* ================= 專家級題目（注碼逾 HK$5,000／All in） =================
+   eff 5 起係專家級 I、II、III……（tier = eff-4），All in 係 eff 12 起嘅終極專家級。
+   難度隨 tier 幾何收窄：時序題嘅年份跨度每級減半、年份干擾項由 ±5 收窄到 ±1、
+   計算題步數同數值規模隨級上升、答題時間同步縮短（見 difficultyForBet）。 */
+function expertSpan(tier,base){return Math.max(6,Math.round(base/Math.pow(2,tier-1)))}
+function yearDsTier(y,tier){
+  var offs=tier<=1?[2,-2,5]:tier===2?[1,-2,3]:[1,-1,2];
+  return offs.map(function(o){return fmtYear(y+o)});
+}
+function tightNumDs(ans,unit){
+  unit=unit||"";
+  var vals=ans-1>0?[ans+1,ans-1,ans+2]:[ans+1,ans+2,ans+3];
+  return vals.map(function(v){return v+unit});
+}
+function closeWindow(items,keyFn,span){
+  var sorted=items.slice().sort(function(a,b){return keyFn(a)-keyFn(b)});
+  var starts=shuffle(sorted.map(function(_,i){return i}));
+  for(var s=0;s<starts.length;s++){
+    var out=[],seen={};
+    for(var i=starts[s];i<sorted.length&&out.length<4;i++){
+      var k=keyFn(sorted[i]);
+      if(out.length&&k-keyFn(out[0])>span)break;
+      if(seen[k])continue;
+      seen[k]=1;out.push(sorted[i]);
+    }
+    if(out.length===4)return out;
+  }
+  return null;
+}
+function expertOrderQ(items,keyFn,nameFn,span,unitLabel,art,label,tag){
+  var four=closeWindow(items,keyFn,span);
+  if(!four)return null;
+  var earliest=Math.random()<.5;
+  var sorted=four.slice().sort(function(a,b){return keyFn(a)-keyFn(b)});
+  var ans=earliest?sorted[0]:sorted[3];
+  TYPE_TAG=tag;
+  return makeQ(unitLabel+(earliest?"早":"遲")+"？（四項相隔唔夠 "+span+" 年）",
+    nameFn(ans),four.filter(function(x){return x!==ans}).map(nameFn),
+    "時序："+sorted.map(function(x){return nameFn(x)+"（"+fmtYear(keyFn(x))+"）"}).join(" → ")+"。",
+    art,label);
+}
+function expertBetweenQ(items,keyFn,nameFn,span,art,label,tag){
+  for(var t=0;t<120;t++){
+    var a=pick(items),b=pick(items),diff=Math.abs(keyFn(a)-keyFn(b));
+    if(a===b||diff<3||diff>span)continue;
+    TYPE_TAG=tag;
+    return makeQ(nameFn(a)+"同"+nameFn(b)+"相隔幾多年？",diff+" 年",tightNumDs(diff," 年"),
+      nameFn(a)+"係"+fmtYear(keyFn(a))+"，"+nameFn(b)+"係"+fmtYear(keyFn(b))+"，相隔 "+diff+" 年。",
+      art,label);
+  }
+  return null;
+}
+function expertHist(events,facts,label,art,tier){
+  var span=expertSpan(tier,64);
+  var type=pick(["fact","fact","exactYear","exactYear","order","between","eventYear","beforeAfter"]);
+  if(type==="fact"){
+    var hard=facts.filter(function(f){return f.min>=4});
+    if(hard.length){
+      var fc=pick(hard);TYPE_TAG="hist:expertFact";
+      return makeQ(fc.q,fc.a,fc.ds,fc.note,fc.art,label+" · 專家級 · "+fc.topic);
+    }
+  }
+  if(type==="order"){
+    var oq=expertOrderQ(events,function(e){return e.y},function(e){return e.t},span,"以下邊件事發生得最",art,label+" · 專家級時序","hist:expertOrder");
+    if(oq)return oq;
+  }
+  if(type==="between"){
+    var bq=expertBetweenQ(events,function(e){return e.y},function(e){return "「"+e.t+"」"},Math.max(12,span),art,label+" · 專家級時序","hist:expertBetween");
+    if(bq)return bq;
+  }
+  if(type==="eventYear"){
+    for(var t=0;t<80;t++){
+      var e=pick(events);
+      var near=events.filter(function(x){return x.y!==e.y&&Math.abs(x.y-e.y)<=span});
+      if(near.length<3)continue;
+      TYPE_TAG="hist:expertEventYear";
+      return makeQ(fmtYear(e.y)+"發生咗邊件事？（干擾項全部喺 "+span+" 年之內）",e.t,
+        sampleN(near,3).map(function(x){return x.t}),
+        e.t+"發生於"+fmtYear(e.y)+"。",art,label+" · 專家級時序");
+    }
+  }
+  if(type==="beforeAfter"){
+    for(var t2=0;t2<80;t2++){
+      var e2=pick(events),before=Math.random()<.5;
+      var good=events.filter(function(x){return (before?x.y<e2.y:x.y>e2.y)&&Math.abs(x.y-e2.y)<=span});
+      var bad=events.filter(function(x){return (before?x.y>e2.y:x.y<e2.y)&&Math.abs(x.y-e2.y)<=span});
+      if(!good.length||bad.length<3)continue;
+      var c=pick(good);TYPE_TAG="hist:expertBeforeAfter";
+      return makeQ("以下邊件事喺「"+e2.t+"」之"+(before?"前":"後")+"發生？（四項相隔唔夠 "+span+" 年）",c.t,
+        sampleN(bad,3).map(function(x){return x.t}),
+        c.t+"發生於"+fmtYear(c.y)+"，「"+e2.t+"」發生於"+fmtYear(e2.y)+"。",art,label+" · 專家級時序");
+    }
+  }
+  var pool=tier>=2?events.filter(function(e){return !e.fame}):events;
+  var fe=pick(pool.length?pool:events);TYPE_TAG="hist:expertYear";
+  return makeQ("「"+fe.t+"」發生於邊一年？",fmtYear(fe.y),yearDsTier(fe.y,tier),
+    fe.t+"發生於"+fmtYear(fe.y)+"。",fe.art,label+" · 專家級年份");
+}
+function expertMusic(tier){
+  var span=expertSpan(tier,16),type=pick(["bank","bank","exactYear","order","between","lyricist","awardYear","lyrics"]);
+  if(type==="bank"){TYPE_TAG="music:expertBank";return bankQ(MUS_BANK4,pick(["vinyl","stage","mic"]),"香港流行音樂 · 專家級")}
+  if(type==="order"){
+    var oq=expertOrderQ(SONGS,function(s){return s.y},function(s){return "《"+s.title+"》"},span,"以下邊首歌推出得最","vinyl","香港流行音樂 · 專家級時序","music:expertOrder");
+    if(oq)return oq;
+  }
+  if(type==="between"){
+    var bq=expertBetweenQ(SONGS,function(s){return s.y},function(s){return "《"+s.title+"》"},Math.max(8,span),"vinyl","香港流行音樂 · 專家級時序","music:expertBetween");
+    if(bq)return bq;
+  }
+  if(type==="lyricist"){
+    var L=pick(LYRICISTS),lyricists=uniq(LYRICISTS.map(function(x){return x.lyricist}));
+    TYPE_TAG="music:expertLyricist";
+    return makeQ("《"+L.title+"》（"+L.singer+"主唱）係邊位填詞人嘅作品？",L.lyricist,
+      othersOf(lyricists,L.lyricist,3),"《"+L.title+"》由"+L.lyricist+"填詞，"+L.singer+"主唱。",
+      "mic","香港流行音樂 · 專家級填詞人");
+  }
+  if(type==="awardYear"){
+    var aw=pick(MUSIC_AWARDS.filter(function(x){return x.work}));TYPE_TAG="music:expertAwardYear";
+    return makeQ(aw.who+"憑《"+aw.work+"》喺邊一年攞到"+aw.award+"？",aw.y+"年",yearDsTier(aw.y,tier),
+      aw.who+"憑《"+aw.work+"》於"+aw.y+"年攞到"+aw.award+"。","stage","香港流行音樂 · 專家級獎項");
+  }
+  if(type==="lyrics"){
+    var ly=pick(LYRICS);
+    var same=uniq(LYRICS.filter(function(x){return x.singer===ly.singer&&x.title!==ly.title}).map(function(x){return x.title}));
+    var titles=uniq(LYRICS.map(function(x){return x.title}));TYPE_TAG="music:expertLyrics";
+    return makeQ("「"+ly.line+"」係邊一首歌嘅歌詞？","《"+ly.title+"》",
+      (same.length>=3?sampleN(same,3):othersOf(titles,ly.title,3)).map(function(t){return "《"+t+"》"}),
+      "呢句出自"+ly.singer+"嘅《"+ly.title+"》。","mic","香港流行音樂 · 專家級歌詞");
+  }
+  var pool=tier>=2?SONGS.filter(function(s){return !s.fame}):SONGS,s=pick(pool);TYPE_TAG="music:expertYear";
+  return makeQ(s.singer+"嘅《"+s.title+"》於邊一年推出？",s.y+"年",yearDsTier(s.y,tier),
+    "《"+s.title+"》於"+s.y+"年推出。","vinyl","香港流行音樂 · 專家級年份");
+}
+function expertFilm(tier){
+  var span=expertSpan(tier,16),type=pick(["bank","bank","exactYear","order","between","awardYear","cast","directorYear"]);
+  if(type==="bank"){TYPE_TAG="film:expertBank";return bankQ(FIL_BANK4,"film","香港電影 · 專家級")}
+  if(type==="order"){
+    var oq=expertOrderQ(FILMS,function(f){return f.y},function(f){return "《"+f.title+"》"},span,"以下邊套戲上映得最","film","香港電影 · 專家級時序","film:expertOrder");
+    if(oq)return oq;
+  }
+  if(type==="between"){
+    var bq=expertBetweenQ(FILMS,function(f){return f.y},function(f){return "《"+f.title+"》"},Math.max(8,span),"film","香港電影 · 專家級時序","film:expertBetween");
+    if(bq)return bq;
+  }
+  if(type==="awardYear"){
+    var aw=pick(FILM_AWARDS);TYPE_TAG="film:expertAwardYear";
+    return makeQ("《"+aw.film+"》喺邊一年攞到"+aw.award+(aw.winner?"（"+aw.winner+"）":"")+"？",
+      aw.y+"年",yearDsTier(aw.y,tier),
+      "《"+aw.film+"》於"+aw.y+"年攞到"+aw.award+"。","film","香港電影 · 專家級獎項");
+  }
+  if(type==="cast"){
+    var c=pick(FILM_CAST);
+    var sameFilm=uniq(FILM_CAST.filter(function(x){return x.film===c.film&&x.actor!==c.actor}).map(function(x){return x.actor}));
+    var actors=uniq(FILM_CAST.map(function(x){return x.actor}));TYPE_TAG="film:expertCast";
+    return makeQ("《"+c.film+"》入面，邊位飾演「"+c.role+"」？",c.actor,
+      sameFilm.length>=3?sampleN(sameFilm,3):othersOf(actors,c.actor,3),
+      c.actor+"喺《"+c.film+"》飾演"+c.role+"。","film","香港電影 · 專家級角色");
+  }
+  if(type==="directorYear"){
+    var f=pick(FILMS);
+    var sameDir=FILMS.filter(function(x){return x.director===f.director&&x.title!==f.title});
+    var near=FILMS.filter(function(x){return x.title!==f.title&&Math.abs(x.y-f.y)<=span});
+    var ds=sampleN(sameDir.length>=3?sameDir:near,3).map(function(x){return "《"+x.title+"》"});
+    if(ds.length===3){TYPE_TAG="film:expertDirectorYear";
+      return makeQ("以下邊套係"+f.director+"執導、"+f.y+"年上映嘅電影？","《"+f.title+"》",ds,
+        "《"+f.title+"》由"+f.director+"執導，"+f.y+"年上映。","film","香港電影 · 專家級導演年份");}
+  }
+  var pool=tier>=2?FILMS.filter(function(x){return !x.fame}):FILMS,ff=pick(pool);TYPE_TAG="film:expertYear";
+  return makeQ("《"+ff.title+"》（"+ff.director+"執導）於邊一年上映？",ff.y+"年",yearDsTier(ff.y,tier),
+    "《"+ff.title+"》於"+ff.y+"年上映。","film","香港電影 · 專家級年份");
+}
+function expertFigures(tier){
+  var span=expertSpan(tier,80),type=pick(["birthYear","birthYear","order","between","deed","whoDid"]);
+  if(type==="order"){
+    var oq=expertOrderQ(FIGURES,function(f){return f.birth},function(f){return f.name},span,"以下邊位人物出生得最","portrait","歷史人物 · 專家級時序","figures:expertOrder");
+    if(oq)return oq;
+  }
+  if(type==="between"){
+    var bq=expertBetweenQ(FIGURES,function(f){return f.birth},function(f){return f.name},Math.max(20,span),"portrait","歷史人物 · 專家級時序","figures:expertBetween");
+    if(bq)return bq;
+  }
+  var f=pick(FIGURES);
+  var sameField=FIGURES.filter(function(x){return x!==f&&x.field===f.field});
+  var nearEra=FIGURES.filter(function(x){return x!==f&&Math.abs(x.birth-f.birth)<=Math.max(60,span)});
+  if(type==="deed"){
+    var ds=sampleN(sameField.length>=3?sameField:(nearEra.length>=3?nearEra:FIGURES.filter(function(x){return x!==f})),3)
+      .map(function(x){return x.deed});TYPE_TAG="figures:expertDeed";
+    return makeQ(f.name+"（"+f.field+"）最主要嘅功績係咩？",f.deed,ds,
+      f.name+"嘅功績係："+f.deed+"。",fieldArt(f.field),"歷史人物 · 專家級");
+  }
+  if(type==="whoDid"){
+    var ds2=sampleN(sameField.length>=3?sameField:(nearEra.length>=3?nearEra:FIGURES.filter(function(x){return x!==f})),3)
+      .map(function(x){return x.name});TYPE_TAG="figures:expertWhoDid";
+    return makeQ("邊位人物嘅功績係「"+f.deed+"」？",f.name,ds2,
+      f.name+"嘅功績係："+f.deed+"。",fieldArt(f.field),"歷史人物 · 專家級");
+  }
+  TYPE_TAG="figures:expertBirthYear";
+  return makeQ(f.name+"出生於邊一年？",fmtYear(f.birth),yearDsTier(f.birth,tier),
+    f.name+"出生於"+fmtYear(f.birth)+"。","portrait","歷史人物 · 專家級年份");
+}
+var MTR_GRAPH=null;
+function mtrDistance(from,to){
+  if(!MTR_GRAPH){
+    MTR_GRAPH={};
+    MTR_LINES.forEach(function(l){
+      l.st.forEach(function(st,i){
+        if(!MTR_GRAPH[st])MTR_GRAPH[st]=[];
+        if(i>0)MTR_GRAPH[st].push(l.st[i-1]);
+        if(i<l.st.length-1)MTR_GRAPH[st].push(l.st[i+1]);
+      });
+    });
+  }
+  var dist={},queue=[from];dist[from]=0;
+  while(queue.length){
+    var cur=queue.shift();
+    if(cur===to)return dist[cur];
+    (MTR_GRAPH[cur]||[]).forEach(function(nx){
+      if(dist[nx]===undefined){dist[nx]=dist[cur]+1;queue.push(nx)}
+    });
+  }
+  return -1;
+}
+function expertMap(tier){
+  var type=pick(["route","route","direction","landmarkDistrict","stationDistrict","interchange"]);
+  if(type==="route"){
+    var stations=Object.keys(MTR_GRAPH||{});mtrDistance("中環","中環");stations=Object.keys(MTR_GRAPH);
+    var minD=6+tier*2;
+    for(var t=0;t<200;t++){
+      var a=pick(stations),b=pick(stations);
+      if(a===b)continue;
+      var shared=linesOfStation(a).some(function(l){return l.st.indexOf(b)>=0});
+      if(shared)continue; /* 要轉車先計專家級 */
+      var d=mtrDistance(a,b);
+      if(d<minD)continue;
+      TYPE_TAG="map:expertRoute";
+      return makeQ("由「"+a+"」站乘港鐵去「"+b+"」站（要轉車），最短路線要經過幾多個站距？",
+        d+" 個站",tightNumDs(d," 個站"),
+        a+" → "+b+" 最短路線共 "+d+" 個站距。","train","香港地圖 · 專家級轉車路線");
+    }
+  }
+  if(type==="direction"){
+    var base=pick(DISTRICTS);
+    var cluster=[base].concat(nearDistricts(base).slice(0,3));
+    var dir=pick(["北","南","東","西"]);
+    var sorted=cluster.slice().sort(function(x,y){
+      return dir==="北"?y.lat-x.lat:dir==="南"?x.lat-y.lat:dir==="東"?y.lon-x.lon:x.lon-y.lon});
+    var key=dir==="北"||dir==="南"?"lat":"lon";
+    if(sorted[0][key]!==sorted[1][key]){TYPE_TAG="map:expertDirection";
+      return makeQ("以下四區地理上好接近，邊一區位於最"+dir+"面？",sorted[0].name,
+        cluster.filter(function(x){return x!==sorted[0]}).map(function(x){return x.name}),
+        "四區之中，"+sorted[0].name+"最"+dir+"。","compass","香港地圖 · 專家級方位");}
+  }
+  if(type==="landmarkDistrict"){
+    var lm=pick(LANDMARKS),d=districtOf(lm.district);TYPE_TAG="map:expertLandmark";
+    return makeQ("「"+lm.name+"」位於邊一區？（干擾項係最接近嘅區）",lm.district,
+      nearDistricts(d).slice(0,3).map(function(x){return x.name}),
+      lm.name+"位於"+lm.district+"（"+d.region+"）。",lm.art,"香港地圖 · 專家級地標");
+  }
+  if(type==="stationDistrict"){
+    var sd=pick(STATION_DISTRICT),dd=districtOf(sd.district);TYPE_TAG="map:expertStationDistrict";
+    return makeQ("「"+sd.st+"」站位於邊一區？（干擾項係最接近嘅區）",sd.district,
+      nearDistricts(dd).slice(0,3).map(function(x){return x.name}),
+      sd.st+"站位於"+sd.district+"。","train","香港地圖 · 專家級車站");
+  }
+  var inter=interchangeStations().filter(function(st){return linesOfStation(st).length>=2});
+  var st=pick(inter),lines=linesOfStation(st).map(function(l){return l.name});
+  var pair=lines.slice(0,2).sort().join("＋");
+  var allLines=MTR_LINES.map(function(l){return l.name});
+  var ds=[],guard=0;
+  while(ds.length<3&&guard<60){guard++;
+    var cand=sampleN(allLines,2).sort().join("＋");
+    if(cand!==pair&&ds.indexOf(cand)<0)ds.push(cand);
+  }
+  TYPE_TAG="map:expertInterchange";
+  return makeQ("「"+st+"」站係邊兩條港鐵線嘅轉車站？",pair,ds,
+    st+"站可以轉乘"+pair.replace("＋","同")+"。","train","香港地圖 · 專家級轉車站");
+}
+function expertMath(tier){
+  var k=Math.min(tier,6),a,b,c,d,ans,type=pick(["det3","integral","derivProduct","bayes","eigenTri","limit","geomInf","matrixMul","modular","committee"]);
+  TYPE_TAG="math:expert"+type;
+  if(type==="det3"){
+    a=ri(1,2+k);b=ri(1,3);c=ri(1,3);d=ri(1,2+k);var e=ri(1,3),f=ri(0,2),g=ri(0,2),h=ri(1,3),i2=ri(1,2+k);
+    ans=a*(e*i2-f*h)-b*(d*i2-f*g)+c*(d*h-e*g);
+    return makeQ("三階行列式 | "+a+" "+b+" "+c+" ; "+d+" "+e+" "+f+" ; "+g+" "+h+" "+i2+" | 嘅值係？",
+      String(ans),tightNumDs(ans).concat([String(-ans)]).filter(function(x){return x!==String(ans)}).slice(0,3),
+      "按第一行展開，行列式 = "+ans+"。","chart","數學 · 專家級線性代數");
+  }
+  if(type==="integral"){
+    a=pick([2,3,4]);b=ri(1,3+k);c=ri(1,4);
+    ans=a*a*a+b*a*a/2+c*a;
+    var ansTxt=Number.isInteger(ans)?String(ans):String(ans);
+    return makeQ("定積分 ∫₀^"+a+" (3x² + "+b+"x + "+c+") dx 嘅值係？",ansTxt,
+      [ans+2,ans-2,ans+5].map(String),
+      "原函數係 x³ + "+b+"x²/2 + "+c+"x，代入上限 "+a+" 得 "+ansTxt+"。","chart","數學 · 專家級微積分");
+  }
+  if(type==="derivProduct"){
+    a=ri(2,3+k);b=ri(1,4);c=ri(2,4);
+    /* f=(ax+b)(x²+c)，f'(x)=a(x²+c)+(ax+b)(2x)，x=1 */
+    ans=a*(1+c)+(a+b)*2;
+    return makeQ("若 f(x) = ("+a+"x + "+b+")(x² + "+c+")，f′(1) 嘅值係？",String(ans),tightNumDs(ans),
+      "乘積法則：f′(x) = "+a+"(x²+"+c+") + ("+a+"x+"+b+")(2x)，f′(1) = "+ans+"。","chart","數學 · 專家級微積分");
+  }
+  if(type==="bayes"){
+    var cases=[[1,90,10],[2,80,20],[5,90,5],[10,80,10]];
+    var cs=pick(cases),prior=cs[0],sens=cs[1],fpr=cs[2];
+    var num=prior*sens,den=num+(100-prior)*fpr;
+    var pct=Math.round(num/den*1000)/10;
+    return makeQ("某病患病率 "+prior+"%，檢測敏感度 "+sens+"%、假陽性率 "+fpr+"%。檢測陽性者真係患病嘅概率約係？",
+      pct+"%",[Math.round((pct+8)*10)/10+"%",Math.round(Math.max(0.1,pct-5)*10)/10+"%",sens+"%"],
+      "貝葉斯定理："+prior+"%×"+sens+"% ÷ ("+prior+"%×"+sens+"% + "+(100-prior)+"%×"+fpr+"%) ≈ "+pct+"%。",
+      "chart","數學 · 專家級統計推論");
+  }
+  if(type==="eigenTri"){
+    a=ri(2,4+k);b=ri(5,7+k);c=ri(8,10+k);if(a===b||b===c)return expertMath(tier);
+    return makeQ("上三角矩陣 [[ "+a+", 2, 1 ], [ 0, "+b+", 3 ], [ 0, 0, "+c+" ]] 嘅特徵值係？",
+      a+"、"+b+"、"+c,[String(a+b)+"、"+b+"、"+c,a+"、"+String(b+1)+"、"+c,"0、0、0"],
+      "三角矩陣嘅特徵值就係對角元素 "+a+"、"+b+"、"+c+"。","chart","數學 · 專家級線性代數");
+  }
+  if(type==="limit"){
+    a=ri(2,4+k);b=ri(1,5);ans=2*a;
+    return makeQ("極限 lim(x→"+a+") (x² − "+(a*a)+")/(x − "+a+") 嘅值係？",String(ans),tightNumDs(ans),
+      "分子因式分解為 (x−"+a+")(x+"+a+")，約去後代入 x="+a+" 得 "+ans+"。","chart","數學 · 專家級微積分");
+  }
+  if(type==="geomInf"){
+    a=pick([2,3,4,6]);b=pick([2,3,4]);
+    var sum=a*b/(b-1),sumTxt=Number.isInteger(sum)?String(sum):(a*b)+"/"+(b-1);
+    return makeQ("無窮等比級數 "+a+" + "+a+"/"+b+" + "+a+"/"+(b*b)+" + … 嘅和係？",sumTxt,
+      uniq([String(a*b+1),String(a+2),String(a*b/(b+1)),String(a)]).filter(function(x){return x!==sumTxt}).slice(0,3),
+      "公比 1/"+b+"，和 = "+a+" ÷ (1 − 1/"+b+") = "+sumTxt+"。","chart","數學 · 專家級級數");
+  }
+  if(type==="matrixMul"){
+    a=ri(1,2+k);b=ri(1,4);c=ri(1,4);d=ri(1,2+k);var e2=ri(1,4),f2=ri(1,4);
+    ans=a*e2+b*f2;
+    return makeQ("矩陣 [[ "+a+", "+b+" ], [ "+c+", "+d+" ]] 乘以向量 ("+e2+", "+f2+")，結果第一個分量係？",
+      String(ans),tightNumDs(ans),
+      a+"×"+e2+" + "+b+"×"+f2+" = "+ans+"。","chart","數學 · 專家級線性代數");
+  }
+  if(type==="modular"){
+    a=pick([2,3,5,7]);b=ri(6,10+k*2);c=pick([5,7,9,11]);
+    ans=1;for(var i3=0;i3<b;i3++)ans=(ans*a)%c;
+    return makeQ(a+"^"+b+" 除以 "+c+" 嘅餘數係？",String(ans),
+      uniq([(ans+1)%c,(ans+2)%c,(ans+c-1)%c]).filter(function(x){return x!==ans}).map(String),
+      "逐次取模："+a+"^"+b+" ≡ "+ans+" (mod "+c+")。","balance","數學 · 專家級離散數學");
+  }
+  a=ri(6,8+k);b=3;
+  ans=a*(a-1)*(a-2)/6;
+  return makeQ("由 "+a+" 人入面揀 3 人組成委員會（唔分職位），有幾多種揀法？",String(ans),tightNumDs(ans),
+    "C("+a+",3) = "+a+"×"+(a-1)+"×"+(a-2)+"÷6 = "+ans+"。","balance","數學 · 專家級組合");
+}
+function expertPhysics(tier){
+  var k=Math.min(tier,6),a,b,c,ans,type=pick(["circuit","projectile","lens","momentum","energy","wave"]);
+  TYPE_TAG="physics:expert"+type;
+  if(type==="circuit"){
+    var sets=[[6,3,12],[4,4,8],[10,10,20],[12,6,12],[20,5,20]];
+    var st=pick(sets),par=st[0]*st[1]/(st[0]+st[1]);
+    ans=st[2]/par;
+    return makeQ(st[0]+" Ω 同 "+st[1]+" Ω 電阻並聯，接上 "+st[2]+" V 電源，總電流係？",
+      ans+" A",tightNumDs(ans," A"),
+      "並聯等效電阻 = "+par+" Ω，總電流 = "+st[2]+"÷"+par+" = "+ans+" A。","circuit","物理 · 專家級電路");
+  }
+  if(type==="projectile"){
+    a=pick([10,20,30]);b=pick([3,4,5]);ans=a*b;
+    return makeQ("物體以水平速度 "+a+" m/s 拋出，飛行 "+b+" 秒後落地（唔計空氣阻力），水平射程係？",
+      ans+" m",tightNumDs(ans," m"),
+      "水平速度不變，射程 = "+a+"×"+b+" = "+ans+" m。","motion","物理 · 專家級拋體");
+  }
+  if(type==="lens"){
+    var pairs=[[10,30,15],[20,20,10],[15,30,10],[12,24,8]];
+    var pr=pick(pairs);
+    return makeQ("凸透鏡焦距 "+pr[0]+" cm，物體放喺鏡前 "+pr[1]+" cm，像距係？",
+      pr[2]+" cm",tightNumDs(pr[2]," cm"),
+      "1/f = 1/u + 1/v：1/"+pr[0]+" = 1/"+pr[1]+" + 1/v，v = "+pr[2]+" cm。","pendulum","物理 · 專家級光學");
+  }
+  if(type==="momentum"){
+    a=pick([2,3,4]);b=pick([6,8,10]);c=pick([2,4]);
+    ans=a*b/(a+c);
+    if(!Number.isInteger(ans))return expertPhysics(tier);
+    return makeQ("質量 "+a+" kg 物體以 "+b+" m/s 撞向靜止嘅 "+c+" kg 物體並黏在一起，碰撞後速度係？",
+      ans+" m/s",tightNumDs(ans," m/s"),
+      "動量守恆："+a+"×"+b+" = ("+a+"+"+c+")v，v = "+ans+" m/s。","motion","物理 · 專家級動量");
+  }
+  if(type==="energy"){
+    a=pick([1,2,5]);b=pick([4,6,10]);ans=0.5*a*b*b;
+    return makeQ("質量 "+a+" kg 物體以 "+b+" m/s 移動，動能係？",ans+" J",tightNumDs(ans," J"),
+      "動能 = ½mv² = ½×"+a+"×"+b+"² = "+ans+" J。","pendulum","物理 · 專家級能量");
+  }
+  a=pick([340,1500]);b=pick([170,340,500,750]);ans=a/b;
+  if(!Number.isInteger(ans)&&ans!==0.5)return expertPhysics(tier);
+  return makeQ("聲波速度 "+a+" m/s、頻率 "+b+" Hz，波長係？",ans+" m",
+    [ans*2+" m",(ans/2)+" m",ans*3+" m"].filter(function(x){return x!==ans+" m"}),
+    "v = fλ，λ = "+a+"÷"+b+" = "+ans+" m。","wave","物理 · 專家級波動");
+}
+function expertChemistry(tier){
+  var a,b,ans,type=pick(["phMix","titration","gasLaw","equilibrium","oxidation","moles2"]);
+  TYPE_TAG="chemistry:expert"+type;
+  if(type==="phMix"){
+    var cases=[[2,3,2.3],[1,2,1.3],[3,4,3.3]];
+    var cs=pick(cases);
+    return makeQ("將等體積 pH = "+cs[0]+" 同 pH = "+cs[1]+" 嘅強酸溶液混合，新溶液 pH 約係？",
+      String(cs[2]),[String((cs[0]+cs[1])/2),String(cs[0]),String(cs[1])],
+      "[H⁺] 平均後取 −log，pH 約 "+cs[2]+"，唔係兩個 pH 嘅平均。","flask","化學 · 專家級酸鹼");
+  }
+  if(type==="titration"){
+    a=pick([25,20,50]);b=pick([0.1,0.2,0.5]);
+    ans=a*b;
+    return makeQ(a+" mL、"+b+" mol/L 鹽酸完全中和需要幾多 mmol 氫氧化鈉？",
+      ans+" mmol",[ans*2+" mmol",(ans/2)+" mmol",ans*3+" mmol"].filter(function(x){return x!==ans+" mmol"}),
+      "HCl 摩爾數 = "+b+"×"+(a/1000)+" = "+ans+" mmol，1:1 中和。","flask","化學 · 專家級滴定");
+  }
+  if(type==="gasLaw"){
+    a=pick([2,3,4]);b=pick([300,600]);ans=a*600/b;
+    return makeQ("理想氣體體積 "+a+" L、溫度 "+b+" K；壓力不變下加熱至 600 K，新體積係？",
+      ans+" L",tightNumDs(ans," L"),
+      "查理定律 V/T 不變：新體積 = "+a+"×600÷"+b+" = "+ans+" L。","atom","化學 · 專家級氣體定律");
+  }
+  if(type==="equilibrium"){
+    a=pick([2,3,4]);ans=a*a;
+    return makeQ("反應 A ⇌ B + C，平衡時 [A] = 1 mol/L、[B] = [C] = "+a+" mol/L，平衡常數 Kc 係？",
+      String(ans),tightNumDs(ans),
+      "Kc = [B][C]/[A] = "+a+"×"+a+"÷1 = "+ans+"。","flask","化學 · 專家級平衡");
+  }
+  if(type==="oxidation"){
+    var ox=pick([["K₂Cr₂O₇ 中鉻（Cr）","+6"],["HNO₃ 中氮（N）","+5"],["SO₄²⁻ 中硫（S）","+6"],
+      ["NH₄⁺ 中氮（N）","−3"],["ClO₃⁻ 中氯（Cl）","+5"],["MnO₄⁻ 中錳（Mn）","+7"]]);
+    return makeQ(ox[0]+"嘅氧化數係？",ox[1],
+      othersOf(["+6","+5","+7","−3","+3","+2"],ox[1],3),
+      ox[0]+"嘅氧化數係 "+ox[1]+"。","atom","化學 · 專家級氧化數");
+  }
+  a=pick([2,4,5]);b=pick([250,500]);ans=a*b/1000;
+  return makeQ(b+" mL、"+a+" mol/L 溶液入面有幾多摩爾溶質？",ans+" mol",
+    [ans*2+" mol",(ans/2)+" mol",ans*3+" mol"].filter(function(x){return x!==ans+" mol"}),
+    "摩爾數 = 濃度×體積 = "+a+"×"+(b/1000)+" = "+ans+" mol。","flask","化學 · 專家級濃度");
+}
+function expertBiology(tier){
+  var type=pick(["dihybrid","chargaff","hardy2","codonSeq","growth","pedigree2"]);
+  TYPE_TAG="biology:expert"+type;
+  if(type==="dihybrid"){
+    return makeQ("雙雜合子 AaBb × AaBb（兩基因獨立分配），子代同時表現兩種顯性性狀嘅比例係？",
+      "9/16",["3/16","1/16","12/16"],
+      "每種顯性性狀概率 3/4，相乘得 9/16。","dna","生物 · 專家級遺傳");
+  }
+  if(type==="chargaff"){
+    var a=pick([20,30,40]),g=50-a/2;
+    return makeQ("某雙鏈 DNA 中腺嘌呤（A）佔 "+a+"%，鳥嘌呤（G）佔幾多？",g+"%",
+      tightNumDs(g,"%"),
+      "A = T = "+a+"%，餘下 "+(100-2*a)+"% 由 G、C 平分，G = "+g+"%。","dna","生物 · 專家級分子生物學");
+  }
+  if(type==="hardy2"){
+    var pq=pick([[0.8,0.2],[0.6,0.4],[0.9,0.1]]);
+    var rec=Math.round(pq[1]*pq[1]*100);
+    return makeQ("族群中隱性基因頻率 q = "+pq[1]+"（Hardy-Weinberg 平衡），隱性純合子（qq）頻率係？",
+      rec+"%",tightNumDs(rec,"%"),
+      "qq 頻率 = q² = "+pq[1]+"² = "+rec+"%。","ecosystem","生物 · 專家級族群遺傳");
+  }
+  if(type==="codonSeq"){
+    var seqs=[["AUGUUUUGG","甲硫氨酸－苯丙氨酸－色氨酸"],["AUGGGUAAA","甲硫氨酸－甘氨酸－賴氨酸"],
+      ["AUGCAUCCC","甲硫氨酸－組氨酸－脯氨酸"]];
+    var sq=pick(seqs);
+    return makeQ("mRNA 序列 "+sq[0]+" 翻譯出嘅氨基酸次序係？",sq[1],
+      othersOf(seqs.map(function(x){return x[1]}).concat(["苯丙氨酸－甲硫氨酸－色氨酸"]),sq[1],3),
+      sq[0]+" 按三聯體密碼子翻譯為"+sq[1]+"。","dna","生物 · 專家級翻譯");
+  }
+  if(type==="growth"){
+    var a2=pick([100,200,500]),b2=pick([3,4,5]),ans=a2*Math.pow(2,b2);
+    return makeQ("細菌每 20 分鐘分裂一次，起初有 "+a2+" 個，"+(b2*20)+" 分鐘後（唔計死亡）有幾多個？",
+      String(ans),tightNumDs(ans),
+      "分裂 "+b2+" 次："+a2+"×2^"+b2+" = "+ans+"。","ecosystem","生物 · 專家級族群增長");
+  }
+  return makeQ("隱性遺傳病：父母都係帶因者，佢哋健康嘅子女係帶因者嘅概率係？",
+    "2/3",["1/2","1/4","3/4"],
+    "健康子女基因型 AA:Aa = 1:2，所以帶因概率係 2/3。","dna","生物 · 專家級遺傳概率");
+}
+function expertComputer(tier){
+  var k=Math.min(tier,6),a,b,ans,type=pick(["subnet2","shift","complexity2","graphEdges","binaryAdd","cache"]);
+  TYPE_TAG="computer:expert"+type;
+  if(type==="subnet2"){
+    var sn=pick([[24,254],[26,62],[28,14],[30,2]]);
+    return makeQ("IPv4 子網 /"+sn[0]+" 有幾多個可用主機地址？",String(sn[1]),tightNumDs(sn[1]),
+      "主機位元 "+(32-sn[0])+" 位，可用地址 = 2^"+(32-sn[0])+" − 2 = "+sn[1]+"。","network","電腦 · 專家級網絡");
+  }
+  if(type==="shift"){
+    a=pick([3,5,6,9]);b=ri(2,3+k);ans=a<<b;
+    return makeQ(a+" 左移 "+b+" 位（"+a+" << "+b+"）嘅結果係？",String(ans),tightNumDs(ans),
+      "左移 "+b+" 位等於乘 2^"+b+"："+a+"×"+Math.pow(2,b)+" = "+ans+"。","binary","電腦 · 專家級位元運算");
+  }
+  if(type==="complexity2"){
+    var cx=pick([["三重巢狀迴圈各跑 n 次","O(n³)"],["每次將問題規模減半再做 O(n) 工作（合併排序）","O(n log n)"],
+      ["檢查所有元素配對","O(n²)"],["二分搜尋加一次線性掃描","O(n)"]]);
+    return makeQ(cx[0]+"，時間複雜度係？",cx[1],
+      othersOf(["O(n³)","O(n log n)","O(n²)","O(n)","O(log n)"],cx[1],3),
+      cx[0]+"嘅時間複雜度係 "+cx[1]+"。","chip","電腦 · 專家級演算法");
+  }
+  if(type==="graphEdges"){
+    a=ri(5,7+k);ans=a*(a-1)/2;
+    return makeQ("完全圖 K"+a+"（"+a+" 個頂點，每對頂點都有邊）有幾多條邊？",String(ans),tightNumDs(ans),
+      "邊數 = C("+a+",2) = "+a+"×"+(a-1)+"÷2 = "+ans+"。","network","電腦 · 專家級圖論");
+  }
+  if(type==="binaryAdd"){
+    a=ri(5,15);b=ri(5,15);ans=(a+b).toString(2);
+    var ds=uniq([(a+b+1).toString(2),(a+b-1).toString(2),(a+b+2).toString(2)]).filter(function(x){return x!==ans});
+    return makeQ("二進制 "+a.toString(2)+" + "+b.toString(2)+" 嘅結果係？",ans,ds,
+      a+" + "+b+" = "+(a+b)+"，二進制係 "+ans+"。","binary","電腦 · 專家級進制");
+  }
+  return makeQ("快取（cache）命中率提高，主要因為邊個原理？","局部性原理（時間／空間局部性）",
+    ["摩爾定律","馮諾依曼瓶頸","二進制編碼","封包交換"],
+    "程式傾向重用最近用過嘅數據同相鄰地址，即局部性原理。","chip","電腦 · 專家級系統");
+}
+var ENG_EXPERT_BANK=[
+["Which sentence uses the subjunctive correctly?","I insist that he be present at the hearing.",["I insist that he is present at the hearing.","I insist that he was present at the hearing yesterday tomorrow.","I insist him to be present at the hearing."],"Insist that takes the subjunctive be."],
+["'Hardly had the results been published when criticism followed.' This structure is an example of ___.","inversion after a negative adverbial",["a cleft sentence","a relative clause","direct speech"],"Hardly had... triggers subject-auxiliary inversion."],
+["Which word is closest in meaning to 'meticulous'?","extremely careful about detail",["careless but fast","open to many meanings","certain to happen"],"Meticulous means showing great attention to detail."],
+["In Chaucer's Middle English, 'whan that Aprill' means ___.","when April",["what April did","where April went","why April came"],"Whan is the Middle English form of when."],
+["Shakespeare's 'Brevity is the soul of wit' is spoken by ___.","Polonius",["Hamlet","Falstaff","Iago"],"Polonius says it in Hamlet, ironically at length."],
+["Which sentence is a cleft sentence?","It was the cost that deterred investors.",["The cost deterred investors.","Investors were deterred by the cost.","Deterring investors, the cost rose."],"It was X that... is a cleft structure."],
+["'The findings, albeit preliminary, are significant.' Albeit means ___.","although",["because","therefore","unless"],"Albeit means although or even though."],
+["Which is the correct nominalisation?","The rapid expansion of the city caused congestion.",["The city rapidly expansion caused congestion.","Expanding rapid the city caused congestion.","The city expansion rapidly caused congestion."],"Expansion is the noun form of expand."],
+["A study claims causation from a single correlation. The main weakness is ___.","correlation alone does not prove causation",["the sample is always too large","correlations are never useful","causation cannot be studied"],"Confounders may explain a correlation."],
+["Which reporting verb is most neutral?","states",["admits","boasts","complains"],"States reports without judging the claim."],
+["'Were the scheme to fail, the losses would be severe.' This is ___.","an inverted conditional",["a question about the past","a passive sentence","a relative clause"],"Were...to is an inverted form of if."],
+["In old English, 'ere' means ___.","before",["after","never","always"],"Ere is an archaic word for before."],
+["Which word means 'open to more than one interpretation'?","ambiguous",["inevitable","preliminary","simultaneous"],"Ambiguous means having more than one possible meaning."],
+["'Not until the audit ended did the truth emerge.' The main clause uses ___.","inversion",["a gerund subject","reported speech","a comparative"],"Not until triggers inversion: did the truth emerge."],
+["Milton's 'Better to reign in Hell than serve in Heaven' is spoken by ___.","Satan",["Adam","Raphael","Michael"],"Satan speaks the line in Paradise Lost."],
+["Which sentence avoids a dangling modifier?","Walking home, she noticed the lights.",["Walking home, the lights were noticed.","Walking home, the street seemed quiet to her eyes.","Noticed walking home, the lights shone."],"She is the one walking home."],
+["'The data suggest a trend, albeit a weak one.' The writer's stance is ___.","cautious",["certain","dismissive","celebratory"],"Albeit a weak one hedges the claim."],
+["In Shakespeare, 'wherefore' in 'Wherefore rejoice?' means ___.","why",["where","when","how far"],"Wherefore means why, as in Romeo and Juliet."]];
+function expertEnglish(tier){
+  var type=pick(["bank","bank","expertBank","expertBank","classical","defs"]);
+  TYPE_TAG="english:expert"+type;
+  if(type==="bank")return bankQ(ENG_BANK4,"book","English · Expert");
+  if(type==="classical")return bankQ(ENG_CLASSICAL[4],"scroll","Classical English · Expert");
+  if(type==="defs"){
+    var dpool=ENG_DEFS[3],dv=pick(dpool);
+    var same=dpool.filter(function(x){return x.w!==dv.w&&x.cat===dv.cat});
+    var others=sampleN(same.length>=3?same:dpool,3,function(x){return x.w!==dv.w});
+    return makeQ("Which word means \""+dv.def+"\"?",dv.w,others.map(function(x){return x.w}),
+      "\""+dv.w+"\" means "+dv.def+".","letters","Academic vocabulary · Expert");
+  }
+  return bankQ(ENG_EXPERT_BANK,"book","English · Expert");
+}
+var CHI_EXPERT_BANK=[
+["「不以物喜，不以己悲」出自邊篇作品？","《岳陽樓記》",["《醉翁亭記》","《赤壁賦》","《陋室銘》"],"范仲淹《岳陽樓記》名句。"],
+["文言文「之」字喺「水陸草木之花」入面嘅作用係？","助詞，表領屬關係（的）",["代詞，指代事物","動詞，解作前往","語氣詞，表感嘆"],"「之花」即係「嘅花」，表領屬。"],
+["以下邊句犯咗「偷換概念」謬誤？","佢講嘅自由由言論自由變成做任何事都唔受限制",["專家話有效，所以一定有效","唔容許遲到，否則紀律全面崩潰","冇證據證明唔存在，所以一定存在"],"同一詞前後意思唔同，係偷換概念。"],
+["「青，取之於藍，而青於藍」比喻咩？","學生可以超越老師／後來居上",["顏色越染越深","做人要謙虛","學習要循序漸進"],"荀子《勸學》比喻學習可以超越前人。"],
+["學術寫作入面，「文獻綜述」嘅主要功能係？","梳理前人研究，指出空白同定位自己研究",["羅列所有讀過嘅書名","證明自己讀書多","代替研究方法部分"],"文獻綜述要整合前人研究並找出研究空白。"],
+["「路漫漫其修遠兮，吾將上下而求索」作者係？","屈原",["李白","杜甫","蘇軾"],"屈原《離騷》名句。"],
+["以下邊個係「互文」修辭嘅例子？","秦時明月漢時關",["飛流直下三千尺","春風又綠江南岸","問君能有幾多愁"],"秦漢、明月關互文見義。"],
+["論文將不利數據刪走先發表，屬於？","選擇性報告／數據操縱",["合理篩選","數據清洗","同行評審"],"刪走不利數據係數據操縱。"],
+["「師者，所以傳道、受業、解惑也」出自？","韓愈《師說》",["荀子《勸學》","孔子《論語》","孟子《孟子》"],"韓愈《師說》開篇。"],
+["以下邊句語域最適合學術論文？","本研究樣本僅限本地大學生，結果未必能推論至其他群體。",["今次只問咗大學生，結果未必啱所有人。","由於時間有限，本研究未能訪問所有人。","研究對象以大學生為主，結果應該適用於所有市民。"],"學術語域要準確交代研究限制。"],
+["「己所不欲，勿施於人」體現邊種思想？","儒家恕道",["道家無為","法家法治","墨家兼愛"],"孔子恕道：推己及人。"],
+["文言文「其」字喺「其真無馬邪」入面表咩語氣？","反問／疑問語氣",["命令語氣","感嘆語氣","陳述語氣"],"「其……邪」表反問。"],
+["「生於憂患，死於安樂」出自邊部作品？","《孟子》",["《論語》","《莊子》","《韓非子》"],"孟子名句。"],
+["引用他人研究結果改寫成自己文字並註明出處，屬於？","規範轉述（paraphrase）",["抄襲","自我抄襲","偽造數據"],"改寫加引註係規範轉述。"]];
+function expertChinese(tier){
+  var type=pick(["bank","bank","expertBank","expertBank","quote","thinker"]);
+  TYPE_TAG="chinese:expert"+type;
+  if(type==="bank")return bankQ(CHI_BANK4,"book","中文 · 專家級");
+  if(type==="quote"){
+    var pool=CHI_QUOTES.filter(function(x){return x.min>=3}),qt=pick(pool);
+    var sources=uniq(pool.map(function(x){return x.source}));
+    return makeQ("名句「"+qt.line+"」出自邊部作品？",qt.source,othersOf(sources,qt.source,3),
+      "呢句出自"+qt.author+"嘅"+qt.source+"。","scroll","中文 · 專家級名句");
+  }
+  if(type==="thinker"){
+    var th=pick(CHI_THINKERS);
+    return makeQ("邊位思想家主張「"+th.claim+"」？",th.name,
+      othersOf(CHI_THINKERS.map(function(x){return x.name}),th.name,3),
+      th.name+"主張"+th.claim+"。","scroll","中文 · 專家級諸子思想");
+  }
+  return bankQ(CHI_EXPERT_BANK,"book","中文 · 專家級");
+}
+function genExpert(id,eff){
+  var tier=Math.max(1,eff-4);
+  if(id==="hkhist")return expertHist(HK_EVENTS,HK_FACTS,"香港歷史","harbour",tier);
+  if(id==="worldhist")return expertHist(WORLD_EVENTS,WORLD_FACTS,"世界歷史","globe",tier);
+  if(id==="chinahist")return expertHist(CHINA_EVENTS,CHINA_FACTS,"中國歷史","palace",tier);
+  if(id==="hkmusic")return expertMusic(tier);
+  if(id==="hkfilm")return expertFilm(tier);
+  if(id==="hkmap")return expertMap(tier);
+  if(id==="figures")return expertFigures(tier);
+  if(id==="math")return expertMath(tier);
+  if(id==="english")return expertEnglish(tier);
+  if(id==="chinese")return expertChinese(tier);
+  if(id==="physics")return expertPhysics(tier);
+  if(id==="chemistry")return expertChemistry(tier);
+  if(id==="biology")return expertBiology(tier);
+  if(id==="computer")return expertComputer(tier);
+  return genTertiary(id);
+}
 function getQuestion(game,level){
   if(!usedQuestions[game.id])usedQuestions[game.id]={};
   var used=usedQuestions[game.id];
@@ -5047,7 +5661,7 @@ function getQuestion(game,level){
   if(isSessionGame&&!session.seen){session.seen={};session.seenQ={}}
   if(isSessionGame&&!session.typeCounts)session.typeCounts={};
   function drawOne(){
-    return level>=4?(genTertiary(game.id)||game.gen(level)):game.gen(level);
+    return level>=5?genExpert(game.id,level):level>=4?(genTertiary(game.id)||game.gen(level)):game.gen(level);
   }
   /* 去重鍵：題幹＋正確答案。就算干擾選項唔同，同一條問題喺同一局遊戲入面
      再抽中同一科都唔會重複出現（突發事件出過嘅題亦計入紀錄） */
@@ -5135,7 +5749,7 @@ function day(){return Math.floor(S.bets/10)+1}
 function addLog(html){S.log.unshift(html);S.log=S.log.slice(0,40);renderLog()}
 function toast(msg){var t=document.createElement("div");t.className="toast";t.innerHTML=msg;$("#toasts").appendChild(t);
   setTimeout(function(){t.remove()},5200)}
-var SPEECHES=["欠一百萬，靠知識還債！","免費抽科 3 次。","付費揀科每次加 HK$500！","每科答滿 10 題。","先下注，後睇題。","每五日負債利息 +HK$15,000！","小心收數公司！","突發事件答啱免俾錢兼扣利息！","贏錢記得還債。"];
+var SPEECHES=["欠一百萬，靠知識還債！","免費抽科 3 次。","付費揀科每次加 HK$500！","每科答滿 10 題。","先下注，後睇題。","每五日負債利息 +HK$15,000！","小心收數公司！","突發事件答啱免俾錢兼扣利息！","贏錢記得還債。","注逾五千，難度幾何級升！","All in 係終極專家題！"];
 var speechIdx=0;
 setInterval(function(){speechIdx=(speechIdx+1)%SPEECHES.length;$("#speech").textContent=SPEECHES[speechIdx]},6000);
 
@@ -5250,7 +5864,7 @@ $("#drawBtn").addEventListener("click",function(){drawSubjectFlow()});
   draw();
 })();
 /* ================= 開局核心 ================= */
-var curGame=null,curBet=100,roundActive=false,stageTimers=[];
+var curGame=null,curBet=100,roundActive=false,stageTimers=[],curDifficulty=null;
 function later(fn,ms){var id=setTimeout(fn,ms);stageTimers.push(id);return id}
 function every(fn,ms){var id=setInterval(fn,ms);stageTimers.push(id);return id}
 function unlockBetPanel(){var bp=$("#betPanel");if(bp)bp.classList.remove("locked")}
@@ -5503,12 +6117,22 @@ function updateBetInfo(){
     btn.classList.toggle("on",!!special&&amt===b);
   });
   $("#playOdds").textContent="x"+lv.odds;
-  $("#betInfo").innerHTML="賠率 <b>x"+lv.odds+"</b> · "+lv.time+" 秒 · 注 <b>"+fmt(lv.minBet)+"–"+fmt(lv.maxBet)+"</b> · 答啱收 <b>"+fmt(b*lv.odds)+"</b>"+
+  var diff=difficultyForBet(b,curLevel,special==="All in");
+  var diffLine=diff.isAllIn
+    ?'<br><b style="color:var(--red)">⚠ All in：終極專家級，難過任何程度 · '+diff.secs+' 秒</b>'
+    :diff.eff>=5
+    ?'<br><b style="color:var(--red)">⚠ 注碼逾 HK$5,000：難度幾何級上升 → '+diff.label+'（大專以上）· '+diff.secs+' 秒；注碼逾 '+fmt(diff.nextThreshold)+' 再升一級</b>'
+    :'<br>難度 <b>'+diff.label+'</b> · '+diff.secs+' 秒'+(curLevel>=3?'（注碼逾 HK$5,000 起跳升專家級，All in 直接終極專家級）':"");
+  $("#betInfo").innerHTML="賠率 <b>x"+lv.odds+"</b> · "+diff.secs+" 秒 · 注 <b>"+fmt(lv.minBet)+"–"+fmt(lv.maxBet)+"</b> · 答啱收 <b>"+fmt(b*lv.odds)+"</b>"+
     (special?" · <b>"+special+"</b>":"")+
     (curLevel>=3?" · 25%／半副身家／All in 可超上限":" · 25%／半副身家／All in：高中／大專限定")+
     (b<lv.minBet?' <b style="color:var(--red)">低過最低注！</b>':"")+
     (b>lv.maxBet&&!special?' <b style="color:var(--red)">高過最高注！</b>':"")+
-    (b>baseCash?' <b style="color:var(--red)">現金不足！</b>':"");
+    (b>baseCash?' <b style="color:var(--red)">現金不足！</b>':"")+diffLine;
+  var stageSub=$("#stageSub");
+  if(stageSub)stageSub.textContent=lv.name+" · x"+lv.odds+" · "+diff.secs+" 秒 · 注 "+fmt(lv.minBet)+"–"+fmt(lv.maxBet)+(diff.eff>=5?" · 難度 "+diff.label:"");
+  var startBtn=$("#startBtn");
+  if(startBtn)startBtn.textContent=diff.isAllIn?"All in，下注公開終極專家題":diff.eff>=5?"下注，公開專家題":"下注，公開題目";
 }
 $("#betInput").addEventListener("input",function(){if(!roundActive)updateBetInfo()});
 $("#levelSeg").addEventListener("click",function(e){
@@ -5550,10 +6174,11 @@ function renderStageIntro(){
   stage().innerHTML=
     illusSVG({q:g.id+"-locked",art:artMap[g.id]||"scroll",artLabel:g.name,artData:{shape:"polygon",n:5}})+
     '<div class="q">第 '+(session.answered+1)+' / 10 題 · 未公開</div>'+
-    '<div class="sub">'+lv.name+' · x'+lv.odds+' · '+lv.time+' 秒 · 注 '+fmt(lv.minBet)+'–'+fmt(lv.maxBet)+'</div>'+
+    '<div class="sub" id="stageSub">'+lv.name+' · x'+lv.odds+' · '+lv.time+' 秒 · 注 '+fmt(lv.minBet)+'–'+fmt(lv.maxBet)+'</div>'+
     '<button class="btn primary" id="startBtn" style="font-size:19px;padding:14px 34px">下注，公開題目</button>'+
     (S.cash<100?'<button class="btn gold" id="leaveLoanBtn">付 HK$200 離開去借錢</button>':"");
   $("#startBtn").addEventListener("click",startRound);
+  updateBetInfo();
   var llb=$("#leaveLoanBtn");
   if(llb)llb.addEventListener("click",function(){requestLeaveSession(function(){showView("loan")})});
 }
@@ -5567,11 +6192,14 @@ function startRound(){
   if(b<lv.minBet){toast("最低注 "+fmt(lv.minBet)+"。");beep(220,.2,"square",.06);return}
   if(b>lv.maxBet&&!isSpecialBet(b)){toast("最高注 "+fmt(lv.maxBet)+"（25%／半副身家／All in 除外）。");beep(220,.2,"square",.06);return}
   if(b>S.cash){toast("現金不足。");beep(220,.2,"square",.06);return}
-  curBet=b;S.cash-=b;S.wagered+=b;roundActive=true;roundAnswered=false;
+  curBet=b;curDifficulty=difficultyForBet(b,curLevel,specialBetName(b)==="All in");
+  S.cash-=b;S.wagered+=b;roundActive=true;roundAnswered=false;
   $("#betPanel").classList.add("locked");
   $("#result").className="result";$("#result").innerHTML="";
   sCoin();updateHUD();updateBetInfo();renderSessionPanel();
-  var item=getQuestion(curGame,curLevel);
+  if(curDifficulty.isAllIn)toast("All in！終極專家級題目，難過任何程度，"+curDifficulty.secs+" 秒。");
+  else if(curDifficulty.eff>=5)toast("注碼逾 HK$5,000："+curDifficulty.label+"題目（大專以上），"+curDifficulty.secs+" 秒。");
+  var item=getQuestion(curGame,curDifficulty.eff);
   ENGINES.quiz(curGame,item);
 }
 /* 結算：mult = 總賠付倍數（0 輸、1 退注、>1 贏） */
@@ -5585,7 +6213,7 @@ function finish(mult,title,detail){
     S.biggestWin=Math.max(S.biggestWin,profit);sWin();if(profit>=500)coinBurst(Math.min(46,10+profit/120));}
   else if(kind==="draw"){S.draws++;beep(660,.15,"square",.05)}
   else{S.losses++;S.lostAmt+=curBet;S.streak=0;sLose()}
-  if(kind==="win"&&curLevel>=4)S.tertiaryWins++;
+  if(kind==="win"&&((curDifficulty&&curDifficulty.eff>=4)||curLevel>=4))S.tertiaryWins++;
   if(session&&session.gameId===curGame.id&&!session.completed){
     session.answered++;
     if(kind==="win")session.wins++;
@@ -5595,7 +6223,7 @@ function finish(mult,title,detail){
       toast("答滿 10 題！免費抽重置 3 次。");
     }
   }
-  addLog("第 "+day()+" 日 · "+curGame.name+" 注 "+fmt(curBet)+" → "+
+  addLog("第 "+day()+" 日 · "+curGame.name+" 注 "+fmt(curBet)+(curDifficulty&&curDifficulty.eff>=5?"（"+curDifficulty.label+"）":"")+" → "+
     (kind==="win"?'<span class="pos">贏 '+fmt(profit)+"</span>":kind==="draw"?"和局退注":'<span class="neg">輸 '+fmt(curBet)+"</span>"));
   afterBet();
   var r=$("#result");
@@ -5606,6 +6234,7 @@ function finish(mult,title,detail){
     '<p><b>'+title+"</b>"+(detail?"<br>"+detail:"")+"<br>現金 "+fmt(S.cash)+" · 負債 "+fmt(totalDebt())+
     (session?" · 本科 "+session.answered+"/10（啱 "+session.wins+"）"+
       (session.completed?" · 完成！":" · 仲差 "+(SESSION_QUESTIONS-session.answered)+" 題"):"")+
+    (curDifficulty&&curDifficulty.eff>=5?" · 難度 "+curDifficulty.label:"")+
     (S.streak>=2?" · 連贏 "+S.streak:"")+"</p>"+
     '<div class="row"><button class="btn primary" id="againBtn">'+
       (session&&session.completed?"抽下一科":"下一題（第 "+((session?session.answered:0)+1)+" / 10 題）")+"</button>"+
@@ -6397,14 +7026,15 @@ function explainHTML(item,headline){
 var ENGINES={};
 var pendingFinish=null,roundAnswered=false;
 ENGINES.quiz=function(g,item){
-  var level=LEVELS[curLevel],secs=level.time,left=secs,done=false;
+  var level=LEVELS[curLevel];
+  var diff=curDifficulty||difficultyForBet(curBet,curLevel,false);
+  var secs=diff.secs,left=secs,done=false;
   roundAnswered=false;pendingFinish=null;
   var letters=["A","B","C","D"];
   var en=item.lang==="en";
-  var enLevels=["Primary P1-P3","Primary P4-P6","Junior Secondary","Senior Secondary (HKDSE)","Tertiary"];
   stage().innerHTML=
-    '<div class="qmeta">'+(en?"English · Question "+(session?session.answered+1:1)+" / 10 · "+enLevels[curLevel]+" · x"+level.odds
-      :esc(g.name)+" · 第 "+(session?session.answered+1:1)+" / 10 題 · "+esc(level.name)+" · x"+level.odds)+"</div>"+
+    '<div class="qmeta">'+(en?"English · Question "+(session?session.answered+1:1)+" / 10 · "+diff.enLabel+" · Bet "+fmt(curBet)+" · x"+level.odds
+      :esc(g.name)+" · 第 "+(session?session.answered+1:1)+" / 10 題 · "+esc(diff.label)+" · 注 "+fmt(curBet)+" · x"+level.odds)+"</div>"+
     illusSVG(item)+
     '<div class="q">'+esc(item.q)+"</div>"+
     '<div class="timerbar"><i id="qt" style="width:100%"></i></div>'+
@@ -6707,7 +7337,7 @@ function restartGame(){
   drawing=false;$("#drawBtn").disabled=false;
   renderDrawPanel();
   if(suddenTimer){clearInterval(suddenTimer);suddenTimer=null}
-  suddenActive=false;curGame=null;
+  suddenActive=false;curGame=null;curDifficulty=null;
   $$("#catFilters .chip").forEach(function(c){c.classList.toggle("on",c.dataset.cat==="全部")});
   $("#betInput").value=100;$("#search").value="";
   renderGames();renderLog();renderAch();updateHUD();updateBetInfo();renderDrawPanel();showView("lobby");
