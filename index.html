@@ -317,7 +317,7 @@ footer{color:var(--muted);font-weight:700;font-size:13px;line-height:1.7;text-al
       <h2>抽科目</h2>
       <div class="limit-table" style="margin:0 0 14px">
         <span>免費抽 ×3，之後 HK$100／次</span>
-        <span>揀科 HK$300</span>
+        <span id="chooseFeeNote">付費揀科 HK$500 起，每次 +HK$500</span>
         <span>每科答滿 10 題，免費抽重置</span>
         <span>中途離開 HK$200</span>
         <span>突發事件答啱免開支／扣利息，答錯可能扣現金</span>
@@ -557,7 +557,9 @@ var LEVELS=[
  {name:"初中",sub:"中一至中三程度",odds:3.2,time:35,diff:3,minBet:200,maxBet:1000},
  {name:"高中",sub:"中四至中六程度",odds:4.5,time:30,diff:4,minBet:500,maxBet:3000},
  {name:"大專",sub:"大專／大學程度",odds:6.0,time:25,diff:5,minBet:1000,maxBet:10000}];
-var CHOOSE_FEE=300,LEAVE_FEE=200,DRAW_FEE=100,FREE_DRAWS=3,SESSION_QUESTIONS=10;
+var CHOOSE_FEE_BASE=500,LEAVE_FEE=200,DRAW_FEE=100,FREE_DRAWS=3,SESSION_QUESTIONS=10;
+/* 付費揀科遞增收費：第1次 HK$500、第2次 HK$1,000、第3次 HK$1,500，如此類推（成局累計，重開重置） */
+function chooseFee(){var n=(typeof S!=="undefined"&&S&&S.chooseCount)?S.chooseCount:0;return CHOOSE_FEE_BASE*(n+1)}
 var curLevel=1;
 function rows(s){return s.trim().split("\n").map(function(l){return l.split("|")})}
 function uniq(a){var o=[],seen={};a.forEach(function(x){if(x!==undefined&&x!==null&&x!==""&&!seen[x]){seen[x]=1;o.push(x)}});return o}
@@ -5124,7 +5126,7 @@ var S;
 function freshState(){return {cash:1000,mainDebt:1000000,loans:[],bets:0,wins:0,losses:0,draws:0,
   wagered:0,wonAmt:0,lostAmt:0,biggestWin:0,streak:0,bestStreak:0,credit:650,loanSeq:0,
   repaid:0,borrowed:0,livingPaid:0,feesPaid:0,sessionsDone:0,tertiaryWins:0,
-  collectorEvents:0,collectorWins:0,collectorDebt:0,collectorRelief:0,debtInterest:0,interestCount:0,nextSudden:ri(7,13),freeDraws:FREE_DRAWS,
+  collectorEvents:0,collectorWins:0,collectorDebt:0,collectorRelief:0,debtInterest:0,interestCount:0,nextSudden:ri(7,13),freeDraws:FREE_DRAWS,chooseCount:0,
   eventEvents:0,eventWins:0,eventPaid:0,eventSaved:0,eventCashDeducted:0,lastSuddenId:"",
   perGame:{},ach:{},log:[],won:false,nextEvent:ri(12,18)}}
 S=freshState();
@@ -5133,7 +5135,7 @@ function day(){return Math.floor(S.bets/10)+1}
 function addLog(html){S.log.unshift(html);S.log=S.log.slice(0,40);renderLog()}
 function toast(msg){var t=document.createElement("div");t.className="toast";t.innerHTML=msg;$("#toasts").appendChild(t);
   setTimeout(function(){t.remove()},5200)}
-var SPEECHES=["欠一百萬，靠知識還債！","免費抽科 3 次。","每科答滿 10 題。","先下注，後睇題。","每五日負債利息 +HK$15,000！","小心收數公司！","突發事件答啱免俾錢兼扣利息！","贏錢記得還債。"];
+var SPEECHES=["欠一百萬，靠知識還債！","免費抽科 3 次。","付費揀科每次加 HK$500！","每科答滿 10 題。","先下注，後睇題。","每五日負債利息 +HK$15,000！","小心收數公司！","突發事件答啱免俾錢兼扣利息！","贏錢記得還債。"];
 var speechIdx=0;
 setInterval(function(){speechIdx=(speechIdx+1)%SPEECHES.length;$("#speech").textContent=SPEECHES[speechIdx]},6000);
 
@@ -5191,7 +5193,7 @@ function renderGames(){
     '<div class="top"><div class="tile" style="background:'+g.color+'">'+g.icon+'</div><div><h3>'+g.name+'</h3><div class="cat">'+g.cat+' · '+g.count+' 題</div></div></div>'+
     stat+
     '<div class="meta"><span class="odds">x1.8–6.0</span><span class="diff">小學→大專</span></div>'+
-    '<button class="btn gold small choose-btn" data-choose="'+g.id+'">HK$300 揀呢科</button></article>';
+    '<button class="btn gold small choose-btn" data-choose="'+g.id+'">'+fmt(chooseFee())+' 揀呢科</button></article>';
   }).join("");
 }
 $("#gameGrid").addEventListener("click",function(e){var c=e.target.closest("[data-choose]");if(c)askChooseSubject(c.dataset.choose)});
@@ -5296,6 +5298,8 @@ function startSession(id,source){
 }
 function renderDrawPanel(){
   var btn=$("#drawBtn"),res=$("#drawResult"),act=$("#drawActions");
+  var feeNote=$("#chooseFeeNote");
+  if(feeNote&&typeof S!=="undefined"&&S)feeNote.textContent="付費揀科 "+fmt(chooseFee())+"（第"+(S.chooseCount+1)+"次，每次 +HK$500）";
   if(!btn||!res||!act)return;
   var left=(typeof S!=="undefined"&&S)?S.freeDraws:FREE_DRAWS;
   btn.disabled=!!drawing;
@@ -5377,25 +5381,27 @@ function askChooseSubject(id){
     return;
   }
   var g=gameById(id);if(!g)return;
-  if(S.cash<CHOOSE_FEE+100){
-    toast("揀科連最低注要 HK$400，你得 "+fmt(S.cash)+"。");
+  var fee=chooseFee();
+  if(S.cash<fee+100){
+    toast("揀科連最低注要 "+fmt(fee+100)+"，你得 "+fmt(S.cash)+"。");
     beep(220,.2,"square",.06);return;
   }
   pendingChooseId=id;sClick();
-  showModal("<h2>揀「"+g.name+"」？</h2><p>付 <b>HK$300</b>，扣完剩 "+fmt(S.cash-CHOOSE_FEE)+"。<br>答滿 10 題免費離開；中途走 HK$200。</p>"+
+  showModal("<h2>揀「"+g.name+"」？</h2><p>第 "+(S.chooseCount+1)+" 次付費揀科，付 <b>"+fmt(fee)+"</b>，扣完剩 "+fmt(S.cash-fee)+"。<br>下次揀科 "+fmt(fee+CHOOSE_FEE_BASE)+"。答滿 10 題免費離開；中途走 HK$200。</p>"+
     '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">'+
-    '<button class="btn gold" onclick="confirmChooseSubject()">付 HK$300 揀呢科</button>'+
+    '<button class="btn gold" onclick="confirmChooseSubject()">付 '+fmt(fee)+' 揀呢科</button>'+
     '<button class="btn" onclick="hideModal()">取消</button></div>');
 }
 function confirmChooseSubject(){
   var id=pendingChooseId;pendingChooseId=null;hideModal();
   if(!id)return;
-  if(S.cash<CHOOSE_FEE+100){toast("現金不足。");return}
+  var fee=chooseFee();
+  if(S.cash<fee+100){toast("現金不足，揀科連最低注要 "+fmt(fee+100)+"。");return}
   var g=gameById(id);
-  S.cash-=CHOOSE_FEE;S.feesPaid+=CHOOSE_FEE;
-  addLog("付 "+fmt(CHOOSE_FEE)+" 指定科目："+g.name+"。");
-  toast("已揀「"+g.name+"」。");
-  sCoin();updateHUD();
+  S.cash-=fee;S.feesPaid+=fee;S.chooseCount++;
+  addLog("第 "+S.chooseCount+" 次付 "+fmt(fee)+" 指定科目："+g.name+"（下次揀科 "+fmt(chooseFee())+"）。");
+  toast("已揀「"+g.name+"」，下次揀科 "+fmt(chooseFee())+"。");
+  sCoin();updateHUD();renderGames();
   startSession(id,"paid");
 }
 function drawSubjectFlow(){
@@ -6547,6 +6553,7 @@ function renderFinance(){
     '<div class="kv"><span>科費／離場費</span><b>'+fmt(S.feesPaid)+"</b></div>"+
     '<div class="kv"><span>答滿科目</span><b>'+S.sessionsDone+" 科</b></div>"+
     '<div class="kv"><span>免費抽剩</span><b>'+S.freeDraws+" / 3 次</b></div>"+
+    '<div class="kv"><span>付費揀科</span><b>'+S.chooseCount+" 次 · 下次 "+fmt(chooseFee())+"</b></div>"+
     '<div class="kv"><span>收數擊退</span><b>'+S.collectorWins+" / "+S.collectorEvents+"</b></div>"+
     '<div class="kv"><span>五日利息（累計 '+S.interestCount+' 次）</span><b>'+fmt(S.debtInterest)+"</b></div>"+
     '<div class="kv"><span>下次五日利息</span><b>'+(50-(S.bets%50))+" 局後（第 "+(Math.floor((S.bets+(50-(S.bets%50)))/10)+1)+" 日）</b></div>"+
